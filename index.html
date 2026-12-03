@@ -1447,61 +1447,93 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 </nav>
 <section id="inventoryView" class="panel hidden">
  <style>
- #inventoryView{color:var(--text,#eee)}#inventoryView .inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}#inventoryView .inventory-card{border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:14px;background:rgba(20,20,20,.45);margin:12px 0}#inventoryView input,#inventoryView select,#inventoryView textarea{width:100%;min-width:0;box-sizing:border-box;margin:5px 0 10px}#inventoryView .inventory-line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;align-items:center;margin:6px 0}#inventoryView .inventory-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px;border-bottom:1px solid #555}#inventoryView .inventory-history-card{padding:10px;margin:8px 0}#inventoryView .inventory-table-wrap{overflow:auto}#inventoryView table{width:100%;border-collapse:collapse;min-width:520px}#inventoryView th,#inventoryView td{padding:9px;border-bottom:1px solid #777;text-align:center}#inventoryView th{color:#d4af37}@media(max-width:560px){#inventoryView .inventory-line{grid-template-columns:1fr 1fr}#inventoryView .inventory-line input:first-child{grid-column:span 2}}
-
- /* Inventory modern dark & gold presentation */
- #inventoryView{--inv-gold:#d4af37;--inv-gold-soft:rgba(212,175,55,.13);--inv-panel:#17191d;--inv-panel-2:#202329;--inv-border:rgba(212,175,55,.24);color:#f3f4f6;background:linear-gradient(145deg,#111317,#1b1d22);border:1px solid rgba(212,175,55,.22);border-radius:22px;padding:clamp(14px,2.5vw,26px);box-shadow:0 18px 42px rgba(0,0,0,.22)}
- #inventoryView .report-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 2px 18px;border-bottom:1px solid var(--inv-border);margin-bottom:16px}
- #inventoryView .report-heading h2{color:var(--inv-gold);font-size:clamp(22px,3vw,29px);margin:0 0 4px}
- #inventoryView .report-heading p,#inventoryView .muted{color:#aeb4bf}
- #inventoryView .inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;align-items:start}
- #inventoryView .inventory-card{position:relative;min-width:0;margin:0 0 16px;padding:19px;background:linear-gradient(155deg,#202329,#17191d);border:1px solid var(--inv-border);border-radius:17px;box-shadow:0 10px 24px rgba(0,0,0,.16);overflow:hidden}
- #inventoryView .inventory-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--inv-gold),transparent);opacity:.8}
- #inventoryView .inventory-card h3{color:#f2d77b;font-size:17px;margin:0 0 15px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
- #inventoryView label{color:#d7dbe2;font-size:13px;font-weight:700;margin:12px 0 6px}
- #inventoryView input,#inventoryView select,#inventoryView textarea{background:#111419!important;color:#f5f5f5!important;border:1px solid #3b414b!important;border-radius:11px!important;padding:12px 13px!important;min-height:44px;transition:border-color .2s,box-shadow .2s}
+ #inventoryView{--inv-gold:#d4af37;--inv-gold-soft:rgba(212,175,55,.12);--inv-card:#17191d;--inv-card2:#202329;--inv-border:rgba(212,175,55,.25);color:#f3f4f6;background:linear-gradient(145deg,#111317,#1b1d22);border:1px solid var(--inv-border);border-radius:22px;padding:clamp(14px,2.5vw,26px);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+ #inventoryView .inventory-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 2px 18px;border-bottom:1px solid var(--inv-border);margin-bottom:16px}
+ #inventoryView .inventory-head h2{color:var(--inv-gold);font-size:clamp(22px,3vw,29px);margin:0 0 4px}
+ #inventoryView .inventory-head p,#inventoryView .muted{color:#aeb4bf}
+ #inventoryView .inventory-accordion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+ #inventoryView .inventory-section{min-width:0;border:1px solid var(--inv-border);border-radius:17px;background:linear-gradient(155deg,#202329,#17191d);box-shadow:0 10px 24px rgba(0,0,0,.16);overflow:hidden}
+ #inventoryView .inventory-section.history-section{grid-column:1/-1}
+ #inventoryView .inventory-accordion-trigger{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;margin:0;padding:15px 17px;text-align:right;background:transparent!important;color:#f2d77b!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ #inventoryView .inventory-accordion-trigger:hover{transform:none!important;background:rgba(212,175,55,.07)!important}
+ #inventoryView .inventory-section-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:13px;background:var(--inv-gold-soft);color:#f2d77b;font-size:21px}
+ #inventoryView .inventory-section-copy{display:block;flex:1;min-width:0}
+ #inventoryView .inventory-section-copy strong{display:block;color:#f2d77b;font-size:16px}
+ #inventoryView .inventory-section-copy small{display:block;margin-top:3px;color:#aeb4bf;font-size:12px;font-weight:500}
+ #inventoryView .inventory-chevron{font-size:18px;transition:transform .2s;color:#d4af37}
+ #inventoryView .inventory-section.is-open .inventory-chevron{transform:rotate(180deg)}
+ #inventoryView .inventory-accordion-content{display:none;padding:0 17px 18px;border-top:1px solid rgba(212,175,55,.14)}
+ #inventoryView .inventory-section.is-open .inventory-accordion-content{display:block;animation:invReveal .18s ease-out}
+ @keyframes invReveal{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+ #inventoryView .inventory-accordion-content h3{color:#f2d77b;font-size:16px;margin:15px 0 12px}
+ #inventoryView label{display:block;color:#d7dbe2;font-size:13px;font-weight:700;margin:12px 0 6px}
+ #inventoryView input,#inventoryView select,#inventoryView textarea{width:100%;min-width:0;box-sizing:border-box;margin:5px 0 10px;background:#111419!important;color:#f5f5f5!important;border:1px solid #3b414b!important;border-radius:11px!important;padding:12px 13px!important;min-height:44px}
  #inventoryView input::placeholder,#inventoryView textarea::placeholder{color:#858d99}
  #inventoryView input:focus,#inventoryView select:focus,#inventoryView textarea:focus{border-color:var(--inv-gold)!important;box-shadow:0 0 0 3px rgba(212,175,55,.12)!important;outline:none}
  #inventoryView select option{background:#17191d;color:#fff}
- #inventoryView button{border-radius:11px;min-height:42px;font-weight:800;letter-spacing:.1px;transition:transform .16s,filter .16s,box-shadow .16s}
- #inventoryView button:not(.light):not(.secondary){background:linear-gradient(135deg,#e2c45c,#b78d20);color:#171717;border:1px solid #e6ca69;box-shadow:0 5px 14px rgba(212,175,55,.16)}
+ #inventoryView button:not(.inventory-accordion-trigger){border-radius:11px;min-height:42px;font-weight:800;transition:transform .16s,filter .16s}
+ #inventoryView button:not(.light):not(.secondary):not(.inventory-accordion-trigger){background:linear-gradient(135deg,#e2c45c,#b78d20);color:#171717;border:1px solid #e6ca69;box-shadow:0 5px 14px rgba(212,175,55,.16)}
  #inventoryView button.light,#inventoryView button.secondary{background:#2b3038;color:#f2d77b;border:1px solid rgba(212,175,55,.35)}
- #inventoryView button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+ #inventoryView button:not(.inventory-accordion-trigger):hover{filter:brightness(1.08);transform:translateY(-1px)}
  #inventoryView .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
  #inventoryView .row>*{flex:1 1 130px}
  #inventoryView .inventory-line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(80px,1fr) minmax(80px,1fr) auto;gap:9px;align-items:center;padding:10px;margin:9px 0;background:#15181d;border:1px solid rgba(255,255,255,.07);border-radius:12px}
  #inventoryView .inventory-line input{margin:0!important}
  #inventoryView .inventory-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);color:#e7e9ed}
- #inventoryView .inventory-history-card{padding:14px;margin:10px 0;background:#171a20;border:1px solid rgba(255,255,255,.09);border-radius:13px}
- #inventoryView .inventory-table-wrap{overflow:auto;border:1px solid rgba(212,175,55,.2);border-radius:12px}
- #inventoryView table{width:100%;border-collapse:separate;border-spacing:0;min-width:560px;background:#171a20}
- #inventoryView th,#inventoryView td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;color:#e6e8ec}
+ #inventoryView .inventory-history-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #inventoryView .inventory-table-wrap{overflow:auto;border:1px solid rgba(212,175,55,.2);border-radius:12px;margin-top:12px}
+ #inventoryView table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px;background:#171a20}
+ #inventoryView th,#inventoryView td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;color:#e6e8ec;vertical-align:middle}
  #inventoryView th{position:sticky;top:0;background:#29251a;color:#f2d77b;font-weight:800}
  #inventoryView tr:last-child td{border-bottom:0}
+ #inventoryView .inventory-status{display:inline-block;padding:4px 9px;border-radius:30px;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.22);color:#f2d77b;font-size:11px;font-weight:800;white-space:nowrap}
+ #inventoryView .inventory-details-btn{width:auto;min-width:90px;padding:7px 12px;margin:0}
+ #inventoryView .inventory-detail-row td{background:#111419;text-align:right}
  #inventoryView #inventoryMessage{padding:11px 14px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.17);border-radius:11px}
  #inventoryView #inventoryCompareTable,#inventoryView #inventoryHistory{min-width:0}
- @media(max-width:640px){
-   #inventoryView{padding:13px;border-radius:16px}
-   #inventoryView .report-heading{align-items:flex-start;flex-direction:column}
-   #inventoryView .report-heading button{width:100%}
-   #inventoryView .inventory-grid{grid-template-columns:minmax(0,1fr);gap:12px}
-   #inventoryView .inventory-card{padding:15px;border-radius:14px}
-   #inventoryView .inventory-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
-   #inventoryView .inventory-line input:first-child{grid-column:1/-1}
-   #inventoryView .inventory-line button{grid-column:1/-1;width:100%}
-   #inventoryView .row{display:grid;grid-template-columns:1fr 1fr}
-   #inventoryView .row input:first-child{grid-column:1/-1}
-   #inventoryView .row button{width:100%}
+ #inventoryView .inventory-supplier-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+ #inventoryView .inventory-supplier-chip{padding:7px 11px;border:1px solid rgba(212,175,55,.25);border-radius:30px;background:rgba(212,175,55,.08);color:#f2d77b;font-size:12px;font-weight:700}
+ @media(max-width:680px){
+  #inventoryView{padding:13px;border-radius:16px}
+  #inventoryView .inventory-head{align-items:flex-start;flex-direction:column}
+  #inventoryView .inventory-head button{width:100%}
+  #inventoryView .inventory-accordion{grid-template-columns:minmax(0,1fr);gap:11px}
+  #inventoryView .inventory-section.history-section{grid-column:auto}
+  #inventoryView .inventory-accordion-trigger{min-height:70px;padding:13px}
+  #inventoryView .inventory-accordion-content{padding:0 13px 14px}
+  #inventoryView .inventory-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+  #inventoryView .inventory-line input:first-child{grid-column:1/-1}
+  #inventoryView .inventory-line button{grid-column:1/-1;width:100%}
+  #inventoryView .row{display:grid;grid-template-columns:1fr 1fr}
+  #inventoryView .row input:first-child{grid-column:1/-1}
+  #inventoryView .row button{width:100%}
+  #inventoryView .inventory-history-tools{grid-template-columns:1fr}
  }
  </style>
- <div class="report-heading"><div><h2>المخازن والتوريدات</h2><p class="muted">تسجيل أذون الاستلام ومطابقتها مع كشوف المحاسب — كميات فقط دون أسعار.</p></div><button type="button" id="inventoryRefreshBtn" class="light">تحديث</button></div>
+ <div class="inventory-head"><div><h2>المخازن والتوريدات</h2><p class="muted">إدارة الأصناف وأذون الاستلام ومطابقة التوريدات — كميات فقط دون أسعار.</p></div><button type="button" id="inventoryRefreshBtn" class="light">تحديث البيانات</button></div>
  <p id="inventoryMessage" class="muted" aria-live="polite">جاري تجهيز الوحدة...</p>
- <div class="inventory-grid">
-  <section class="inventory-card"><h3>الأصناف حسب المورد</h3><label>المورد / نموذج الورقة</label><select id="inventorySupplier"></select><div id="inventoryItemsList"></div><label>إضافة صنف يدويًا</label><input id="inventoryNewItem" placeholder="اسم الصنف كما هو في الورقة"><div class="row"><input id="inventoryNewUnit" placeholder="الوحدة (كرتونة / كيلو / قطعة)"><button type="button" id="inventoryAddItemBtn">إضافة الصنف</button></div></section>
-  <section class="inventory-card"><h3>إضافة إذن أو كشف</h3><label>نوع المستند</label><select id="inventoryDocType"><option value="receipt">إذن استلام فعلي</option><option value="accountant">كشف المحاسب للمطابقة</option></select><p id="inventoryDocTypeLabel" class="muted">إذن استلام فعلي</p><p class="muted">المورد المحدد هو نفسه المستخدم في قائمة الأصناف أعلى الصفحة.</p><label>الفرع</label><select id="inventoryBranch"></select><label>التاريخ</label><input id="inventoryDate" type="date"><label>رقم الإذن / المرجع</label><input id="inventoryReference" placeholder="اختياري"><label>الأصناف والكميات</label><div id="inventoryLineEditor"></div><div class="row"><button type="button" id="inventoryAddLineBtn" class="light">إضافة سطر</button><button type="button" id="inventoryScanBtn" class="light">تصوير ومسح</button><button type="button" id="inventoryUploadBtn" class="light">رفع صورة</button></div><input id="inventoryCameraInput" type="file" accept="image/*" capture="environment" hidden><input id="inventoryFileInput" type="file" accept="image/*" hidden><label>النص المستخرج للمراجعة</label><textarea id="inventoryOcrText" rows="4" placeholder="يمكنك مراجعة النص أو نسخه هنا"></textarea><label>ملاحظات</label><input id="inventoryNotes" placeholder="ملاحظات اختيارية"><button type="button" id="inventorySaveBtn">حفظ المستند والكميات</button></section>
+ <div class="inventory-accordion">
+  <section class="inventory-section" data-inventory-section="suppliers">
+   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">♧</span><span class="inventory-section-copy"><strong>الموردون</strong><small>إدارة الموردين واختيار المورد للتعامل معه</small></span><span class="inventory-chevron">⌄</span></button>
+   <div class="inventory-accordion-content"><h3>قائمة الموردين</h3><label for="inventorySupplier">المورد / نموذج الورقة</label><select id="inventorySupplier"></select><div id="inventorySupplierChips" class="inventory-supplier-chips"></div><p class="muted">اختر المورد لتصفية أصنافه واستخدامه في أذون الاستلام والمطابقة.</p></div>
+  </section>
+  <section class="inventory-section" data-inventory-section="items">
+   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">▦</span><span class="inventory-section-copy"><strong>الأصناف</strong><small>الأصناف والوحدات الخاصة بالمورد المحدد</small></span><span class="inventory-chevron">⌄</span></button>
+   <div class="inventory-accordion-content"><h3>الأصناف والوحدات</h3><div id="inventoryItemsList"></div><label for="inventoryNewItem">إضافة صنف يدويًا</label><input id="inventoryNewItem" placeholder="اسم الصنف كما هو في الورقة"><div class="row"><input id="inventoryNewUnit" placeholder="الوحدة (كرتونة / كيلو / قطعة)"><button type="button" id="inventoryAddItemBtn">إضافة الصنف</button></div></div>
+  </section>
+  <section class="inventory-section" data-inventory-section="receipts">
+   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">▤</span><span class="inventory-section-copy"><strong>أذون الاستلام</strong><small>تسجيل إذن استلام فعلي أو كشف المحاسب</small></span><span class="inventory-chevron">⌄</span></button>
+   <div class="inventory-accordion-content"><h3>تسجيل ومراجعة المستند</h3><label for="inventoryDocType">نوع المستند</label><select id="inventoryDocType"><option value="receipt">إذن استلام فعلي</option><option value="accountant">كشف المحاسب للمطابقة</option></select><p id="inventoryDocTypeLabel" class="muted">إذن استلام فعلي</p><p class="muted">المورد المحدد من قسم الموردين هو المستخدم في هذا المستند.</p><label for="inventoryBranch">الفرع</label><select id="inventoryBranch"></select><label for="inventoryDate">التاريخ</label><input id="inventoryDate" type="date"><label for="inventoryReference">رقم الإذن / المرجع</label><input id="inventoryReference" placeholder="اختياري"><label>الأصناف والكميات</label><div id="inventoryLineEditor"></div><div class="row"><button type="button" id="inventoryAddLineBtn" class="light">إضافة سطر</button><button type="button" id="inventoryScanBtn" class="light">تصوير ومسح</button><button type="button" id="inventoryUploadBtn" class="light">رفع صورة</button></div><input id="inventoryCameraInput" type="file" accept="image/*" capture="environment" hidden><input id="inventoryFileInput" type="file" accept="image/*" hidden><label for="inventoryOcrText">النص المستخرج للمراجعة</label><textarea id="inventoryOcrText" rows="4" placeholder="يمكنك مراجعة النص أو نسخه هنا"></textarea><label for="inventoryNotes">ملاحظات</label><input id="inventoryNotes" placeholder="ملاحظات اختيارية"><button type="button" id="inventorySaveBtn">حفظ المستند والكميات</button></div>
+  </section>
+  <section class="inventory-section" data-inventory-section="reconciliation">
+   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">✓</span><span class="inventory-section-copy"><strong>المطابقة</strong><small>مراجعة كشوف المحاسب مقابل الاستلام الفعلي</small></span><span class="inventory-chevron">⌄</span></button>
+   <div class="inventory-accordion-content"><h3>مطابقة الاستلام مع كشف المحاسب</h3><div class="inventory-history-tools"><div><label for="inventoryCompareSupplier">المورد</label><select id="inventoryCompareSupplier"></select></div><div><label for="inventoryCompareFrom">من تاريخ</label><input id="inventoryCompareFrom" type="date"></div><div><label for="inventoryCompareTo">إلى تاريخ</label><input id="inventoryCompareTo" type="date"></div></div><button type="button" id="inventoryCompareApplyBtn" class="secondary">تطبيق المطابقة</button><p class="muted">يتم جمع إجمالي الكميات لكل صنف داخل الفترة المحددة، شاملة تاريخ البداية والنهاية.</p><div id="inventoryCompareTable"></div></div>
+  </section>
+  <section class="inventory-section history-section" data-inventory-section="history">
+   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">◷</span><span class="inventory-section-copy"><strong>سجل التوريدات</strong><small>بحث بالتاريخ أو المورد وفتح تفاصيل كل مستند</small></span><span class="inventory-chevron">⌄</span></button>
+   <div class="inventory-accordion-content"><h3>سجل الأذون والكشوف</h3><div class="inventory-history-tools"><div><label for="inventoryHistorySupplier">المورد</label><select id="inventoryHistorySupplier"></select></div><div><label for="inventoryHistoryFrom">من تاريخ</label><input id="inventoryHistoryFrom" type="date"></div><div><label for="inventoryHistoryTo">إلى تاريخ</label><input id="inventoryHistoryTo" type="date"></div></div><div id="inventoryHistory"></div></div>
+  </section>
  </div>
- <section class="inventory-card"><h3>مطابقة الاستلام مع كشف المحاسب</h3><div class="inventory-grid"><div><label for="inventoryCompareSupplier">المورد</label><select id="inventoryCompareSupplier"></select></div><div><label for="inventoryCompareFrom">من تاريخ</label><input id="inventoryCompareFrom" type="date"></div><div><label for="inventoryCompareTo">إلى تاريخ</label><input id="inventoryCompareTo" type="date"></div></div><button type="button" id="inventoryCompareApplyBtn" class="secondary">تطبيق المطابقة</button><p class="muted">سيتم جمع إجمالي الكميات لكل صنف داخل الفترة المحددة، شاملة تاريخ البداية والنهاية.</p><div id="inventoryCompareTable"></div></section>
- <section class="inventory-card"><h3>سجل الأذون والكشوف</h3><label>تصفية المورد</label><select id="inventoryHistorySupplier"></select><div id="inventoryHistory"></div></section>
 </section>
 
 <section id="deliveryRepsMapView" class="panel hidden">
