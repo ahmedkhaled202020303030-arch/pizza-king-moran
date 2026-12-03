@@ -1448,6 +1448,51 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 <section id="inventoryView" class="panel hidden">
  <style>
  #inventoryView{color:var(--text,#eee)}#inventoryView .inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}#inventoryView .inventory-card{border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:14px;background:rgba(20,20,20,.45);margin:12px 0}#inventoryView input,#inventoryView select,#inventoryView textarea{width:100%;min-width:0;box-sizing:border-box;margin:5px 0 10px}#inventoryView .inventory-line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;align-items:center;margin:6px 0}#inventoryView .inventory-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px;border-bottom:1px solid #555}#inventoryView .inventory-history-card{padding:10px;margin:8px 0}#inventoryView .inventory-table-wrap{overflow:auto}#inventoryView table{width:100%;border-collapse:collapse;min-width:520px}#inventoryView th,#inventoryView td{padding:9px;border-bottom:1px solid #777;text-align:center}#inventoryView th{color:#d4af37}@media(max-width:560px){#inventoryView .inventory-line{grid-template-columns:1fr 1fr}#inventoryView .inventory-line input:first-child{grid-column:span 2}}
+
+ /* Inventory modern dark & gold presentation */
+ #inventoryView{--inv-gold:#d4af37;--inv-gold-soft:rgba(212,175,55,.13);--inv-panel:#17191d;--inv-panel-2:#202329;--inv-border:rgba(212,175,55,.24);color:#f3f4f6;background:linear-gradient(145deg,#111317,#1b1d22);border:1px solid rgba(212,175,55,.22);border-radius:22px;padding:clamp(14px,2.5vw,26px);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+ #inventoryView .report-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 2px 18px;border-bottom:1px solid var(--inv-border);margin-bottom:16px}
+ #inventoryView .report-heading h2{color:var(--inv-gold);font-size:clamp(22px,3vw,29px);margin:0 0 4px}
+ #inventoryView .report-heading p,#inventoryView .muted{color:#aeb4bf}
+ #inventoryView .inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;align-items:start}
+ #inventoryView .inventory-card{position:relative;min-width:0;margin:0 0 16px;padding:19px;background:linear-gradient(155deg,#202329,#17191d);border:1px solid var(--inv-border);border-radius:17px;box-shadow:0 10px 24px rgba(0,0,0,.16);overflow:hidden}
+ #inventoryView .inventory-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--inv-gold),transparent);opacity:.8}
+ #inventoryView .inventory-card h3{color:#f2d77b;font-size:17px;margin:0 0 15px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+ #inventoryView label{color:#d7dbe2;font-size:13px;font-weight:700;margin:12px 0 6px}
+ #inventoryView input,#inventoryView select,#inventoryView textarea{background:#111419!important;color:#f5f5f5!important;border:1px solid #3b414b!important;border-radius:11px!important;padding:12px 13px!important;min-height:44px;transition:border-color .2s,box-shadow .2s}
+ #inventoryView input::placeholder,#inventoryView textarea::placeholder{color:#858d99}
+ #inventoryView input:focus,#inventoryView select:focus,#inventoryView textarea:focus{border-color:var(--inv-gold)!important;box-shadow:0 0 0 3px rgba(212,175,55,.12)!important;outline:none}
+ #inventoryView select option{background:#17191d;color:#fff}
+ #inventoryView button{border-radius:11px;min-height:42px;font-weight:800;letter-spacing:.1px;transition:transform .16s,filter .16s,box-shadow .16s}
+ #inventoryView button:not(.light):not(.secondary){background:linear-gradient(135deg,#e2c45c,#b78d20);color:#171717;border:1px solid #e6ca69;box-shadow:0 5px 14px rgba(212,175,55,.16)}
+ #inventoryView button.light,#inventoryView button.secondary{background:#2b3038;color:#f2d77b;border:1px solid rgba(212,175,55,.35)}
+ #inventoryView button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+ #inventoryView .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+ #inventoryView .row>*{flex:1 1 130px}
+ #inventoryView .inventory-line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(80px,1fr) minmax(80px,1fr) auto;gap:9px;align-items:center;padding:10px;margin:9px 0;background:#15181d;border:1px solid rgba(255,255,255,.07);border-radius:12px}
+ #inventoryView .inventory-line input{margin:0!important}
+ #inventoryView .inventory-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);color:#e7e9ed}
+ #inventoryView .inventory-history-card{padding:14px;margin:10px 0;background:#171a20;border:1px solid rgba(255,255,255,.09);border-radius:13px}
+ #inventoryView .inventory-table-wrap{overflow:auto;border:1px solid rgba(212,175,55,.2);border-radius:12px}
+ #inventoryView table{width:100%;border-collapse:separate;border-spacing:0;min-width:560px;background:#171a20}
+ #inventoryView th,#inventoryView td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;color:#e6e8ec}
+ #inventoryView th{position:sticky;top:0;background:#29251a;color:#f2d77b;font-weight:800}
+ #inventoryView tr:last-child td{border-bottom:0}
+ #inventoryView #inventoryMessage{padding:11px 14px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.17);border-radius:11px}
+ #inventoryView #inventoryCompareTable,#inventoryView #inventoryHistory{min-width:0}
+ @media(max-width:640px){
+   #inventoryView{padding:13px;border-radius:16px}
+   #inventoryView .report-heading{align-items:flex-start;flex-direction:column}
+   #inventoryView .report-heading button{width:100%}
+   #inventoryView .inventory-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+   #inventoryView .inventory-card{padding:15px;border-radius:14px}
+   #inventoryView .inventory-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+   #inventoryView .inventory-line input:first-child{grid-column:1/-1}
+   #inventoryView .inventory-line button{grid-column:1/-1;width:100%}
+   #inventoryView .row{display:grid;grid-template-columns:1fr 1fr}
+   #inventoryView .row input:first-child{grid-column:1/-1}
+   #inventoryView .row button{width:100%}
+ }
  </style>
  <div class="report-heading"><div><h2>المخازن والتوريدات</h2><p class="muted">تسجيل أذون الاستلام ومطابقتها مع كشوف المحاسب — كميات فقط دون أسعار.</p></div><button type="button" id="inventoryRefreshBtn" class="light">تحديث</button></div>
  <p id="inventoryMessage" class="muted" aria-live="polite">جاري تجهيز الوحدة...</p>
