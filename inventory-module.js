@@ -36,7 +36,7 @@ async function loadInventory(){
  invItems=a.data||[];invDocs=b.data||[];invLines=c.data||[];
  if(isBranchManager){$('inventoryBranch').innerHTML='<option value="'+esc(currentBranch())+'">'+esc(currentBranch())+'</option>';$('inventoryBranch').value=currentBranch();$('inventoryBranch').disabled=true;}
  else {$('inventoryBranch').disabled=false;if(!$('inventoryBranch').querySelector('option[value=""]'))$('inventoryBranch').insertAdjacentHTML('afterbegin','<option value="">كل الفروع — عرض فقط</option>');}
- renderItems();renderHistory();renderReconciliation();msg('تم تحميل بيانات المخازن.');
+ renderSupplierChips();renderItems();renderHistory();renderReconciliation();msg('تم تحميل بيانات المخازن.');
 }
 function renderItems(){
  const supplier=$('inventorySupplier').value||suppliers[0];
@@ -45,8 +45,19 @@ function renderItems(){
 }
 function renderHistory(){
  const supplier=$('inventoryHistorySupplier').value,branch=selectedBranch();
- const docs=invDocs.filter(d=>(!supplier||d.supplier===supplier)&&(!branch||d.branch===branch));
- $('inventoryHistory').innerHTML=docs.slice(0,100).map(d=>{const ls=invLines.filter(x=>x.document_id===d.id);return '<article class="panel inventory-history-card"><strong>'+(d.doc_type==='receipt'?'إذن استلام فعلي':'كشف المحاسب')+' · '+esc(d.supplier)+'</strong><div>'+esc(d.branch)+' | '+esc(d.doc_date)+' | '+esc(d.reference_no||'بدون رقم')+'</div><small>'+ls.map(x=>esc(x.item_name)+': '+x.quantity+' '+esc(x.unit)).join(' — ')+'</small></article>';}).join('')||'<p class="muted">لا توجد أذون مسجلة لهذا الاختيار.</p>';
+ const from=$('inventoryHistoryFrom')?.value||'',to=$('inventoryHistoryTo')?.value||'';
+ const docs=invDocs.filter(d=>(!supplier||d.supplier===supplier)&&(!branch||d.branch===branch)&&(!from||d.doc_date>=from)&&(!to||d.doc_date<=to)).sort((a,b)=>String(b.doc_date).localeCompare(String(a.doc_date)));
+ const rows=docs.slice(0,300).map(d=>{
+  const ls=invLines.filter(x=>x.document_id===d.id);
+  const type=d.doc_type==='receipt'?'إذن استلام فعلي':'كشف المحاسب';
+  const details=ls.length?ls.map(x=>'<div class="inventory-item"><strong>'+esc(x.item_name)+'</strong><span>'+esc(x.quantity)+' '+esc(x.unit)+'</span></div>').join(''):'<p class="muted">لا توجد تفاصيل أصناف لهذا المستند.</p>';
+  return '<tr><td>'+esc(d.doc_date)+'</td><td>'+esc(d.supplier)+'</td><td>'+esc(d.branch)+'</td><td>'+esc(d.reference_no||'—')+'</td><td><span class="inventory-status">'+type+'</span></td><td><span class="inventory-status">مسجل</span></td><td><button type="button" class="light inventory-details-btn" data-inventory-details="'+esc(d.id)+'" aria-expanded="false">عرض التفاصيل</button></td></tr><tr class="inventory-detail-row" data-inventory-detail-row="'+esc(d.id)+'" hidden><td colspan="7"><strong>تفاصيل المستند</strong><div>'+details+'</div>'+(d.notes?'<p class="muted">ملاحظات: '+esc(d.notes)+'</p>':'')+'</td></tr>';
+ }).join('');
+ $('inventoryHistory').innerHTML=rows?'<div class="inventory-table-wrap"><table><thead><tr><th>التاريخ</th><th>المورد</th><th>الفرع</th><th>رقم المستند</th><th>نوع المستند</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">لا توجد أذون أو كشوف مطابقة لخيارات البحث.</p>';
+}
+function renderSupplierChips(){
+ const host=$('inventorySupplierChips');if(!host)return;
+ host.innerHTML=suppliers.map(name=>'<button type="button" class="inventory-supplier-chip" data-inventory-supplier="'+esc(name)+'">'+esc(name)+'</button>').join('');
 }
 function renderReconciliation(){
  const supplier=$('inventoryCompareSupplier').value||suppliers[0],branch=selectedBranch();
@@ -103,8 +114,12 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('inventoryDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});$('inventoryCompareTo').value=today;$('inventoryCompareFrom').value=today.slice(0,8)+'01';
  fillSelect($('inventoryBranch'),branches||[]);
- $('inventorySupplier').addEventListener('change',renderItems);
+ $('inventorySupplier').addEventListener('change',()=>{renderItems();renderHistory();});
+ $('inventorySupplierChips').addEventListener('click',e=>{const b=e.target.closest('[data-inventory-supplier]');if(!b)return;$('inventorySupplier').value=b.dataset.inventorySupplier;renderItems();});
  $('inventoryHistorySupplier').addEventListener('change',renderHistory);
+ ['inventoryHistoryFrom','inventoryHistoryTo'].forEach(id=>$(id).addEventListener('change',renderHistory));
+ $('inventoryHistory').addEventListener('click',e=>{const b=e.target.closest('[data-inventory-details]');if(!b)return;const row=$('inventoryHistory').querySelector('[data-inventory-detail-row="'+b.dataset.inventoryDetails+'"]');if(!row)return;const opened=!row.hidden;row.hidden=opened;b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'عرض التفاصيل':'إخفاء التفاصيل';});
+ $('inventoryView').addEventListener('click',e=>{const trigger=e.target.closest('.inventory-accordion-trigger');if(!trigger)return;const section=trigger.closest('.inventory-section');if(!section)return;const opened=section.classList.toggle('is-open');trigger.setAttribute('aria-expanded',String(opened));});
  $('inventoryCompareSupplier').addEventListener('change',renderReconciliation);
  $('inventoryCompareApplyBtn').addEventListener('click',renderReconciliation);
  $('inventoryBranch').addEventListener('change',()=>{renderHistory();renderReconciliation();});
