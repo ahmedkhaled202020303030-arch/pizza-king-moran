@@ -97,7 +97,7 @@ function factoryRowsFromWords(words){
  if(!ws.length)return [];
  ws.sort((a,b)=>a.cy-b.cy);
  const rows=[];
- for(const w of ws){let row=rows.find(r=>Math.abs(r.cy-w.cy)<=Math.max(12,(w.bbox.y1-w.bbox.y0)*.65));if(!row)rows.push(row={cy:w.cy,words:[]});row.words.push(w);row.cy=row.words.reduce((n,x)=>n+x.cy,0)/row.words.length;}
+ for(const w of ws){let row=rows.find(r=>Math.abs(r.cy-w.cy)<=Math.max(12,(w.bbox.y1-w.bbox.y0)*.65));if(!row){row={cy:w.cy,words:[]};rows.push(row);}row.words.push(w);row.cy=row.words.reduce((n,x)=>n+x.cy,0)/row.words.length;}
  const out=[];
  for(const row of rows){
   const line=row.words.sort((a,b)=>a.cx-b.cx), unitWord=line.find(w=>unitMap.some(([key])=>w.text.replace(/[أإآ]/g,'ا').includes(key.replace(/[أإآ]/g,'ا'))));
