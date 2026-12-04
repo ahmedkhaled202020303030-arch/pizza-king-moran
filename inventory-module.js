@@ -127,6 +127,7 @@ async function analyzeInventoryDoc(doc){
  invAnalysisCache.set(doc.id,result);return result;
 }
 async function renderReconciliation(){
+ invLastReconciliation=null;
  const host=$('inventoryCompareTable'),supplier=$('inventoryCompareSupplier').value||suppliers[0],branch=selectedBranch();
  const from=$('inventoryCompareFrom').value,to=$('inventoryCompareTo').value;
  if(!from||!to){host.innerHTML='<p class="muted">حدد تاريخ البداية والنهاية لعرض المطابقة.</p>';return;}
