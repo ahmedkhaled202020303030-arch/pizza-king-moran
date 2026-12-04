@@ -210,17 +210,56 @@ async function saveDocument(){
   $('inventoryReference').value='';$('inventoryNotes').value='';renderLineEditor([]);await loadInventory();
  }catch(e){msg('تعذر الحفظ: '+e.message,true);}finally{btn.disabled=false;}
 }
+function factoryDigits(value){
+ return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
+}
+function parseFactoryReceiptWords(data,imageWidth,imageHeight){
+ const words=(data?.words||[]).filter(w=>w&&w.text&&w.bbox&&Number(w.confidence??0)>=28);
+ if(!words.length)return [];
+ const rows=[];
+ const tolerance=Math.max(10,imageHeight*.012);
+ words.map(w=>({...w,cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2})).sort((a,b)=>a.cy-b.cy).forEach(w=>{
+  let row=rows.find(r=>Math.abs(r.cy-w.cy)<=tolerance);
+  if(!row){row={cy:w.cy,words:[]};rows.push(row);}
+  row.words.push(w);row.cy=row.words.reduce((n,x)=>n+x.cy,0)/row.words.length;
+ });
+ const output=[];
+ rows.sort((a,b)=>a.cy-b.cy).forEach(row=>{
+  const inBand=(min,max)=>row.words.filter(w=>w.cx/imageWidth>=min&&w.cx/imageWidth<max);
+  const qtyWords=inBand(.385,.535);
+  const unitWords=inBand(.49,.655);
+  const nameWords=inBand(.625,.915);
+  const qtyCandidates=qtyWords.map(w=>({word:w,value:factoryDigits(w.text).match(/^\d+(?:\.\d+)?$/)?.[0]})).filter(x=>x.value!==undefined);
+  if(!qtyCandidates.length||!nameWords.length)return;
+  const qtyWord=qtyCandidates.sort((a,b)=>b.word.confidence-a.word.confidence)[0];
+  const name=nameWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const unit=unitWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').trim();
+  if(!name||name.length<2)return;
+  const confidence=Math.min(qtyWord.word.confidence,...nameWords.map(w=>w.confidence));
+  output.push({name,qty:Number(qtyWord.value),unit:unit||'وحدة',review:true,confidence});
+ });
+ return output;
+}
 async function scanInventory(file){
  if(!file||invOcrBusy)return;
  if(!file.type.startsWith('image/')){msg('المسح الضوئي يدعم الصور. يمكن إدخال بيانات PDF يدويًا بعد الاطلاع عليه.',true);return;}
- invOcrBusy=true;$('inventoryScanBtn').disabled=true;msg('جاري قراءة الورقة بالعربية والإنجليزية...');
+ invOcrBusy=true;$('inventoryScanBtn').disabled=true;msg('جاري تجهيز الصورة وقراءة الإذن...');
  try{
   if(!window.Tesseract)throw new Error('محرك المسح غير متاح حاليًا. أعد تحميل الصفحة.');
-  const result=await Tesseract.recognize(file,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('جاري استخراج النص... '+Math.round((x.progress||0)*100)+'%');}});
+  const result=await Tesseract.recognize(file,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('جاري تحليل الإذن... '+Math.round((x.progress||0)*100)+'%');}});
   const raw=result?.data?.text||'';$('inventoryOcrText').value=raw;
-  const parsed=linesFromText(raw);
-  if(parsed.length){renderLineEditor([...readEditor(),...parsed]);msg('استخرجت '+parsed.length+' سطرًا مبدئيًا. راجع كل صنف وكمية قبل الحفظ.');}
-  else msg('تمت قراءة الورقة لكن لم أتعرف تلقائيًا على نمط الصنف والكمية. راجع النص وأدخل البيانات يدويًا.');
+  let parsed=[];
+  const supplier=$('inventorySupplier')?.value||'';
+  if(supplier==='المصنع'){
+   const image=await createImageBitmap(file);
+   parsed=parseFactoryReceiptWords(result?.data,image.width,image.height);
+   image.close?.();
+  }else parsed=linesFromText(raw);
+  if(parsed.length){
+   renderLineEditor([...readEditor(),...parsed.map(x=>({name:x.name,qty:x.qty,unit:x.unit||'وحدة'}))]);
+   const low=parsed.filter(x=>Number(x.confidence||0)<55).length;
+   msg('قارئ المصنع المتخصص استخرج '+parsed.length+' صفًا. '+(low?'هناك '+low+' صفوف ثقتها منخفضة. ':'')+'راجع كل اسم ووحدة وكمية من صورة الإذن قبل الحفظ.');
+  }else msg(supplier==='المصنع'?'لم يتم استخراج صفوف مكتملة من أعمدة نموذج المصنع. لم نخمّن أي كميات؛ راجع الصورة وأدخل الصفوف غير المقروءة يدويًا.':'تمت قراءة الورقة لكن لم أتعرف تلقائيًا على نمط الصنف والكمية. راجع النص وأدخل البيانات يدويًا.');
  }catch(e){msg('تعذر المسح: '+e.message,true);}finally{invOcrBusy=false;$('inventoryScanBtn').disabled=false;}
 }
 function openInventory(){
