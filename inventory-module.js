@@ -232,8 +232,9 @@ function parseFactoryReceiptWords(data,imageWidth,imageHeight){
   const qtyCandidates=qtyWords.map(w=>({word:w,value:factoryDigits(w.text).match(/^\d+(?:\.\d+)?$/)?.[0]})).filter(x=>x.value!==undefined);
   if(!qtyCandidates.length||!nameWords.length)return;
   const qtyWord=qtyCandidates.sort((a,b)=>b.word.confidence-a.word.confidence)[0];
+  const cleanUnitWords=unitWords.filter(w=>w!==qtyWord.word&&!/^\d+(?:[.,]\d+)?$/.test(factoryDigits(w.text)));
   const name=nameWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  const unit=unitWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').trim();
+  const unit=cleanUnitWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').trim();
   if(!name||name.length<2)return;
   const confidence=Math.min(qtyWord.word.confidence,...nameWords.map(w=>w.confidence));
   output.push({name,qty:Number(qtyWord.value),unit:unit||'وحدة',review:true,confidence});
