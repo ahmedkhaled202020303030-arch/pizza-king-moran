@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const suppliers=['المصنع - نموذج 1','المصنع - نموذج 2','دومتي','جومو','كورنر'];
+const suppliers=['المصنع','مخبز جومو','مورد دقيق','مورد بيبسى','كورنر'];
 let invItems=[], invDocs=[], invLines=[], invOcrBusy=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(s,bad=false)=>{const e=$('inventoryMessage');if(e){e.textContent=s;e.style.color=bad?'#ff9b91':'';}};
