@@ -26,11 +26,8 @@ function addLine(name='',qty='',unit='وحدة'){const a=readEditor();a.push({na
 async function loadInventory(){
  if(!db||!currentUser)return;
  msg('جاري تحميل بيانات المخازن...');
- const [a,c]=await Promise.all([
-  db.from('inventory_items').select('*').eq('active',true).order('supplier').order('item_name'),
-  db.from('inventory_document_lines').select('*')
- ]);
- let docs=[],docError=null,offset=0;
+ const a=await db.from('inventory_items').select('*').eq('active',true).order('supplier').order('item_name');
+ let docs=[],lines=[],docError=null,lineError=null,offset=0;
  while(true){
   const page=await db.from('inventory_documents').select('*').order('doc_date',{ascending:false}).range(offset,offset+999);
   if(page.error){docError=page.error;break;}
@@ -38,9 +35,17 @@ async function loadInventory(){
   if(!page.data||page.data.length<1000)break;
   offset+=1000;
  }
- const error=a.error||docError||c.error;
+ offset=0;
+ while(true){
+  const page=await db.from('inventory_document_lines').select('*').range(offset,offset+999);
+  if(page.error){lineError=page.error;break;}
+  lines.push(...(page.data||[]));
+  if(!page.data||page.data.length<1000)break;
+  offset+=1000;
+ }
+ const error=a.error||docError||lineError;
  if(error){msg('تعذر تحميل المخازن. تأكد من تنفيذ inventory_migration.sql في Supabase: '+error.message,true);return;}
- invItems=a.data||[];invDocs=docs;invLines=c.data||[];
+ invItems=a.data||[];invDocs=docs;invLines=lines;
  if(isBranchManager){$('inventoryBranch').innerHTML='<option value="'+esc(currentBranch())+'">'+esc(currentBranch())+'</option>';$('inventoryBranch').value=currentBranch();$('inventoryBranch').disabled=true;}
  else {$('inventoryBranch').disabled=false;if(!$('inventoryBranch').querySelector('option[value=""]'))$('inventoryBranch').insertAdjacentHTML('afterbegin','<option value="">كل الفروع — عرض فقط</option>');}
  renderSupplierChips();renderItems();renderHistory();renderReconciliation();msg('تم تحميل بيانات المخازن.');
