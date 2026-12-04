@@ -142,7 +142,7 @@ async function renderReconciliation(){
    if(result.warning)warnings.push(esc((doc.reference_no||doc.source_file_name||doc.id)+': '+result.warning));
    const detailRows=(result.rows||[]).map(x=>({name:String(x.name||'').trim(),qty:Number(x.qty)||0,unit:String(x.unit||'وحدة'),review:!!x.review}));
    documentDetails.push({doc,rows:detailRows,warning:result.warning||''});
-   detailRows.forEach(x=>{const key=normalizeInventoryName(x.name);if(!key)return;const label=x.name;if(!target[key])target[key]={name:label,qty:0,review:false};target[key].qty+=x.qty;target[key].review=target[key].review||x.review;});
+   detailRows.forEach(x=>{const nameKey=normalizeInventoryName(x.name),unit=String(x.unit||'وحدة').trim()||'وحدة',unitKey=normalizeInventoryName(unit);if(!nameKey)return;const key=nameKey+'::'+unitKey;if(!target[key])target[key]={name:x.name,unit,qty:0,review:false};target[key].qty+=x.qty;target[key].review=target[key].review||x.review;});
   }catch(e){warnings.push(esc((doc.reference_no||doc.id)+': تعذر تحليل الملف — '+e.message));documentDetails.push({doc,rows:[],warning:'تعذر تحليل الملف: '+e.message});}
  }
  const keys=[...new Set([...Object.keys(actual),...Object.keys(account)])].sort((a,b)=>a.localeCompare(b,'ar'));
@@ -152,7 +152,7 @@ async function renderReconciliation(){
  const warningHtml=warnings.length?'<div class="inventory-analysis-warning"><strong>مراجعة مطلوبة</strong><ul>'+warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'';
  const sourceDocs=await Promise.all(docs.filter(d=>d.source_file_path).map(async d=>{const signed=await db.storage.from('inventory-documents').createSignedUrl(d.source_file_path,3600);return '<li><a href="'+esc(signed.data?.signedUrl||'#')+'" target="_blank" rel="noopener">'+esc(d.source_file_name||d.reference_no||'فتح المستند')+'</a> — '+esc(d.doc_type==='receipt'?'إذن استلام':'كشف محاسب')+'</li>';}));
  const sourceHtml=sourceDocs.length?'<div class="inventory-analysis-warning"><strong>المستندات الأصلية للمراجعة</strong><ul>'+sourceDocs.join('')+'</ul></div>':'';
- const table=keys.length?'<div class="inventory-table-wrap"><table><thead><tr><th>الصنف</th><th>إجمالي الاستلام الفعلي</th><th>إجمالي كشف المحاسب</th><th>الفرق (فعلي - محاسب)</th><th>الحالة</th></tr></thead><tbody>'+keys.map(k=>{const a=actual[k]?.qty||0,b=account[k]?.qty||0,d=Number((a-b).toFixed(3));const review=actual[k]?.review||account[k]?.review;return '<tr><td>'+esc(actual[k]?.name||account[k]?.name||k)+'</td><td>'+a+'</td><td>'+b+'</td><td>'+d+'</td><td>'+(review?'<span class="inventory-status">مراجعة القراءة</span>':d===0?'<span class="inventory-status">متطابق</span>':d<0?'عجز':'زيادة')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">لم يتم استخراج صفوف قابلة للمقارنة. ارفع ملفات واضحة أو أدخل الأصناف يدويًا.</p>';
+ const table=keys.length?'<div class="inventory-table-wrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>إجمالي الاستلام الفعلي</th><th>إجمالي كشف المحاسب</th><th>الفرق (فعلي - محاسب)</th><th>الحالة</th></tr></thead><tbody>'+keys.map(k=>{const a=actual[k]?.qty||0,b=account[k]?.qty||0,d=Number((a-b).toFixed(3));const review=actual[k]?.review||account[k]?.review;return '<tr><td>'+esc(actual[k]?.name||account[k]?.name||k)+'</td><td>'+esc(actual[k]?.unit||account[k]?.unit||'—')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+d+'</td><td>'+(review?'<span class="inventory-status">مراجعة القراءة</span>':d===0?'<span class="inventory-status">متطابق</span>':d<0?'عجز':'زيادة')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">لم يتم استخراج صفوف قابلة للمقارنة. ارفع ملفات واضحة أو أدخل الأصناف يدويًا.</p>';
  host.innerHTML=summary+sourceHtml+warningHtml+table+'<p class="muted">التحليل الآلي استرشادي ولا يعتمد أي كمية تلقائيًا. راجع صور المستندات قبل اعتماد النتيجة.</p>';
 }
 function exportInventoryReconciliation(){
@@ -160,9 +160,9 @@ function exportInventoryReconciliation(){
   if(!invLastReconciliation)throw new Error('نفّذ المطابقة للفترة المحددة أولًا.');
   if(!window.XLSX)throw new Error('مكتبة Excel غير متاحة. أعد تحميل الصفحة.');
   const r=invLastReconciliation,wb=XLSX.utils.book_new();
-  const summary=[['تقرير مطابقة التوريدات'],['المورد',r.supplier],['الفرع',r.branch||'كل الفروع'],['من تاريخ',r.from],['إلى تاريخ',r.to],[],['الصنف','إجمالي الاستلام الفعلي','إجمالي كشف المحاسب','الفرق (فعلي - محاسب)','الحالة']];
-  r.keys.forEach(k=>{const a=r.actual[k]?.qty||0,b=r.account[k]?.qty||0,d=Number((a-b).toFixed(3)),review=r.actual[k]?.review||r.account[k]?.review;summary.push([r.actual[k]?.name||r.account[k]?.name||k,a,b,d,review?'مراجعة القراءة':d===0?'متطابق':d<0?'عجز':'زيادة']);});
-  const summaryWs=XLSX.utils.aoa_to_sheet(summary);summaryWs['!cols']=[{wch:34},{wch:24},{wch:24},{wch:22},{wch:20}];XLSX.utils.book_append_sheet(wb,summaryWs,'ملخص المطابقة');
+  const summary=[['تقرير مطابقة التوريدات'],['المورد',r.supplier],['الفرع',r.branch||'كل الفروع'],['من تاريخ',r.from],['إلى تاريخ',r.to],[],['الصنف','الوحدة','إجمالي الاستلام الفعلي','إجمالي كشف المحاسب','الفرق (فعلي - محاسب)','الحالة']];
+  r.keys.forEach(k=>{const a=r.actual[k]?.qty||0,b=r.account[k]?.qty||0,d=Number((a-b).toFixed(3)),review=r.actual[k]?.review||r.account[k]?.review;summary.push([r.actual[k]?.name||r.account[k]?.name||k,r.actual[k]?.unit||r.account[k]?.unit||'',a,b,d,review?'مراجعة القراءة':d===0?'متطابق':d<0?'عجز':'زيادة']);});
+  const summaryWs=XLSX.utils.aoa_to_sheet(summary);summaryWs['!cols']=[{wch:34},{wch:14},{wch:24},{wch:24},{wch:22},{wch:20}];XLSX.utils.book_append_sheet(wb,summaryWs,'ملخص المطابقة');
   const detail=[['تاريخ المستند','نوع المستند','رقم الإذن / المرجع','المورد','الفرع','اسم الملف','الصنف','الوحدة','الكمية','حالة القراءة']];
   r.documentDetails.forEach(({doc,rows,warning})=>{
    if(!rows.length)detail.push([doc.doc_date,doc.doc_type==='receipt'?'إذن استلام':'كشف محاسب',doc.reference_no||'',doc.supplier,doc.branch,doc.source_file_name||'',warning?'تعذر استخراج التفاصيل':'لا توجد أصناف مستخرجة','','',warning||'مراجعة يدوية']);
