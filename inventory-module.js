@@ -81,6 +81,34 @@ async function extractDocumentText(blob,mime,name){
  }
  throw new Error('نوع الملف غير مدعوم للتحليل.');
 }
+function parseInventorySpreadsheet(blob){
+ if(!window.XLSX)throw new Error('قارئ Excel غير متاح.');
+ const wb=XLSX.read(blob,{type:'array'}),out=[];
+ const nameHints=['اسم الصنف','الصنف','البيان','item','description','product'];
+ const qtyHints=['الكمية','كمية','quantity','qty','العدد'];
+ const unitHints=['الوحدة','وحدة','unit'];
+ const norm=v=>normalizeInventoryName(v);
+ for(const sheetName of wb.SheetNames){
+  const matrix=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,raw:false,defval:''});
+  let headerAt=-1,cols={name:-1,qty:-1,unit:-1};
+  for(let r=0;r<Math.min(matrix.length,15);r++){
+   const cells=(matrix[r]||[]).map(norm);
+   const ni=cells.findIndex(v=>nameHints.some(h=>v.includes(norm(h))));
+   const qi=cells.findIndex(v=>qtyHints.some(h=>v.includes(norm(h))));
+   const ui=cells.findIndex(v=>unitHints.some(h=>v.includes(norm(h))));
+   if(ni>=0&&qi>=0){headerAt=r;cols={name:ni,qty:qi,unit:ui};break;}
+  }
+  if(headerAt>=0){
+   for(let r=headerAt+1;r<matrix.length;r++){
+    const row=matrix[r]||[],name=String(row[cols.name]||'').trim(),rawQty=String(row[cols.qty]??'').trim();
+    const qtyText=rawQty.replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
+    const qty=Number(qtyText);
+    if(name&&rawQty&&Number.isFinite(qty))out.push({name,qty,unit:cols.unit>=0?String(row[cols.unit]||'وحدة').trim()||'وحدة':'وحدة',review:true});
+   }
+  }
+ }
+ return out;
+}
 async function analyzeInventoryDoc(doc){
  const saved=invLines.filter(x=>x.document_id===doc.id);
  if(saved.length)return {rows:saved.map(x=>({name:x.item_name,qty:Number(x.quantity),unit:x.unit||'وحدة'})),source:'manual',warning:''};
@@ -88,8 +116,13 @@ async function analyzeInventoryDoc(doc){
  if(invAnalysisCache.has(doc.id))return invAnalysisCache.get(doc.id);
  const downloaded=await db.storage.from('inventory-documents').download(doc.source_file_path);
  if(downloaded.error)throw downloaded.error;
- const raw=await extractDocumentText(downloaded.data,doc.source_file_type||downloaded.data.type,doc.source_file_name);
- const rows=linesFromText(raw).map(x=>({...x,review:true}));
+ const mime=doc.source_file_type||downloaded.data.type||'',name=doc.source_file_name||'';
+ let rows=[];
+ if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/i.test(name)){
+  rows=parseInventorySpreadsheet(await downloaded.data.arrayBuffer());
+ }
+ const raw=await extractDocumentText(downloaded.data,mime,name);
+ if(!rows.length)rows=linesFromText(raw).map(x=>({...x,review:true}));
  const result={rows,source:'ocr',warning:rows.length?'قراءة آلية أولية — يلزم مراجعة الكميات قبل الاعتماد.':'لم يتمكن النظام من استخراج صفوف موثوقة؛ راجع صورة المستند وأدخل البيانات يدويًا.',raw};
  invAnalysisCache.set(doc.id,result);return result;
 }
