@@ -19,8 +19,9 @@ function linesFromText(raw){
  return out.filter(x=>x.name&&Number.isFinite(x.qty)&&x.qty>=0);
 }
 function renderLineEditor(rows){
- $('inventoryLineEditor').innerHTML=rows.map((x,i)=>'<div class="inventory-line"><input data-inv-name="'+i+'" value="'+esc(x.name)+'" placeholder="اسم الصنف"><input data-inv-qty="'+i+'" type="number" min="0" step="0.001" value="'+esc(x.qty)+'" placeholder="الكمية"><input data-inv-unit="'+i+'" value="'+esc(x.unit||'وحدة')+'" placeholder="الوحدة"><button type="button" class="light" data-inv-remove="'+i+'">×</button></div>').join('')||'<p class="muted">لم تتم إضافة أصناف بعد.</p>';
+ $('inventoryLineEditor').innerHTML=rows.map((x,i)=>'<div class="inventory-line"><input data-inv-name="'+i+'" value="'+esc(x.name)+'" placeholder="اسم الصنف"><input data-inv-qty="'+i+'" type="number" min="0" step="0.001" value="'+esc(x.qty)+'" placeholder="الكمية"><input data-inv-unit="'+i+'" value="'+esc(x.unit||'وحدة')+'" placeholder="الوحدة"><button type="button" class="light" data-inv-remove="'+i+'">×</button>'+(x.review?'<small style="grid-column:1/-1;color:#f0bd65">راجع الكمية والوحدة يدويًا — قراءة غير مؤكدة</small>':'')+'</div>').join('')||'<p class="muted">لم تتم إضافة أصناف بعد.</p>';
 }
+
 function readEditor(){return [...$('inventoryLineEditor').querySelectorAll('[data-inv-name]')].map((e)=>{const i=e.dataset.invName;return {name:e.value.trim(),qty:Number($('inventoryLineEditor').querySelector('[data-inv-qty="'+i+'"]').value),unit:$('inventoryLineEditor').querySelector('[data-inv-unit="'+i+'"]').value.trim()||'وحدة'};}).filter(x=>x.name&&Number.isFinite(x.qty)&&x.qty>=0);}
 function addLine(name='',qty='',unit='وحدة'){const a=readEditor();a.push({name,qty,unit});renderLineEditor(a);}
 async function loadInventory(){
@@ -86,17 +87,55 @@ async function saveDocument(){
   $('inventoryReference').value='';$('inventoryNotes').value='';renderLineEditor([]);await loadInventory();
  }catch(e){msg('تعذر الحفظ: '+e.message,true);}finally{btn.disabled=false;}
 }
+function normalizeOcrNumber(value){
+ return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
+}
+function factoryRowsFromWords(words){
+ const unitMap=[['كيلو','كيلو'],['كجم','كجم'],['جرام','جرام'],['جم','جم'],['لتر','لتر'],['لتر','لتر'],['جالون','جالون'],['كرتونه','كرتونة'],['كرتونة','كرتونة'],['علبه','علبة'],['علبة','علبة'],['عدد','عدد'],['قطعه','قطعة'],['قطعة','قطعة'],['باكيت','باكيت'],['كيس','كيس'],['زجاجه','زجاجة'],['زجاجة','زجاجة']];
+ const clean=String;
+ const ws=(words||[]).filter(w=>w.text&&Number.isFinite(w.bbox?.x0)&&Number.isFinite(w.bbox?.y0)).map(w=>({...w,text:clean(w.text).trim(),cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2}));
+ if(!ws.length)return [];
+ ws.sort((a,b)=>a.cy-b.cy);
+ const rows=[];
+ for(const w of ws){let row=rows.find(r=>Math.abs(r.cy-w.cy)<=Math.max(12,(w.bbox.y1-w.bbox.y0)*.65));if(!row){row={cy:w.cy,words:[]};rows.push(row);}row.words.push(w);row.cy=row.words.reduce((n,x)=>n+x.cy,0)/row.words.length;}
+ const out=[];
+ for(const row of rows){
+  const line=row.words.sort((a,b)=>a.cx-b.cx), unitWord=line.find(w=>unitMap.some(([key])=>w.text.replace(/[أإآ]/g,'ا').includes(key.replace(/[أإآ]/g,'ا'))));
+  if(!unitWord)continue;
+  const unit=(unitMap.find(([key])=>unitWord.text.replace(/[أإآ]/g,'ا').includes(key.replace(/[أإآ]/g,'ا')))||[])[1]||'وحدة';
+  const nums=line.map(w=>({...w,n:normalizeOcrNumber(w.text).match(/^\d+(?:\.\d+)?$/)})).filter(w=>w.n&&w.cx<unitWord.cx);
+  if(!nums.length)continue;
+  const qtyWord=nums.sort((a,b)=>b.cx-a.cx)[0], qty=Number(qtyWord.n[0]);
+  const name=line.filter(w=>w.cx>unitWord.cx&&!/^\d/.test(normalizeOcrNumber(w.text))).map(w=>w.text).join(' ').trim();
+  if(!name||!Number.isFinite(qty))continue;
+  out.push({name,qty,unit,review:true});
+ }
+ return out;
+}
+async function prepareInventoryImage(file){
+ const bitmap=await createImageBitmap(file),scale=Math.max(2,Math.min(3,1800/Math.max(bitmap.width,bitmap.height)));
+ const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ const im=ctx.getImageData(0,0,canvas.width,canvas.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){const gray=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114);const v=Math.max(0,Math.min(255,(gray-128)*1.45+128));d[i]=d[i+1]=d[i+2]=v;}
+ ctx.putImageData(im,0,0);bitmap.close?.();return canvas;
+}
 async function scanInventory(file){
  if(!file||invOcrBusy)return;
  if(!file.type.startsWith('image/')){msg('المسح الضوئي يدعم الصور. يمكن إدخال بيانات PDF يدويًا بعد الاطلاع عليه.',true);return;}
- invOcrBusy=true;$('inventoryScanBtn').disabled=true;msg('جاري قراءة الورقة بالعربية والإنجليزية...');
+ invOcrBusy=true;$('inventoryScanBtn').disabled=true;msg('جاري تجهيز صورة الإذن وتحسين وضوح الأرقام...');
  try{
   if(!window.Tesseract)throw new Error('محرك المسح غير متاح حاليًا. أعد تحميل الصفحة.');
-  const result=await Tesseract.recognize(file,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('جاري استخراج النص... '+Math.round((x.progress||0)*100)+'%');}});
-  const raw=result?.data?.text||'';$('inventoryOcrText').value=raw;
-  const parsed=linesFromText(raw);
-  if(parsed.length){renderLineEditor([...readEditor(),...parsed]);msg('استخرجت '+parsed.length+' سطرًا مبدئيًا. راجع كل صنف وكمية قبل الحفظ.');}
-  else msg('تمت قراءة الورقة لكن لم أتعرف تلقائيًا على نمط الصنف والكمية. راجع النص وأدخل البيانات يدويًا.');
+  const image=await prepareInventoryImage(file);
+  const result=await Tesseract.recognize(image,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('جاري استخراج الأصناف والكميات... '+Math.round((x.progress||0)*100)+'%');}});
+  const data=result?.data||{},raw=data.text||'';$('inventoryOcrText').value=raw;
+  const parsed=factoryRowsFromWords(data.words);
+  if(parsed.length){renderLineEditor([...readEditor(),...parsed]);msg('تم استخراج '+parsed.length+' سطرًا من جدول إذن المصنع. راجع كل كمية ووحدة قبل الحفظ.');}
+  else{
+   const fallback=linesFromText(raw).map(x=>({...x,review:true}));
+   if(fallback.length){renderLineEditor([...readEditor(),...fallback]);msg('تم استخراج '+fallback.length+' سطرًا مبدئيًا من النص. القراءة غير مؤكدة؛ راجع الكميات والوحدات يدويًا.',true);}
+   else msg('تمت قراءة النص، لكن لم أتمكن من ربط الكميات بأعمدة جدول المصنع. أدخل الأصناف من الجدول يدويًا وراجع النص المستخرج.',true);
+  }
  }catch(e){msg('تعذر المسح: '+e.message,true);}finally{invOcrBusy=false;$('inventoryScanBtn').disabled=false;}
 }
 function openInventory(){
