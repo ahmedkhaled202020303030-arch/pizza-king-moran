@@ -2,7 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const suppliers=['المصنع','مخبز جومو','مورد دقيق','مورد بيبسى','كورنر'];
-let invItems=[], invDocs=[], invLines=[], invOcrBusy=false, invSourceFile=null, invAnalysisCache=new Map();
+let invItems=[], invDocs=[], invLines=[], invOcrBusy=false, invSourceFile=null, invAnalysisCache=new Map(), invLastReconciliation=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(s,bad=false)=>{const e=$('inventoryMessage');if(e){e.textContent=s;e.style.color=bad?'#ff9b91':'';}};
 const currentBranch=()=>currentManagerProfile?.branch||'';
@@ -134,22 +134,43 @@ async function renderReconciliation(){
  const docs=invDocs.filter(d=>d.supplier===supplier&&(!branch||d.branch===branch)&&d.doc_date>=from&&d.doc_date<=to);
  if(!docs.length){host.innerHTML='<p class="muted">لا توجد مستندات لهذا المورد والفرع داخل الفترة المحددة.</p>';return;}
  host.innerHTML='<p class="muted">جاري تحليل '+docs.length+' مستند ومقارنة الأصناف والكميات...</p>';
- const actual={},account={},warnings=[];
+ const actual={},account={},warnings=[],documentDetails=[];
  for(const doc of docs){
   try{
    const result=await analyzeInventoryDoc(doc),target=doc.doc_type==='receipt'?actual:account;
    if(result.warning)warnings.push(esc((doc.reference_no||doc.source_file_name||doc.id)+': '+result.warning));
-   result.rows.forEach(x=>{const key=normalizeInventoryName(x.name);if(!key)return;const label=x.name.trim();if(!target[key])target[key]={name:label,qty:0,review:false};target[key].qty+=Number(x.qty)||0;target[key].review=target[key].review||!!x.review;});
-  }catch(e){warnings.push(esc((doc.reference_no||doc.id)+': تعذر تحليل الملف — '+e.message));}
+   const detailRows=(result.rows||[]).map(x=>({name:String(x.name||'').trim(),qty:Number(x.qty)||0,unit:String(x.unit||'وحدة'),review:!!x.review}));
+   documentDetails.push({doc,rows:detailRows,warning:result.warning||''});
+   detailRows.forEach(x=>{const key=normalizeInventoryName(x.name);if(!key)return;const label=x.name;if(!target[key])target[key]={name:label,qty:0,review:false};target[key].qty+=x.qty;target[key].review=target[key].review||x.review;});
+  }catch(e){warnings.push(esc((doc.reference_no||doc.id)+': تعذر تحليل الملف — '+e.message));documentDetails.push({doc,rows:[],warning:'تعذر تحليل الملف: '+e.message});}
  }
  const keys=[...new Set([...Object.keys(actual),...Object.keys(account)])].sort((a,b)=>a.localeCompare(b,'ar'));
  const totals=keys.reduce((t,k)=>{t.actual+=actual[k]?.qty||0;t.account+=account[k]?.qty||0;return t;},{actual:0,account:0});
+ invLastReconciliation={supplier,branch,from,to,actual,account,keys,documentDetails};
  const summary='<div class="inventory-item"><strong>الفترة: '+esc(from)+' إلى '+esc(to)+'</strong><span>إجمالي الاستلام: '+totals.actual+'</span><span>إجمالي كشف المحاسب: '+totals.account+'</span></div>';
  const warningHtml=warnings.length?'<div class="inventory-analysis-warning"><strong>مراجعة مطلوبة</strong><ul>'+warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'';
  const sourceDocs=await Promise.all(docs.filter(d=>d.source_file_path).map(async d=>{const signed=await db.storage.from('inventory-documents').createSignedUrl(d.source_file_path,3600);return '<li><a href="'+esc(signed.data?.signedUrl||'#')+'" target="_blank" rel="noopener">'+esc(d.source_file_name||d.reference_no||'فتح المستند')+'</a> — '+esc(d.doc_type==='receipt'?'إذن استلام':'كشف محاسب')+'</li>';}));
  const sourceHtml=sourceDocs.length?'<div class="inventory-analysis-warning"><strong>المستندات الأصلية للمراجعة</strong><ul>'+sourceDocs.join('')+'</ul></div>':'';
  const table=keys.length?'<div class="inventory-table-wrap"><table><thead><tr><th>الصنف</th><th>إجمالي الاستلام الفعلي</th><th>إجمالي كشف المحاسب</th><th>الفرق (فعلي - محاسب)</th><th>الحالة</th></tr></thead><tbody>'+keys.map(k=>{const a=actual[k]?.qty||0,b=account[k]?.qty||0,d=Number((a-b).toFixed(3));const review=actual[k]?.review||account[k]?.review;return '<tr><td>'+esc(actual[k]?.name||account[k]?.name||k)+'</td><td>'+a+'</td><td>'+b+'</td><td>'+d+'</td><td>'+(review?'<span class="inventory-status">مراجعة القراءة</span>':d===0?'<span class="inventory-status">متطابق</span>':d<0?'عجز':'زيادة')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">لم يتم استخراج صفوف قابلة للمقارنة. ارفع ملفات واضحة أو أدخل الأصناف يدويًا.</p>';
  host.innerHTML=summary+sourceHtml+warningHtml+table+'<p class="muted">التحليل الآلي استرشادي ولا يعتمد أي كمية تلقائيًا. راجع صور المستندات قبل اعتماد النتيجة.</p>';
+}
+function exportInventoryReconciliation(){
+ try{
+  if(!invLastReconciliation)throw new Error('نفّذ المطابقة للفترة المحددة أولًا.');
+  if(!window.XLSX)throw new Error('مكتبة Excel غير متاحة. أعد تحميل الصفحة.');
+  const r=invLastReconciliation,wb=XLSX.utils.book_new();
+  const summary=[['تقرير مطابقة التوريدات'],['المورد',r.supplier],['الفرع',r.branch||'كل الفروع'],['من تاريخ',r.from],['إلى تاريخ',r.to],[],['الصنف','إجمالي الاستلام الفعلي','إجمالي كشف المحاسب','الفرق (فعلي - محاسب)','الحالة']];
+  r.keys.forEach(k=>{const a=r.actual[k]?.qty||0,b=r.account[k]?.qty||0,d=Number((a-b).toFixed(3)),review=r.actual[k]?.review||r.account[k]?.review;summary.push([r.actual[k]?.name||r.account[k]?.name||k,a,b,d,review?'مراجعة القراءة':d===0?'متطابق':d<0?'عجز':'زيادة']);});
+  const summaryWs=XLSX.utils.aoa_to_sheet(summary);summaryWs['!cols']=[{wch:34},{wch:24},{wch:24},{wch:22},{wch:20}];XLSX.utils.book_append_sheet(wb,summaryWs,'ملخص المطابقة');
+  const detail=[['تاريخ المستند','نوع المستند','رقم الإذن / المرجع','المورد','الفرع','اسم الملف','الصنف','الوحدة','الكمية','حالة القراءة']];
+  r.documentDetails.forEach(({doc,rows,warning})=>{
+   if(!rows.length)detail.push([doc.doc_date,doc.doc_type==='receipt'?'إذن استلام':'كشف محاسب',doc.reference_no||'',doc.supplier,doc.branch,doc.source_file_name||'',warning?'تعذر استخراج التفاصيل':'لا توجد أصناف مستخرجة','','',warning||'مراجعة يدوية']);
+   rows.forEach(x=>detail.push([doc.doc_date,doc.doc_type==='receipt'?'إذن استلام':'كشف محاسب',doc.reference_no||'',doc.supplier,doc.branch,doc.source_file_name||'',x.name,x.unit,x.qty,x.review?'مراجعة القراءة':'قراءة أولية']));
+  });
+  const detailWs=XLSX.utils.aoa_to_sheet(detail);detailWs['!cols']=[{wch:14},{wch:18},{wch:22},{wch:20},{wch:18},{wch:30},{wch:34},{wch:14},{wch:14},{wch:20}];XLSX.utils.book_append_sheet(wb,detailWs,'تفاصيل كل الأذون');
+  const safe=String(r.supplier||'المورد').replace(/[\\/:*?"<>|]/g,'-');XLSX.writeFile(wb,'مطابقة-'+safe+'-'+r.from+'-'+r.to+'.xlsx');
+  msg('تم تصدير ملخص المطابقة وتفاصيل كل إذن داخل الفترة المحددة. راجع علامات القراءة الأولية قبل الاعتماد.');
+ }catch(e){msg(e.message,true);}
 }
 async function saveDocument(){
  const rows=readEditor(),type=$('inventoryDocType').value,supplier=$('inventorySupplier').value,branch=selectedBranch(),date=$('inventoryDate').value;
@@ -212,6 +233,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('inventoryView').addEventListener('click',e=>{const trigger=e.target.closest('.inventory-accordion-trigger');if(!trigger)return;const section=trigger.closest('.inventory-section');if(!section)return;const opened=section.classList.toggle('is-open');trigger.setAttribute('aria-expanded',String(opened));});
  $('inventoryCompareSupplier').addEventListener('change',renderReconciliation);
  $('inventoryCompareApplyBtn').addEventListener('click',()=>renderReconciliation());
+ $('inventoryExportExcelBtn').addEventListener('click',exportInventoryReconciliation);
  $('inventoryBranch').addEventListener('change',()=>{renderHistory();renderReconciliation();});
  $('inventoryAddItemBtn').addEventListener('click',async()=>{const name=$('inventoryNewItem').value.trim(),supplier=$('inventorySupplier').value;if(!name)return msg('اكتب اسم الصنف أولًا.',true);const q=await db.from('inventory_items').insert({supplier,item_name:name,unit:$('inventoryNewUnit').value.trim()||'وحدة'});if(q.error)msg('تعذر إضافة الصنف: '+q.error.message,true);else{$('inventoryNewItem').value='';$('inventoryNewUnit').value='';await loadInventory();}});
  $('inventoryItemsList').addEventListener('click',async e=>{const b=e.target.closest('[data-item-delete]');if(!b||!confirm('حذف الصنف من القائمة؟'))return;const q=await db.from('inventory_items').delete().eq('id',b.dataset.itemDelete);if(q.error)msg(q.error.message,true);else await loadInventory();});
