@@ -2,7 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const suppliers=['المصنع','مخبز جومو','مورد دقيق','مورد بيبسى','كورنر'];
-let invItems=[], invDocs=[], invLines=[], invOcrBusy=false;
+let invItems=[], invDocs=[], invLines=[], invOcrBusy=false, invSourceFile=null, invAnalysisCache=new Map(), invLastReconciliation=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(s,bad=false)=>{const e=$('inventoryMessage');if(e){e.textContent=s;e.style.color=bad?'#ff9b91':'';}};
 const currentBranch=()=>currentManagerProfile?.branch||'';
@@ -26,14 +26,26 @@ function addLine(name='',qty='',unit='وحدة'){const a=readEditor();a.push({na
 async function loadInventory(){
  if(!db||!currentUser)return;
  msg('جاري تحميل بيانات المخازن...');
- const [a,b,c]=await Promise.all([
-  db.from('inventory_items').select('*').eq('active',true).order('supplier').order('item_name'),
-  db.from('inventory_documents').select('*').order('doc_date',{ascending:false}).limit(300),
-  db.from('inventory_document_lines').select('*')
- ]);
- const error=a.error||b.error||c.error;
+ const a=await db.from('inventory_items').select('*').eq('active',true).order('supplier').order('item_name');
+ let docs=[],lines=[],docError=null,lineError=null,offset=0;
+ while(true){
+  const page=await db.from('inventory_documents').select('*').order('doc_date',{ascending:false}).range(offset,offset+999);
+  if(page.error){docError=page.error;break;}
+  docs.push(...(page.data||[]));
+  if(!page.data||page.data.length<1000)break;
+  offset+=1000;
+ }
+ offset=0;
+ while(true){
+  const page=await db.from('inventory_document_lines').select('*').range(offset,offset+999);
+  if(page.error){lineError=page.error;break;}
+  lines.push(...(page.data||[]));
+  if(!page.data||page.data.length<1000)break;
+  offset+=1000;
+ }
+ const error=a.error||docError||lineError;
  if(error){msg('تعذر تحميل المخازن. تأكد من تنفيذ inventory_migration.sql في Supabase: '+error.message,true);return;}
- invItems=a.data||[];invDocs=b.data||[];invLines=c.data||[];
+ invItems=a.data||[];invDocs=docs;invLines=lines;
  if(isBranchManager){$('inventoryBranch').innerHTML='<option value="'+esc(currentBranch())+'">'+esc(currentBranch())+'</option>';$('inventoryBranch').value=currentBranch();$('inventoryBranch').disabled=true;}
  else {$('inventoryBranch').disabled=false;if(!$('inventoryBranch').querySelector('option[value=""]'))$('inventoryBranch').insertAdjacentHTML('afterbegin','<option value="">كل الفروع — عرض فقط</option>');}
  renderSupplierChips();renderItems();renderHistory();renderReconciliation();msg('تم تحميل بيانات المخازن.');
@@ -59,30 +71,142 @@ function renderSupplierChips(){
  const host=$('inventorySupplierChips');if(!host)return;
  host.innerHTML=suppliers.map(name=>'<button type="button" class="inventory-supplier-chip" data-inventory-supplier="'+esc(name)+'">'+esc(name)+'</button>').join('');
 }
-function renderReconciliation(){
- const supplier=$('inventoryCompareSupplier').value||suppliers[0],branch=selectedBranch();
+function normalizeInventoryName(value){return String(value||'').toLocaleLowerCase('ar').replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[ـ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
+async function extractDocumentText(blob,mime,name){
+ const lower=String(name||'').toLowerCase();
+ if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/.test(lower)){
+  if(!window.XLSX)throw new Error('قارئ Excel غير متاح.');
+  const wb=XLSX.read(await blob.arrayBuffer(),{type:'array'}),parts=[];
+  wb.SheetNames.forEach(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false});rows.forEach(r=>parts.push(r.map(v=>String(v??'').trim()).join('  ')));});
+  return parts.join('\n');
+ }
+ if(mime==='application/pdf'||lower.endsWith('.pdf')){
+  if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
+  const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise,parts=[];
+  for(let p=1;p<=Math.min(pdf.numPages,8);p++){const page=await pdf.getPage(p),content=await page.getTextContent();parts.push(content.items.map(x=>x.str).join('  '));}
+  return parts.join('\n');
+ }
+ if(mime.startsWith('image/')){
+  if(!window.Tesseract)throw new Error('محرك قراءة الصور غير متاح.');
+  const result=await Tesseract.recognize(blob,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
+  return result?.data?.text||'';
+ }
+ throw new Error('نوع الملف غير مدعوم للتحليل.');
+}
+function parseInventorySpreadsheet(blob){
+ if(!window.XLSX)throw new Error('قارئ Excel غير متاح.');
+ const wb=XLSX.read(blob,{type:'array'}),out=[];
+ const nameHints=['اسم الصنف','الصنف','البيان','item','description','product'];
+ const qtyHints=['الكمية','كمية','quantity','qty','العدد'];
+ const unitHints=['الوحدة','وحدة','unit'];
+ const norm=v=>normalizeInventoryName(v);
+ for(const sheetName of wb.SheetNames){
+  const matrix=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,raw:false,defval:''});
+  let headerAt=-1,cols={name:-1,qty:-1,unit:-1};
+  for(let r=0;r<Math.min(matrix.length,15);r++){
+   const cells=(matrix[r]||[]).map(norm);
+   const ni=cells.findIndex(v=>nameHints.some(h=>v.includes(norm(h))));
+   const qi=cells.findIndex(v=>qtyHints.some(h=>v.includes(norm(h))));
+   const ui=cells.findIndex(v=>unitHints.some(h=>v.includes(norm(h))));
+   if(ni>=0&&qi>=0){headerAt=r;cols={name:ni,qty:qi,unit:ui};break;}
+  }
+  if(headerAt>=0){
+   for(let r=headerAt+1;r<matrix.length;r++){
+    const row=matrix[r]||[],name=String(row[cols.name]||'').trim(),rawQty=String(row[cols.qty]??'').trim();
+    const qtyText=rawQty.replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
+    const qty=Number(qtyText);
+    if(name&&rawQty&&Number.isFinite(qty))out.push({name,qty,unit:cols.unit>=0?String(row[cols.unit]||'وحدة').trim()||'وحدة':'وحدة',review:true});
+   }
+  }
+ }
+ return out;
+}
+async function analyzeInventoryDoc(doc){
+ const saved=invLines.filter(x=>x.document_id===doc.id);
+ if(saved.length)return {rows:saved.map(x=>({name:x.item_name,qty:Number(x.quantity),unit:x.unit||'وحدة'})),source:'manual',warning:''};
+ if(!doc.source_file_path)return {rows:[],source:'none',warning:'لا توجد صورة أو بيانات أصناف محفوظة لهذا المستند.'};
+ if(invAnalysisCache.has(doc.id))return invAnalysisCache.get(doc.id);
+ const downloaded=await db.storage.from('inventory-documents').download(doc.source_file_path);
+ if(downloaded.error)throw downloaded.error;
+ const mime=doc.source_file_type||downloaded.data.type||'',name=doc.source_file_name||'';
+ let rows=[];
+ if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/i.test(name)){
+  rows=parseInventorySpreadsheet(await downloaded.data.arrayBuffer());
+ }
+ const raw=await extractDocumentText(downloaded.data,mime,name);
+ if(!rows.length)rows=linesFromText(raw).map(x=>({...x,review:true}));
+ const result={rows,source:'ocr',warning:rows.length?'قراءة آلية أولية — يلزم مراجعة الكميات قبل الاعتماد.':'لم يتمكن النظام من استخراج صفوف موثوقة؛ راجع صورة المستند وأدخل البيانات يدويًا.',raw};
+ invAnalysisCache.set(doc.id,result);return result;
+}
+async function renderReconciliation(){
+ invLastReconciliation=null;
+ const host=$('inventoryCompareTable'),supplier=$('inventoryCompareSupplier').value||suppliers[0],branch=selectedBranch();
  const from=$('inventoryCompareFrom').value,to=$('inventoryCompareTo').value;
- if(!from||!to){$('inventoryCompareTable').innerHTML='<p class="muted">حدد تاريخ البداية والنهاية لعرض المطابقة.</p>';return;}
- if(from>to){$('inventoryCompareTable').innerHTML='<p class="muted">تاريخ البداية لازم يكون قبل تاريخ النهاية أو مساويًا له.</p>';return;}
+ if(!from||!to){host.innerHTML='<p class="muted">حدد تاريخ البداية والنهاية لعرض المطابقة.</p>';return;}
+ if(from>to){host.innerHTML='<p class="muted">تاريخ البداية لازم يكون قبل تاريخ النهاية أو مساويًا له.</p>';return;}
  const docs=invDocs.filter(d=>d.supplier===supplier&&(!branch||d.branch===branch)&&d.doc_date>=from&&d.doc_date<=to);
- const actual={},account={};
- for(const d of docs){const target=d.doc_type==='receipt'?actual:account;invLines.filter(x=>x.document_id===d.id).forEach(x=>target[x.item_name]=(target[x.item_name]||0)+Number(x.quantity));}
- const names=[...new Set([...Object.keys(actual),...Object.keys(account)])].sort((a,b)=>a.localeCompare(b,'ar'));
- const totals=names.reduce((t,n)=>{t.actual+=actual[n]||0;t.account+=account[n]||0;return t;},{actual:0,account:0});
+ if(!docs.length){host.innerHTML='<p class="muted">لا توجد مستندات لهذا المورد والفرع داخل الفترة المحددة.</p>';return;}
+ host.innerHTML='<p class="muted">جاري تحليل '+docs.length+' مستند ومقارنة الأصناف والكميات...</p>';
+ const actual={},account={},warnings=[],documentDetails=[];
+ for(const doc of docs){
+  try{
+   const result=await analyzeInventoryDoc(doc),target=doc.doc_type==='receipt'?actual:account;
+   if(result.warning)warnings.push(esc((doc.reference_no||doc.source_file_name||doc.id)+': '+result.warning));
+   const detailRows=(result.rows||[]).map(x=>({name:String(x.name||'').trim(),qty:Number(x.qty)||0,unit:String(x.unit||'وحدة'),review:!!x.review}));
+   documentDetails.push({doc,rows:detailRows,warning:result.warning||''});
+   detailRows.forEach(x=>{const nameKey=normalizeInventoryName(x.name),unit=String(x.unit||'وحدة').trim()||'وحدة',unitKey=normalizeInventoryName(unit);if(!nameKey)return;const key=nameKey+'::'+unitKey;if(!target[key])target[key]={name:x.name,unit,qty:0,review:false};target[key].qty+=x.qty;target[key].review=target[key].review||x.review;});
+  }catch(e){warnings.push(esc((doc.reference_no||doc.id)+': تعذر تحليل الملف — '+e.message));documentDetails.push({doc,rows:[],warning:'تعذر تحليل الملف: '+e.message});}
+ }
+ const keys=[...new Set([...Object.keys(actual),...Object.keys(account)])].sort((a,b)=>a.localeCompare(b,'ar'));
+ const totals=keys.reduce((t,k)=>{t.actual+=actual[k]?.qty||0;t.account+=account[k]?.qty||0;return t;},{actual:0,account:0});
+ invLastReconciliation={supplier,branch,from,to,actual,account,keys,documentDetails};
  const summary='<div class="inventory-item"><strong>الفترة: '+esc(from)+' إلى '+esc(to)+'</strong><span>إجمالي الاستلام: '+totals.actual+'</span><span>إجمالي كشف المحاسب: '+totals.account+'</span></div>';
- $('inventoryCompareTable').innerHTML=names.length?summary+'<div class="inventory-table-wrap"><table><thead><tr><th>الصنف</th><th>إجمالي الاستلام الفعلي</th><th>إجمالي كشف المحاسب</th><th>الفرق (فعلي - محاسب)</th><th>الحالة</th></tr></thead><tbody>'+names.map(n=>{const a=actual[n]||0,b=account[n]||0,d=a-b;return '<tr><td>'+esc(n)+'</td><td>'+a+'</td><td>'+b+'</td><td>'+d+'</td><td>'+(d===0?'متطابق':d<0?'عجز':'زيادة')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد مستندات لهذا المورد والفرع داخل الفترة المحددة.</p>';
+ const warningHtml=warnings.length?'<div class="inventory-analysis-warning"><strong>مراجعة مطلوبة</strong><ul>'+warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'';
+ const sourceDocs=await Promise.all(docs.filter(d=>d.source_file_path).map(async d=>{const signed=await db.storage.from('inventory-documents').createSignedUrl(d.source_file_path,3600);return '<li><a href="'+esc(signed.data?.signedUrl||'#')+'" target="_blank" rel="noopener">'+esc(d.source_file_name||d.reference_no||'فتح المستند')+'</a> — '+esc(d.doc_type==='receipt'?'إذن استلام':'كشف محاسب')+'</li>';}));
+ const sourceHtml=sourceDocs.length?'<div class="inventory-analysis-warning"><strong>المستندات الأصلية للمراجعة</strong><ul>'+sourceDocs.join('')+'</ul></div>':'';
+ const table=keys.length?'<div class="inventory-table-wrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>إجمالي الاستلام الفعلي</th><th>إجمالي كشف المحاسب</th><th>الفرق (فعلي - محاسب)</th><th>الحالة</th></tr></thead><tbody>'+keys.map(k=>{const a=actual[k]?.qty||0,b=account[k]?.qty||0,d=Number((a-b).toFixed(3));const review=actual[k]?.review||account[k]?.review;return '<tr><td>'+esc(actual[k]?.name||account[k]?.name||k)+'</td><td>'+esc(actual[k]?.unit||account[k]?.unit||'—')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+d+'</td><td>'+(review?'<span class="inventory-status">مراجعة القراءة</span>':d===0?'<span class="inventory-status">متطابق</span>':d<0?'عجز':'زيادة')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">لم يتم استخراج صفوف قابلة للمقارنة. ارفع ملفات واضحة أو أدخل الأصناف يدويًا.</p>';
+ host.innerHTML=summary+sourceHtml+warningHtml+table+'<p class="muted">التحليل الآلي استرشادي ولا يعتمد أي كمية تلقائيًا. راجع صور المستندات قبل اعتماد النتيجة.</p>';
+}
+function exportInventoryReconciliation(){
+ try{
+  if(!invLastReconciliation)throw new Error('نفّذ المطابقة للفترة المحددة أولًا.');
+  if(!window.XLSX)throw new Error('مكتبة Excel غير متاحة. أعد تحميل الصفحة.');
+  const r=invLastReconciliation,wb=XLSX.utils.book_new();
+  const summary=[['تقرير مطابقة التوريدات'],['المورد',r.supplier],['الفرع',r.branch||'كل الفروع'],['من تاريخ',r.from],['إلى تاريخ',r.to],[],['الصنف','الوحدة','إجمالي الاستلام الفعلي','إجمالي كشف المحاسب','الفرق (فعلي - محاسب)','الحالة']];
+  r.keys.forEach(k=>{const a=r.actual[k]?.qty||0,b=r.account[k]?.qty||0,d=Number((a-b).toFixed(3)),review=r.actual[k]?.review||r.account[k]?.review;summary.push([r.actual[k]?.name||r.account[k]?.name||k,r.actual[k]?.unit||r.account[k]?.unit||'',a,b,d,review?'مراجعة القراءة':d===0?'متطابق':d<0?'عجز':'زيادة']);});
+  const summaryWs=XLSX.utils.aoa_to_sheet(summary);summaryWs['!cols']=[{wch:34},{wch:14},{wch:24},{wch:24},{wch:22},{wch:20}];XLSX.utils.book_append_sheet(wb,summaryWs,'ملخص المطابقة');
+  const detail=[['تاريخ المستند','نوع المستند','رقم الإذن / المرجع','المورد','الفرع','اسم الملف','الصنف','الوحدة','الكمية','حالة القراءة']];
+  r.documentDetails.forEach(({doc,rows,warning})=>{
+   if(!rows.length)detail.push([doc.doc_date,doc.doc_type==='receipt'?'إذن استلام':'كشف محاسب',doc.reference_no||'',doc.supplier,doc.branch,doc.source_file_name||'',warning?'تعذر استخراج التفاصيل':'لا توجد أصناف مستخرجة','','',warning||'مراجعة يدوية']);
+   rows.forEach(x=>detail.push([doc.doc_date,doc.doc_type==='receipt'?'إذن استلام':'كشف محاسب',doc.reference_no||'',doc.supplier,doc.branch,doc.source_file_name||'',x.name,x.unit,x.qty,x.review?'مراجعة القراءة':'قراءة أولية']));
+  });
+  const detailWs=XLSX.utils.aoa_to_sheet(detail);detailWs['!cols']=[{wch:14},{wch:18},{wch:22},{wch:20},{wch:18},{wch:30},{wch:34},{wch:14},{wch:14},{wch:20}];XLSX.utils.book_append_sheet(wb,detailWs,'تفاصيل كل الأذون');
+  const safe=String(r.supplier||'المورد').replace(/[\\/:*?"<>|]/g,'-');XLSX.writeFile(wb,'مطابقة-'+safe+'-'+r.from+'-'+r.to+'.xlsx');
+  msg('تم تصدير ملخص المطابقة وتفاصيل كل إذن داخل الفترة المحددة. راجع علامات القراءة الأولية قبل الاعتماد.');
+ }catch(e){msg(e.message,true);}
 }
 async function saveDocument(){
  const rows=readEditor(),type=$('inventoryDocType').value,supplier=$('inventorySupplier').value,branch=selectedBranch(),date=$('inventoryDate').value;
- if(!branch||!date||!rows.length){msg('اختَر فرعًا محددًا (لا يمكن الحفظ على اختيار كل الفروع)، وحدد التاريخ وأدخل صنفًا واحدًا على الأقل.',true);return;}
+ if(!branch||!date||(!rows.length&&!invSourceFile)){msg('اختَر فرعًا محددًا وحدد التاريخ، ثم أدخل أصنافًا أو ارفع صورة / PDF / Excel للمستند.',true);return;}
  if(rows.some(x=>!x.name||!Number.isFinite(x.qty)||x.qty<0)){msg('راجع أسماء الأصناف والكميات.',true);return;}
  const btn=$('inventorySaveBtn');btn.disabled=true;
  try{
   const h=await db.from('inventory_documents').insert({doc_type:type,supplier,branch,doc_date:date,reference_no:$('inventoryReference').value.trim()||null,notes:$('inventoryNotes').value.trim()||null,created_by:currentUser.id}).select().single();
   if(h.error)throw h.error;
-  const ins=await db.from('inventory_document_lines').insert(rows.map(x=>({document_id:h.data.id,item_name:x.name,quantity:x.qty,unit:x.unit})));
-  if(ins.error){await db.from('inventory_documents').delete().eq('id',h.data.id);throw ins.error;}
-  msg('تم حفظ '+(type==='receipt'?'إذن الاستلام':'كشف المحاسب')+' بنجاح.');
+  if(rows.length){
+   const ins=await db.from('inventory_document_lines').insert(rows.map(x=>({document_id:h.data.id,item_name:x.name,quantity:x.qty,unit:x.unit})));
+   if(ins.error){await db.from('inventory_documents').delete().eq('id',h.data.id);throw ins.error;}
+  }
+  if(invSourceFile){
+   const safeName=String(invSourceFile.name||'document').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90)||'document';
+   const path=h.data.id+'/'+Date.now()+'-'+safeName;
+   const up=await db.storage.from('inventory-documents').upload(path,invSourceFile,{upsert:false,contentType:invSourceFile.type||'application/octet-stream'});
+   if(up.error){await db.from('inventory_documents').delete().eq('id',h.data.id);throw new Error('تم إنشاء المستند لكن تعذر رفع الملف. نفّذ ترحيل مخزن الصور أولًا: '+up.error.message);}
+   const meta=await db.from('inventory_documents').update({source_file_path:path,source_file_name:invSourceFile.name,source_file_type:invSourceFile.type||'application/octet-stream'}).eq('id',h.data.id);
+   if(meta.error)throw meta.error;
+  }
+  msg('تم حفظ '+(type==='receipt'?'إذن الاستلام':'كشف المحاسب')+(invSourceFile?' مع الملف المرفق':'')+' بنجاح. يمكنك تحليل المستندات لاحقًا من قسم المطابقة.');
+  invSourceFile=null;$('inventorySourceFileName').textContent='لم يتم اختيار ملف';$('inventorySourceFileInput').value='';
   $('inventoryReference').value='';$('inventoryNotes').value='';renderLineEditor([]);await loadInventory();
  }catch(e){msg('تعذر الحفظ: '+e.message,true);}finally{btn.disabled=false;}
 }
@@ -121,13 +245,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('inventoryHistory').addEventListener('click',e=>{const b=e.target.closest('[data-inventory-details]');if(!b)return;const row=$('inventoryHistory').querySelector('[data-inventory-detail-row="'+b.dataset.inventoryDetails+'"]');if(!row)return;const opened=!row.hidden;row.hidden=opened;b.setAttribute('aria-expanded',String(!opened));b.textContent=opened?'عرض التفاصيل':'إخفاء التفاصيل';});
  $('inventoryView').addEventListener('click',e=>{const trigger=e.target.closest('.inventory-accordion-trigger');if(!trigger)return;const section=trigger.closest('.inventory-section');if(!section)return;const opened=section.classList.toggle('is-open');trigger.setAttribute('aria-expanded',String(opened));});
  $('inventoryCompareSupplier').addEventListener('change',renderReconciliation);
- $('inventoryCompareApplyBtn').addEventListener('click',renderReconciliation);
+ $('inventoryCompareApplyBtn').addEventListener('click',()=>renderReconciliation());
+ $('inventoryExportExcelBtn').addEventListener('click',exportInventoryReconciliation);
  $('inventoryBranch').addEventListener('change',()=>{renderHistory();renderReconciliation();});
  $('inventoryAddItemBtn').addEventListener('click',async()=>{const name=$('inventoryNewItem').value.trim(),supplier=$('inventorySupplier').value;if(!name)return msg('اكتب اسم الصنف أولًا.',true);const q=await db.from('inventory_items').insert({supplier,item_name:name,unit:$('inventoryNewUnit').value.trim()||'وحدة'});if(q.error)msg('تعذر إضافة الصنف: '+q.error.message,true);else{$('inventoryNewItem').value='';$('inventoryNewUnit').value='';await loadInventory();}});
  $('inventoryItemsList').addEventListener('click',async e=>{const b=e.target.closest('[data-item-delete]');if(!b||!confirm('حذف الصنف من القائمة؟'))return;const q=await db.from('inventory_items').delete().eq('id',b.dataset.itemDelete);if(q.error)msg(q.error.message,true);else await loadInventory();});
  $('inventoryAddLineBtn').addEventListener('click',()=>addLine());
  $('inventoryLineEditor').addEventListener('click',e=>{const b=e.target.closest('[data-inv-remove]');if(!b)return;const a=readEditor();a.splice(Number(b.dataset.invRemove),1);renderLineEditor(a);});
  $('inventorySaveBtn').addEventListener('click',saveDocument);
+ $('inventoryChooseSourceBtn').addEventListener('click',()=>$('inventorySourceFileInput').click());
+ $('inventorySourceFileInput').addEventListener('change',e=>{invSourceFile=e.target.files?.[0]||null;$('inventorySourceFileName').textContent=invSourceFile?invSourceFile.name+' — '+Math.round(invSourceFile.size/1024)+' KB':'لم يتم اختيار ملف';});
  $('inventoryScanBtn').addEventListener('click',()=>$('inventoryCameraInput').click());
  $('inventoryUploadBtn').addEventListener('click',()=>$('inventoryFileInput').click());
  ['inventoryCameraInput','inventoryFileInput'].forEach(id=>$(id).addEventListener('change',e=>scanInventory(e.target.files?.[0])));
