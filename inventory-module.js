@@ -214,27 +214,44 @@ function factoryDigits(value){
  return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
 }
 function parseFactoryReceiptWords(data){
- const sourceLines=Array.isArray(data?.lines)?data.lines:[];
- const unitWords=new Set(['كرتونة','كرتون','قطعة','كيلو','كجم','جرام','لتر','عبوة','باكت','علبة','رول','جركن','شيكارة','وحدة','طن','زجاجة','كيس']);
- const ignored=/^(الصنف|اسم الصنف|البيان|الكمية|الوحدة|رقم|كود|التاريخ|المورد|الاجمالي|الاجمالى|العميل|اذن|إذن|صرف|استلام)$/i;
+ // مصنع Farm to Fork: الأرقام تُقرأ من مواضع أعمدتها، لا من ترتيب النص.
+ const source=Array.isArray(data?.words)?data.words:[];
+ const words=source.map(w=>{
+  const b=w.bbox||{};
+  const x0=Number(b.x0??w.x0),x1=Number(b.x1??w.x1),y0=Number(b.y0??w.y0),y1=Number(b.y1??w.y1);
+  return {text:String(w.text||'').trim(),x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,confidence:Number(w.confidence||0)};
+ }).filter(w=>w.text&&[w.x0,w.x1,w.y0,w.y1].every(Number.isFinite));
+ if(!words.length)return [];
+ const width=Math.max(Number(data?.image?.width)||0,...words.map(w=>w.x1));
+ const height=Math.max(Number(data?.image?.height)||0,...words.map(w=>w.y1));
+ if(!width||!height)return [];
+ const digit=s=>factoryDigits(s).replace(/[^0-9.]/g,'');
+ const numeric=w=>/^\d+(?:\.\d+)?$/.test(digit(w.text));
+ const unitWords=new Set(['كرتونة','كرتون','قطعة','كيلو','كجم','جرام','لتر','عبوة','باكت','علبة','رول','جركن','شيكارة','وحدة','طن','زجاجة','كيس','صابع','مللي','قرطاس']);
+ const clean=s=>String(s||'').replace(/[ـًٌٍَُِّْ]/g,'').trim();
+ const sorted=words.sort((a,b)=>a.cy-b.cy),groups=[];
+ const tolerance=Math.max(7,height*.0075);
+ for(const w of sorted){
+  let best=null,bestDistance=Infinity;
+  for(const g of groups){const d=Math.abs(w.cy-g.cy);if(d<tolerance&&d<bestDistance){best=g;bestDistance=d;}}
+  if(best){best.words.push(w);best.cy=best.words.reduce((s,x)=>s+x.cy,0)/best.words.length;}
+  else groups.push({cy:w.cy,words:[w]});
+ }
  const out=[];
- for(const line of sourceLines){
-  const words=(line.words||[]).filter(w=>String(w.text||'').trim());
-  if(!words.length)continue;
-  const numeric=words.map(w=>({w,v:factoryDigits(w.text).replace(/^[^0-9]+|[^0-9.]+$/g,'')}))
-   .filter(x=>/^\d+(?:\.\d+)?$/.test(x.v)&&x.v.length<=7);
-  // لا نختار بين رقم الصنف والكمية بالتخمين؛ الصف الملتبس يظل للمراجعة اليدوية.
-  if(numeric.length!==1)continue;
-  const qtyToken=numeric[0],remaining=words.filter(w=>w!==qtyToken.w);
-  const textual=remaining.filter(w=>!/^\d+(?:[.,]\d+)?$/.test(factoryDigits(w.text)));
-  if(!textual.length)continue;
-  const ordered=[...textual].sort((x,y)=>(x.bbox?.x0??0)-(y.bbox?.x0??0));
-  const unitIndex=ordered.findIndex(w=>unitWords.has(String(w.text).trim().replace(/[ـًٌٍَُِّْ]/g,'')));
-  const unit=unitIndex>=0?String(ordered.splice(unitIndex,1)[0].text).trim():'وحدة';
-  const name=ordered.map(w=>String(w.text).trim()).filter(t=>t&&!ignored.test(t)).join(' ').replace(/\s+/g,' ').trim();
-  if(name.length<2)continue;
-  const confidence=Math.min(Number(qtyToken.w.confidence||0),...textual.map(w=>Number(w.confidence||0)));
-  out.push({name,qty:Number(qtyToken.v),unit,review:true,confidence});
+ for(const group of groups){
+  const row=group.words;
+  const qtys=row.filter(w=>numeric(w)&&w.cx/width>=.39&&w.cx/width<=.56);
+  const codes=row.filter(w=>numeric(w)&&w.cx/width>=.88&&w.cx/width<=1.01);
+  if(qtys.length!==1||codes.length!==1)continue;
+  const qty=Number(digit(qtys[0].text)),code=digit(codes[0].text);
+  if(!Number.isFinite(qty)||qty<0||!code)continue;
+  const unitTokens=row.filter(w=>w.cx/width>=.51&&w.cx/width<.65&&!numeric(w)&&unitWords.has(clean(w.text)));
+  const unit=unitTokens.length===1?clean(unitTokens[0].text):'وحدة';
+  const nameTokens=row.filter(w=>w.cx/width>=.64&&w.cx/width<.90&&!numeric(w)&&!unitTokens.includes(w));
+  const name=nameTokens.sort((a,b)=>b.cx-a.cx).map(w=>clean(w.text)).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  if(!name)continue;
+  const confidence=Math.min(qtys[0].confidence,codes[0].confidence,...nameTokens.map(w=>w.confidence));
+  out.push({name,qty,unit,code,review:true,confidence});
  }
  return out;
 }
@@ -273,7 +290,7 @@ async function scanInventory(file){
    raw=result?.data?.text||'';
    const supplier=$('inventorySupplier')?.value||'';
    if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data);
-   if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
+   else if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
   }else if(mime==='application/pdf'||name.endsWith('.pdf')){
    if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
