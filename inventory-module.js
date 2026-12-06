@@ -272,8 +272,11 @@ async function preprocessInventoryImage(file){
 }
 async function recognizeInventoryImage(blob){
  if(!window.Tesseract)throw new Error('محرك قراءة الصور غير متاح.');
- const result=await Tesseract.recognize(blob,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
- return result;
+ const worker=await Tesseract.createWorker('ara+eng',1,{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
+ try{
+  await worker.setParameters({tessedit_pageseg_mode:'11'});
+  return await worker.recognize(blob);
+ }finally{await worker.terminate();}
 }
 async function scanInventory(file){
  if(!file||invOcrBusy)return;
