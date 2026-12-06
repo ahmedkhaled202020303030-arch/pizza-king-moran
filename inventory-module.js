@@ -213,33 +213,30 @@ async function saveDocument(){
 function factoryDigits(value){
  return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
 }
-function parseFactoryReceiptWords(data,imageWidth,imageHeight){
- const words=(data?.words||[]).filter(w=>w&&w.text&&w.bbox&&Number(w.confidence??0)>=28);
- if(!words.length)return [];
- const rows=[];
- const tolerance=Math.max(10,imageHeight*.012);
- words.map(w=>({...w,cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2})).sort((a,b)=>a.cy-b.cy).forEach(w=>{
-  let row=rows.find(r=>Math.abs(r.cy-w.cy)<=tolerance);
-  if(!row){row={cy:w.cy,words:[]};rows.push(row);}
-  row.words.push(w);row.cy=row.words.reduce((n,x)=>n+x.cy,0)/row.words.length;
- });
- const output=[];
- rows.sort((a,b)=>a.cy-b.cy).forEach(row=>{
-  const inBand=(min,max)=>row.words.filter(w=>w.cx/imageWidth>=min&&w.cx/imageWidth<max);
-  const qtyWords=inBand(.385,.535);
-  const unitWords=inBand(.49,.655);
-  const nameWords=inBand(.625,.915);
-  const qtyCandidates=qtyWords.map(w=>({word:w,value:factoryDigits(w.text).match(/^\d+(?:\.\d+)?$/)?.[0]})).filter(x=>x.value!==undefined);
-  if(!qtyCandidates.length||!nameWords.length)return;
-  const qtyWord=qtyCandidates.sort((a,b)=>b.word.confidence-a.word.confidence)[0];
-  const cleanUnitWords=unitWords.filter(w=>w!==qtyWord.word&&!/^\d+(?:[.,]\d+)?$/.test(factoryDigits(w.text)));
-  const name=nameWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  const unit=cleanUnitWords.sort((a,b)=>b.cx-a.cx).map(w=>w.text.trim()).filter(Boolean).join(' ').trim();
-  if(!name||name.length<2)return;
-  const confidence=Math.min(qtyWord.word.confidence,...nameWords.map(w=>w.confidence));
-  output.push({name,qty:Number(qtyWord.value),unit:unit||'وحدة',review:true,confidence});
- });
- return output;
+function parseFactoryReceiptWords(data){
+ const sourceLines=Array.isArray(data?.lines)?data.lines:[];
+ const unitWords=new Set(['كرتونة','كرتون','قطعة','كيلو','كجم','جرام','لتر','عبوة','باكت','علبة','رول','جركن','شيكارة','وحدة','طن','زجاجة','كيس']);
+ const ignored=/^(الصنف|اسم الصنف|البيان|الكمية|الوحدة|رقم|كود|التاريخ|المورد|الاجمالي|الاجمالى|العميل|اذن|إذن|صرف|استلام)$/i;
+ const out=[];
+ for(const line of sourceLines){
+  const words=(line.words||[]).filter(w=>String(w.text||'').trim());
+  if(!words.length)continue;
+  const numeric=words.map(w=>({w,v:factoryDigits(w.text).replace(/^[^0-9]+|[^0-9.]+$/g,'')}))
+   .filter(x=>/^\d+(?:\.\d+)?$/.test(x.v)&&x.v.length<=7);
+  // لا نختار بين رقم الصنف والكمية بالتخمين؛ الصف الملتبس يظل للمراجعة اليدوية.
+  if(numeric.length!==1)continue;
+  const qtyToken=numeric[0],remaining=words.filter(w=>w!==qtyToken.w);
+  const textual=remaining.filter(w=>!/^\d+(?:[.,]\d+)?$/.test(factoryDigits(w.text)));
+  if(!textual.length)continue;
+  const ordered=[...textual].sort((x,y)=>(x.bbox?.x0??0)-(y.bbox?.x0??0));
+  const unitIndex=ordered.findIndex(w=>unitWords.has(String(w.text).trim().replace(/[ـًٌٍَُِّْ]/g,'')));
+  const unit=unitIndex>=0?String(ordered.splice(unitIndex,1)[0].text).trim():'وحدة';
+  const name=ordered.map(w=>String(w.text).trim()).filter(t=>t&&!ignored.test(t)).join(' ').replace(/\s+/g,' ').trim();
+  if(name.length<2)continue;
+  const confidence=Math.min(Number(qtyToken.w.confidence||0),...textual.map(w=>Number(w.confidence||0)));
+  out.push({name,qty:Number(qtyToken.v),unit,review:true,confidence});
+ }
+ return out;
 }
 async function preprocessInventoryImage(file){
  const bitmap=await createImageBitmap(file);
@@ -275,7 +272,7 @@ async function scanInventory(file){
    const result=await recognizeInventoryImage(prepared.blob);
    raw=result?.data?.text||'';
    const supplier=$('inventorySupplier')?.value||'';
-   if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data,prepared.width,prepared.height);
+   if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data);
    if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
   }else if(mime==='application/pdf'||name.endsWith('.pdf')){
    if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
