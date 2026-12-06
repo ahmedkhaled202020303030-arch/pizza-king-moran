@@ -241,27 +241,73 @@ function parseFactoryReceiptWords(data,imageWidth,imageHeight){
  });
  return output;
 }
+async function preprocessInventoryImage(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(2.2,Math.max(1,1800/Math.max(bitmap.width,bitmap.height)));
+ const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data;
+ let sum=0,sq=0,n=data.length/4;
+ for(let i=0;i<data.length;i+=4){const gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];sum+=gray;sq+=gray*gray;}
+ const mean=sum/n,sd=Math.sqrt(Math.max(1,sq/n-mean*mean)),contrast=1.35;
+ for(let i=0;i<data.length;i+=4){let gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];gray=Math.max(0,Math.min(255,(gray-mean)*contrast+150));data[i]=data[i+1]=data[i+2]=gray;}
+ ctx.putImageData(image,0,0);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ if(!blob)throw new Error('تعذر تجهيز الصورة للتحليل.');
+ return {blob,width:canvas.width,height:canvas.height};
+}
+async function recognizeInventoryImage(blob){
+ if(!window.Tesseract)throw new Error('محرك قراءة الصور غير متاح.');
+ const result=await Tesseract.recognize(blob,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
+ return result;
+}
 async function scanInventory(file){
  if(!file||invOcrBusy)return;
- if(!file.type.startsWith('image/')){msg('المسح الضوئي يدعم الصور. يمكن إدخال بيانات PDF يدويًا بعد الاطلاع عليه.',true);return;}
- invOcrBusy=true;$('inventoryScanBtn').disabled=true;msg('جاري تجهيز الصورة وقراءة الإذن...');
+ invOcrBusy=true;
+ const uploadButton=$('inventoryUploadAnalyzeBtn');if(uploadButton)uploadButton.disabled=true;
+ invSourceFile=file;$('inventorySourceFileName').textContent=file.name+' — '+Math.round(file.size/1024)+' KB';
+ msg('جاري تحليل الملف...');$('inventoryOcrText').value='';renderLineEditor([]);
  try{
-  if(!window.Tesseract)throw new Error('محرك المسح غير متاح حاليًا. أعد تحميل الصفحة.');
-  const result=await Tesseract.recognize(file,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('جاري تحليل الإذن... '+Math.round((x.progress||0)*100)+'%');}});
-  const raw=result?.data?.text||'';$('inventoryOcrText').value=raw;
-  let parsed=[];
-  const supplier=$('inventorySupplier')?.value||'';
-  if(supplier==='المصنع'){
-   const image=await createImageBitmap(file);
-   parsed=parseFactoryReceiptWords(result?.data,image.width,image.height);
-   image.close?.();
-  }else parsed=linesFromText(raw);
+  const name=String(file.name||'').toLowerCase(),mime=file.type||'';
+  let parsed=[],raw='';
+  if(mime.startsWith('image/')){
+   const prepared=await preprocessInventoryImage(file);
+   const result=await recognizeInventoryImage(prepared.blob);
+   raw=result?.data?.text||'';
+   const supplier=$('inventorySupplier')?.value||'';
+   if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data,prepared.width,prepared.height);
+   if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
+  }else if(mime==='application/pdf'||name.endsWith('.pdf')){
+   if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
+   const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
+   for(let p=1;p<=Math.min(pdf.numPages,10);p++){
+    const page=await pdf.getPage(p),textContent=await page.getTextContent();
+    const textLayer=textContent.items.map(x=>x.str).join('  ');
+    if(textLayer.trim().length>30){parts.push(textLayer);continue;}
+    const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    const result=await recognizeInventoryImage(blob);parts.push(result?.data?.text||'');
+    const lines=linesFromText(result?.data?.text||'').map(x=>({...x,review:true}));parsed.push(...lines);
+   }
+   raw=parts.join('\n');
+   if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
+  }else if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/.test(name)){
+   const buffer=await file.arrayBuffer();parsed=parseInventorySpreadsheet(buffer);raw=parsed.map(x=>x.name+'  '+x.qty+'  '+x.unit).join('\n');
+   if(!parsed.length)raw=await extractDocumentText(file,mime,name);
+  }else throw new Error('نوع الملف غير مدعوم. ارفع صورة أو PDF أو Excel أو CSV.');
+  $('inventoryOcrText').value=raw;
   if(parsed.length){
-   renderLineEditor([...readEditor(),...parsed.map(x=>({name:x.name,qty:x.qty,unit:x.unit||'وحدة'}))]);
+   renderLineEditor(parsed.map(x=>({name:x.name,qty:x.qty,unit:x.unit||'وحدة'})));
+   $('inventoryManualEntryPanel').hidden=false;
    const low=parsed.filter(x=>Number(x.confidence||0)<55).length;
-   msg('قارئ المصنع المتخصص استخرج '+parsed.length+' صفًا. '+(low?'هناك '+low+' صفوف ثقتها منخفضة. ':'')+'راجع كل اسم ووحدة وكمية من صورة الإذن قبل الحفظ.');
-  }else msg(supplier==='المصنع'?'لم يتم استخراج صفوف مكتملة من أعمدة نموذج المصنع. لم نخمّن أي كميات؛ راجع الصورة وأدخل الصفوف غير المقروءة يدويًا.':'تمت قراءة الورقة لكن لم أتعرف تلقائيًا على نمط الصنف والكمية. راجع النص وأدخل البيانات يدويًا.');
- }catch(e){msg('تعذر المسح: '+e.message,true);}finally{invOcrBusy=false;$('inventoryScanBtn').disabled=false;}
+   msg('تم استخراج '+parsed.length+' صفًا مبدئيًا. '+(low?'هناك '+low+' صفوف منخفضة الثقة. ':'')+'راجع كل صنف وكمية قبل الحفظ؛ لن نعتمد القراءة تلقائيًا.');
+  }else{
+   $('inventoryManualEntryPanel').hidden=false;
+   msg('تم فتح الملف لكن لم تُستخرج صفوف موثوقة. أدخل الأصناف والكميات يدويًا بعد مراجعة المستند.',true);
+  }
+ }catch(e){msg('تعذر تحليل الملف: '+e.message,true);}
+ finally{invOcrBusy=false;if(uploadButton)uploadButton.disabled=false;}
 }
 function openInventory(){
  ['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView'].forEach(id=>$(id)?.classList.add('hidden'));
@@ -293,11 +339,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('inventoryAddLineBtn').addEventListener('click',()=>addLine());
  $('inventoryLineEditor').addEventListener('click',e=>{const b=e.target.closest('[data-inv-remove]');if(!b)return;const a=readEditor();a.splice(Number(b.dataset.invRemove),1);renderLineEditor(a);});
  $('inventorySaveBtn').addEventListener('click',saveDocument);
- $('inventoryChooseSourceBtn').addEventListener('click',()=>$('inventorySourceFileInput').click());
- $('inventorySourceFileInput').addEventListener('change',e=>{invSourceFile=e.target.files?.[0]||null;$('inventorySourceFileName').textContent=invSourceFile?invSourceFile.name+' — '+Math.round(invSourceFile.size/1024)+' KB':'لم يتم اختيار ملف';});
- $('inventoryScanBtn').addEventListener('click',()=>$('inventoryCameraInput').click());
- $('inventoryUploadBtn').addEventListener('click',()=>$('inventoryFileInput').click());
- ['inventoryCameraInput','inventoryFileInput'].forEach(id=>$(id).addEventListener('change',e=>scanInventory(e.target.files?.[0])));
+ $('inventoryManualEntryBtn').addEventListener('click',()=>{$('inventoryManualEntryPanel').hidden=false;if(!$('inventoryLineEditor').querySelector('[data-inv-name]'))addLine();$('inventoryLineEditor').scrollIntoView({behavior:'smooth',block:'center'});});
+ $('inventoryUploadAnalyzeBtn').addEventListener('click',()=>$('inventorySourceFileInput').click());
+ $('inventorySourceFileInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)scanInventory(file);});
  $('inventoryRefreshBtn').addEventListener('click',loadInventory);
  $('inventoryNavBtn').addEventListener('click',openInventory);
  $('inventoryDocType').addEventListener('change',()=>{$('inventoryDocTypeLabel').textContent=$('inventoryDocType').value==='receipt'?'إذن استلام فعلي':'كشف المحاسب';});
