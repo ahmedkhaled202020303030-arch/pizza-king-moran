@@ -325,12 +325,16 @@ async function scanInventory(file){
   const name=String(file.name||'').toLowerCase(),mime=file.type||'';
   let parsed=[],raw='';
   if(mime.startsWith('image/')){
-   const prepared=await preprocessInventoryImage(file);
-   const result=await recognizeInventoryImage(prepared.blob);
-   raw=result?.data?.text||'';
    const supplier=$('inventorySupplier')?.value||'';
-   if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data);
-   else if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
+   if(supplier==='المصنع'){
+    const result=await analyzeFactoryReceiptBlob(file,mime,name);
+    parsed=result.rows;raw=result.raw;
+   }else{
+    const prepared=await preprocessInventoryImage(file);
+    const result=await recognizeInventoryImage(prepared.blob);
+    raw=result?.data?.text||'';
+    parsed=linesFromText(raw).map(x=>({...x,review:true}));
+   }
   }else if(mime==='application/pdf'||name.endsWith('.pdf')){
    const supplier=$('inventorySupplier')?.value||'';
    if(supplier==='المصنع'){
