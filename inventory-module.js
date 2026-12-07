@@ -251,56 +251,73 @@ function factoryDigits(value){
  return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
 }
 function parseFactoryReceiptWords(data){
- // مصنع Farm to Fork: الأرقام تُقرأ من مواضع أعمدتها، لا من ترتيب النص.
+ // Read the factory receipt as a table: identify each printed row, then read only its fixed columns.
  const source=Array.isArray(data?.words)?data.words:[];
  const words=source.map(w=>{
   const b=w.bbox||{};
   const x0=Number(b.x0??w.x0),x1=Number(b.x1??w.x1),y0=Number(b.y0??w.y0),y1=Number(b.y1??w.y1);
-  return {text:String(w.text||'').trim(),x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,confidence:Number(w.confidence||0)};
- }).filter(w=>w.text&&[w.x0,w.x1,w.y0,w.y1].every(Number.isFinite));
+  return {text:String(w.text||'').trim(),x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,h:y1-y0,confidence:Number(w.confidence||0)};
+ }).filter(w=>w.text&&[w.x0,w.x1,w.y0,w.y1].every(Number.isFinite)&&w.x1>w.x0&&w.y1>w.y0);
  if(!words.length)return [];
- const width=Math.max(Number(data?.image?.width)||0,...words.map(w=>w.x1));
- const height=Math.max(Number(data?.image?.height)||0,...words.map(w=>w.y1));
- if(!width||!height)return [];
- const digit=s=>factoryDigits(s).replace(/[^0-9.]/g,'');
+ const width=Number(data?.image?.width)||Math.max(...words.map(w=>w.x1));
+ if(!width)return [];
+ const digit=s=>factoryDigits(String(s||'')).replace(/[^0-9.]/g,'');
  const numeric=w=>/^\d+(?:\.\d+)?$/.test(digit(w.text));
- const unitWords=new Set(['كرتونة','كرتون','قطعة','كيلو','كجم','جرام','لتر','عبوة','باكت','علبة','رول','جركن','شيكارة','وحدة','طن','زجاجة','كيس','صابع','مللي','قرطاس']);
  const clean=s=>String(s||'').replace(/[ـًٌٍَُِّْ]/g,'').trim();
- const sorted=words.sort((a,b)=>a.cy-b.cy),groups=[];
- const tolerance=Math.max(7,height*.0075);
- for(const w of sorted){
+ const heights=words.map(w=>w.h).filter(h=>h>3).sort((a,b)=>a-b);
+ const medianHeight=heights[Math.floor(heights.length/2)]||14;
+ // Allow for different baselines in Arabic/Latin words while keeping adjacent printed rows separate.
+ const tolerance=Math.max(9,Math.min(24,medianHeight*.85));
+ const groups=[];
+ for(const w of [...words].sort((a,b)=>a.cy-b.cy)){
   let best=null,bestDistance=Infinity;
-  for(const g of groups){const d=Math.abs(w.cy-g.cy);if(d<tolerance&&d<bestDistance){best=g;bestDistance=d;}}
-  if(best){best.words.push(w);best.cy=best.words.reduce((s,x)=>s+x.cy,0)/best.words.length;}
-  else groups.push({cy:w.cy,words:[w]});
+  for(const g of groups){
+   const d=Math.abs(w.cy-g.cy);
+   if(d<=tolerance&&d<bestDistance){best=g;bestDistance=d;}
+  }
+  if(best){
+   best.words.push(w);
+   best.cy=best.words.reduce((sum,x)=>sum+x.cy,0)/best.words.length;
+   best.top=Math.min(best.top,w.y0);best.bottom=Math.max(best.bottom,w.y1);
+  }else groups.push({cy:w.cy,top:w.y0,bottom:w.y1,words:[w]});
  }
  const out=[];
  for(const group of groups){
   const row=group.words;
-  const qtys=row.filter(w=>numeric(w)&&w.cx/width>=.39&&w.cx/width<=.56);
-  const codes=row.filter(w=>numeric(w)&&w.cx/width>=.88&&w.cx/width<=1.01);
-  if(qtys.length!==1||codes.length!==1)continue;
-  const qty=Number(digit(qtys[0].text)),code=digit(codes[0].text);
-  if(!Number.isFinite(qty)||qty<0||!code)continue;
-  const unitTokens=row.filter(w=>w.cx/width>=.51&&w.cx/width<.65&&!numeric(w)&&unitWords.has(clean(w.text)));
-  const unit=unitTokens.length===1?clean(unitTokens[0].text):'وحدة';
-  const nameTokens=row.filter(w=>w.cx/width>=.64&&w.cx/width<.90&&!numeric(w)&&!unitTokens.includes(w));
-  const name=nameTokens.sort((a,b)=>b.cx-a.cx).map(w=>clean(w.text)).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const inBand=(w,a,b)=>w.cx/width>=a&&w.cx/width<=b;
+  const qtyCandidates=row.filter(w=>numeric(w)&&inBand(w,.36,.54));
+  const codeCandidates=row.filter(w=>numeric(w)&&inBand(w,.87,1.005));
+  if(!qtyCandidates.length||!codeCandidates.length)continue;
+  // Choose the strongest number in each dedicated column; never borrow a number from the item-name column.
+  const choose=arr=>arr.sort((a,b)=>(b.confidence||0)-(a.confidence||0))[0];
+  const qtyWord=choose(qtyCandidates),codeWord=choose(codeCandidates);
+  const qtyText=digit(qtyWord.text),code=digit(codeWord.text);
+  const qty=Number(qtyText);
+  if(!Number.isFinite(qty)||qty<0||!/^\d{1,5}$/.test(code))continue;
+  const nameTokens=row.filter(w=>inBand(w,.61,.91)&&!numeric(w)).sort((a,b)=>a.cx-b.cx);
+  const name=nameTokens.map(w=>clean(w.text)).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   if(!name)continue;
-  const confidence=Math.min(qtys[0].confidence,codes[0].confidence,...nameTokens.map(w=>w.confidence));
-  out.push({name,qty,unit,code,review:true,confidence});
+  const unitTokens=row.filter(w=>inBand(w,.48,.65)&&!numeric(w));
+  const unit=unitTokens.map(w=>clean(w.text)).filter(Boolean).join(' ').trim()||'';
+  const confidence=Math.min(Number(qtyWord.confidence)||0,Number(codeWord.confidence)||0,...nameTokens.map(w=>Number(w.confidence)||0));
+  out.push({name,qty,unit:unit||'وحدة',code,review:true,confidence});
  }
- return out;
+ // Avoid accidental duplicate rows caused by OCR returning overlapping line boxes.
+ const seen=new Set();
+ return out.filter(r=>{const k=[r.code,r.qty,r.name].join('|');if(seen.has(k))return false;seen.add(k);return true;});
 }
 async function preprocessInventoryImage(file){
  const bitmap=await createImageBitmap(file);
- const scale=Math.min(2.2,Math.max(1,1800/Math.max(bitmap.width,bitmap.height)));
- const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
- const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ // Factory receipts occupy the upper part of the photographed page; remove the large blank lower margin.
+ const sx=0,sy=Math.round(bitmap.height*.015),sw=bitmap.width,sh=Math.round(bitmap.height*.70)-sy;
+ const scale=Math.min(2.0,Math.max(1,1800/Math.max(sw,sh)));
+ const canvas=document.createElement('canvas');canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);bitmap.close?.();
  const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data;
  let sum=0,sq=0,n=data.length/4;
  for(let i=0;i<data.length;i+=4){const gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];sum+=gray;sq+=gray*gray;}
- const mean=sum/n,sd=Math.sqrt(Math.max(1,sq/n-mean*mean)),contrast=1.35;
+ const mean=sum/n,sd=Math.sqrt(Math.max(1,sq/n-mean*mean)),contrast=1.45;
  for(let i=0;i<data.length;i+=4){let gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];gray=Math.max(0,Math.min(255,(gray-mean)*contrast+150));data[i]=data[i+1]=data[i+2]=gray;}
  ctx.putImageData(image,0,0);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
