@@ -311,7 +311,8 @@ async function recognizeInventoryImage(blob){
  if(!window.Tesseract)throw new Error('محرك قراءة الصور غير متاح.');
  const worker=await Tesseract.createWorker('ara+eng',1,{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
  try{
-  await worker.setParameters({tessedit_pageseg_mode:'11'});
+  // Receipt is a ruled multi-column table; use block mode, not sparse-text mode.
+  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
   return await worker.recognize(blob);
  }finally{await worker.terminate();}
 }
