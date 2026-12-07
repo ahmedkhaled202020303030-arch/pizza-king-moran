@@ -251,7 +251,7 @@ function factoryDigits(value){
  return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
 }
 function parseFactoryReceiptWords(data){
- // Read the factory receipt as a table: identify each printed row, then read only its fixed columns.
+ // Pair the quantity and item-code columns by vertical position, then collect the name/unit from that row.
  const source=Array.isArray(data?.words)?data.words:[];
  const words=source.map(w=>{
   const b=w.bbox||{};
@@ -264,47 +264,32 @@ function parseFactoryReceiptWords(data){
  const digit=s=>factoryDigits(String(s||'')).replace(/[^0-9.]/g,'');
  const numeric=w=>/^\d+(?:\.\d+)?$/.test(digit(w.text));
  const clean=s=>String(s||'').replace(/[ـًٌٍَُِّْ]/g,'').trim();
+ const band=(w,a,b)=>w.cx/width>=a&&w.cx/width<=b;
  const heights=words.map(w=>w.h).filter(h=>h>3).sort((a,b)=>a-b);
- const medianHeight=heights[Math.floor(heights.length/2)]||14;
- // Allow for different baselines in Arabic/Latin words while keeping adjacent printed rows separate.
- const tolerance=Math.max(9,Math.min(24,medianHeight*.85));
- const groups=[];
- for(const w of [...words].sort((a,b)=>a.cy-b.cy)){
-  let best=null,bestDistance=Infinity;
-  for(const g of groups){
-   const d=Math.abs(w.cy-g.cy);
-   if(d<=tolerance&&d<bestDistance){best=g;bestDistance=d;}
-  }
-  if(best){
-   best.words.push(w);
-   best.cy=best.words.reduce((sum,x)=>sum+x.cy,0)/best.words.length;
-   best.top=Math.min(best.top,w.y0);best.bottom=Math.max(best.bottom,w.y1);
-  }else groups.push({cy:w.cy,top:w.y0,bottom:w.y1,words:[w]});
- }
- const out=[];
- for(const group of groups){
-  const row=group.words;
-  const inBand=(w,a,b)=>w.cx/width>=a&&w.cx/width<=b;
-  const qtyCandidates=row.filter(w=>numeric(w)&&inBand(w,.36,.54));
-  const codeCandidates=row.filter(w=>numeric(w)&&inBand(w,.87,1.005));
-  if(!qtyCandidates.length||!codeCandidates.length)continue;
-  // Choose the strongest number in each dedicated column; never borrow a number from the item-name column.
-  const choose=arr=>arr.sort((a,b)=>(b.confidence||0)-(a.confidence||0))[0];
-  const qtyWord=choose(qtyCandidates),codeWord=choose(codeCandidates);
-  const qtyText=digit(qtyWord.text),code=digit(codeWord.text);
-  const qty=Number(qtyText);
-  if(!Number.isFinite(qty)||qty<0||!/^\d{1,5}$/.test(code))continue;
-  const nameTokens=row.filter(w=>inBand(w,.61,.91)&&!numeric(w)).sort((a,b)=>a.cx-b.cx);
+ const med=heights[Math.floor(heights.length/2)]||14;
+ const maxDelta=Math.max(18,Math.min(34,med*1.8));
+ const qtyWords=words.filter(w=>numeric(w)&&band(w,.35,.53)).sort((a,b)=>a.cy-b.cy);
+ const codeWords=words.filter(w=>numeric(w)&&band(w,.87,1.005)).sort((a,b)=>a.cy-b.cy);
+ const usedCodes=new Set(),out=[];
+ for(const q of qtyWords){
+  const qv=Number(digit(q.text));
+  if(!Number.isFinite(qv)||qv<0)continue;
+  let best=-1,bestD=Infinity;
+  codeWords.forEach((c,i)=>{if(usedCodes.has(i))return;const d=Math.abs(c.cy-q.cy);if(d<bestD){bestD=d;best=i;}});
+  if(best<0||bestD>maxDelta)continue;
+  const c=codeWords[best],code=digit(c.text);
+  if(!/^\d{1,5}$/.test(code))continue;
+  usedCodes.add(best);
+  const rowY=(q.cy+c.cy)/2,near=words.filter(w=>Math.abs(w.cy-rowY)<=maxDelta);
+  const nameTokens=near.filter(w=>band(w,.59,.91)&&!numeric(w)).sort((a,b)=>a.cx-b.cx);
   const name=nameTokens.map(w=>clean(w.text)).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   if(!name)continue;
-  const unitTokens=row.filter(w=>inBand(w,.48,.65)&&!numeric(w));
-  const unit=unitTokens.map(w=>clean(w.text)).filter(Boolean).join(' ').trim()||'';
-  const confidence=Math.min(Number(qtyWord.confidence)||0,Number(codeWord.confidence)||0,...nameTokens.map(w=>Number(w.confidence)||0));
-  out.push({name,qty,unit:unit||'وحدة',code,review:true,confidence});
+  const unitTokens=near.filter(w=>band(w,.47,.63)&&!numeric(w));
+  const unit=unitTokens.map(w=>clean(w.text)).filter(Boolean).join(' ').trim()||'وحدة';
+  const confidence=Math.min(Number(q.confidence)||0,Number(c.confidence)||0,...nameTokens.map(w=>Number(w.confidence)||0));
+  out.push({name,qty:qv,unit,code,review:true,confidence});
  }
- // Avoid accidental duplicate rows caused by OCR returning overlapping line boxes.
- const seen=new Set();
- return out.filter(r=>{const k=[r.code,r.qty,r.name].join('|');if(seen.has(k))return false;seen.add(k);return true;});
+ return out.sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
 }
 async function preprocessInventoryImage(file){
  const bitmap=await createImageBitmap(file);
