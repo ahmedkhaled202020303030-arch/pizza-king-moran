@@ -121,6 +121,35 @@ function parseInventorySpreadsheet(blob){
  }
  return out;
 }
+async function analyzeFactoryReceiptBlob(blob,mime,name){
+ const rows=[],rawParts=[];
+ const lower=String(name||'').toLowerCase();
+ if(mime.startsWith('image/')){
+  const prepared=await preprocessInventoryImage(blob);
+  const result=await recognizeInventoryImage(prepared.blob);
+  const data={...(result?.data||{}),image:{...(result?.data?.image||{}),width:prepared.width,height:prepared.height}};
+  rawParts.push(data.text||'');
+  rows.push(...parseFactoryReceiptWords(data));
+ }else if(mime==='application/pdf'||lower.endsWith('.pdf')){
+  if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
+  const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+  for(let p=1;p<=Math.min(pdf.numPages,10);p++){
+   const page=await pdf.getPage(p),viewport=page.getViewport({scale:2.4});
+   const canvas=document.createElement('canvas');canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   const pageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!pageBlob)continue;
+   const prepared=await preprocessInventoryImage(pageBlob);
+   const result=await recognizeInventoryImage(prepared.blob);
+   const data={...(result?.data||{}),image:{...(result?.data?.image||{}),width:prepared.width,height:prepared.height}};
+   rawParts.push(data.text||'');
+   rows.push(...parseFactoryReceiptWords(data));
+  }
+ }else{
+  throw new Error('إذن المصنع يجب أن يكون صورة أو PDF حتى نحافظ على مواقع أعمدة الجدول.');
+ }
+ return {rows,raw:rawParts.join('\\n')};
+}
 async function analyzeInventoryDoc(doc){
  const saved=invLines.filter(x=>x.document_id===doc.id);
  if(saved.length)return {rows:saved.map(x=>({name:x.item_name,qty:Number(x.quantity),unit:x.unit||'وحدة'})),source:'manual',warning:''};
@@ -129,12 +158,20 @@ async function analyzeInventoryDoc(doc){
  const downloaded=await db.storage.from('inventory-documents').download(doc.source_file_path);
  if(downloaded.error)throw downloaded.error;
  const mime=doc.source_file_type||downloaded.data.type||'',name=doc.source_file_name||'';
- let rows=[];
- if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/i.test(name)){
+ let rows=[],raw='';
+ if(doc.supplier==='المصنع'&&doc.doc_type==='receipt'&&(mime.startsWith('image/')||mime==='application/pdf'||/\\.pdf$/i.test(name))){
+  const parsed=await analyzeFactoryReceiptBlob(downloaded.data,mime,name);
+  rows=parsed.rows;raw=parsed.raw;
+  const result={rows,source:'spatial-ocr',warning:rows.length?'قراءة أعمدة أولية — راجع كل كود واسم ووحدة وكمية قبل الاعتماد.':'تعذر تحديد صفوف إذن المصنع من مواضع الأعمدة. لن يتم استخدام قراءة نصية بديلة حتى لا تختلط الأكواد بالكميات.',raw};
+  invAnalysisCache.set(doc.id,result);return result;
+ }
+ if(mime.includes('spreadsheet')||mime.includes('excel')||/\\.(xlsx|xls|csv)$/i.test(name)){
   rows=parseInventorySpreadsheet(await downloaded.data.arrayBuffer());
  }
- const raw=await extractDocumentText(downloaded.data,mime,name);
- if(!rows.length)rows=linesFromText(raw).map(x=>({...x,review:true}));
+ if(!rows.length){
+  raw=await extractDocumentText(downloaded.data,mime,name);
+  rows=linesFromText(raw).map(x=>({...x,review:true}));
+ }
  const result={rows,source:'ocr',warning:rows.length?'قراءة آلية أولية — يلزم مراجعة الكميات قبل الاعتماد.':'لم يتمكن النظام من استخراج صفوف موثوقة؛ راجع صورة المستند وأدخل البيانات يدويًا.',raw};
  invAnalysisCache.set(doc.id,result);return result;
 }
@@ -295,20 +332,26 @@ async function scanInventory(file){
    if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data);
    else if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
   }else if(mime==='application/pdf'||name.endsWith('.pdf')){
-   if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
-   const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
-   for(let p=1;p<=Math.min(pdf.numPages,10);p++){
-    const page=await pdf.getPage(p),textContent=await page.getTextContent();
-    const textLayer=textContent.items.map(x=>x.str).join('  ');
-    if(textLayer.trim().length>30){parts.push(textLayer);continue;}
-    const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
-    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    const result=await recognizeInventoryImage(blob);parts.push(result?.data?.text||'');
-    const lines=linesFromText(result?.data?.text||'').map(x=>({...x,review:true}));parsed.push(...lines);
+   const supplier=$('inventorySupplier')?.value||'';
+   if(supplier==='المصنع'){
+    const result=await analyzeFactoryReceiptBlob(file,mime,name);
+    parsed=result.rows;raw=result.raw;
+   }else{
+    if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
+    for(let p=1;p<=Math.min(pdf.numPages,10);p++){
+     const page=await pdf.getPage(p),textContent=await page.getTextContent();
+     const textLayer=textContent.items.map(x=>x.str).join('  ');
+     if(textLayer.trim().length>30){parts.push(textLayer);continue;}
+     const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+     await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+     const result=await recognizeInventoryImage(blob);parts.push(result?.data?.text||'');
+     const lines=linesFromText(result?.data?.text||'').map(x=>({...x,review:true}));parsed.push(...lines);
+    }
+    raw=parts.join('\\n');
+    if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
    }
-   raw=parts.join('\n');
-   if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
   }else if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/.test(name)){
    const buffer=await file.arrayBuffer();parsed=parseInventorySpreadsheet(buffer);raw=parsed.map(x=>x.name+'  '+x.qty+'  '+x.unit).join('\n');
    if(!parsed.length)raw=await extractDocumentText(file,mime,name);
