@@ -121,6 +121,35 @@ function parseInventorySpreadsheet(blob){
  }
  return out;
 }
+async function analyzeFactoryReceiptBlob(blob,mime,name){
+ const rows=[],rawParts=[];
+ const lower=String(name||'').toLowerCase();
+ if(mime.startsWith('image/')){
+  const prepared=await preprocessInventoryImage(blob);
+  const result=await recognizeInventoryImage(prepared.blob);
+  const data={...(result?.data||{}),image:{...(result?.data?.image||{}),width:prepared.width,height:prepared.height}};
+  rawParts.push(data.text||'');
+  rows.push(...parseFactoryReceiptWords(data));
+ }else if(mime==='application/pdf'||lower.endsWith('.pdf')){
+  if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
+  const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+  for(let p=1;p<=Math.min(pdf.numPages,10);p++){
+   const page=await pdf.getPage(p),viewport=page.getViewport({scale:2.4});
+   const canvas=document.createElement('canvas');canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   const pageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!pageBlob)continue;
+   const prepared=await preprocessInventoryImage(pageBlob);
+   const result=await recognizeInventoryImage(prepared.blob);
+   const data={...(result?.data||{}),image:{...(result?.data?.image||{}),width:prepared.width,height:prepared.height}};
+   rawParts.push(data.text||'');
+   rows.push(...parseFactoryReceiptWords(data));
+  }
+ }else{
+  throw new Error('إذن المصنع يجب أن يكون صورة أو PDF حتى نحافظ على مواقع أعمدة الجدول.');
+ }
+ return {rows,raw:rawParts.join('\\n')};
+}
 async function analyzeInventoryDoc(doc){
  const saved=invLines.filter(x=>x.document_id===doc.id);
  if(saved.length)return {rows:saved.map(x=>({name:x.item_name,qty:Number(x.quantity),unit:x.unit||'وحدة'})),source:'manual',warning:''};
@@ -129,12 +158,20 @@ async function analyzeInventoryDoc(doc){
  const downloaded=await db.storage.from('inventory-documents').download(doc.source_file_path);
  if(downloaded.error)throw downloaded.error;
  const mime=doc.source_file_type||downloaded.data.type||'',name=doc.source_file_name||'';
- let rows=[];
- if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/i.test(name)){
+ let rows=[],raw='';
+ if(doc.supplier==='المصنع'&&doc.doc_type==='receipt'&&(mime.startsWith('image/')||mime==='application/pdf'||/\\.pdf$/i.test(name))){
+  const parsed=await analyzeFactoryReceiptBlob(downloaded.data,mime,name);
+  rows=parsed.rows;raw=parsed.raw;
+  const result={rows,source:'spatial-ocr',warning:rows.length?'قراءة أعمدة أولية — راجع كل كود واسم ووحدة وكمية قبل الاعتماد.':'تعذر تحديد صفوف إذن المصنع من مواضع الأعمدة. لن يتم استخدام قراءة نصية بديلة حتى لا تختلط الأكواد بالكميات.',raw};
+  invAnalysisCache.set(doc.id,result);return result;
+ }
+ if(mime.includes('spreadsheet')||mime.includes('excel')||/\\.(xlsx|xls|csv)$/i.test(name)){
   rows=parseInventorySpreadsheet(await downloaded.data.arrayBuffer());
  }
- const raw=await extractDocumentText(downloaded.data,mime,name);
- if(!rows.length)rows=linesFromText(raw).map(x=>({...x,review:true}));
+ if(!rows.length){
+  raw=await extractDocumentText(downloaded.data,mime,name);
+  rows=linesFromText(raw).map(x=>({...x,review:true}));
+ }
  const result={rows,source:'ocr',warning:rows.length?'قراءة آلية أولية — يلزم مراجعة الكميات قبل الاعتماد.':'لم يتمكن النظام من استخراج صفوف موثوقة؛ راجع صورة المستند وأدخل البيانات يدويًا.',raw};
  invAnalysisCache.set(doc.id,result);return result;
 }
@@ -213,40 +250,59 @@ async function saveDocument(){
 function factoryDigits(value){
  return String(value||'').replace(/[٠-٩۰-۹]/g,d=>{const a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(a.indexOf(d)>=0?a.indexOf(d):b.indexOf(d));}).replace(/[٬،]/g,'').replace(/٫/g,'.').replace(/,/g,'.');
 }
+const factoryItemCatalog={"1":{"name":"بيبرونى","unit":"كيلو"},"2":{"name":"سلامى","unit":"كيلو"},"3":{"name":"بيف توبنج","unit":"كيلو"},"4":{"name":"كفته فارم تو فورك","unit":"كيلو"},"5":{"name":"كفته تستى فود","unit":"كيلو"},"7":{"name":"برجر 50 جم","unit":"كيلو"},"8":{"name":"كبده امريكى","unit":"كيلو"},"9":{"name":"لحم استيك","unit":"كيلو"},"10":{"name":"شاورمه لحم ك","unit":"كيلو"},"11":{"name":"برجر 200 جم","unit":"كيلو"},"12":{"name":"بيف بيكون","unit":"كيلو"},"13":{"name":"برجر انجوس 100جم","unit":"كيلو"},"14":{"name":"برجر بقرى انجوس 150جم","unit":"كيلو"},"15":{"name":"سجق شرقى","unit":"كيلو"},"18":{"name":"ماجنم عادى","unit":"كيلو"},"19":{"name":"ماجنم حار","unit":"كيلو"},"20":{"name":"بانيه عادى","unit":"كيلو"},"21":{"name":"بانيه حار","unit":"كيلو"},"25":{"name":"برجر فراخ","unit":"كيلو"},"26":{"name":"شيش طاووق","unit":"كيلو"},"27":{"name":"الاجريك","unit":"كيلو"},"28":{"name":"كييف","unit":"صابع"},"29":{"name":"فراخ بيتزا","unit":"كيلو"},"30":{"name":"فاهيتا فراخ","unit":"كيلو"},"34":{"name":"شرائح دجاج عادى","unit":"كيلو"},"35":{"name":"شرائح دجاج حار","unit":"كيلو"},"36":{"name":"فراخ قطع عادى 1100","unit":"كيس"},"37":{"name":"فراخ قطع حار1100","unit":"كيس"},"40":{"name":"كاليمارى","unit":"كيلو"},"41":{"name":"كابوريا","unit":"كيلو"},"42":{"name":"تونه 170جم","unit":"علبة"},"45":{"name":"جبنه هابي تشيز ميكس","unit":"كيلو"},"46":{"name":"لبن كامل الدسم","unit":"لتر"},"47":{"name":"زبده فيرن","unit":"كيلو"},"49":{"name":"جبنه امريكى 200 شريحه","unit":"عبوة"},"52":{"name":"موزاريلا دومتى","unit":"كيلو"},"53":{"name":"جبنه شرائح مطبوخ 200","unit":"قالب"},"54":{"name":"جبنه هابى ثلاثيه","unit":"كيلو"},"55":{"name":"اصابع شيدر هالبينو","unit":"كيلو"},"56":{"name":"اصابع استيكس موتزريلا","unit":"كيلو"},"57":{"name":"موزاريلا دومتى ميكس","unit":"كيلو"},"59":{"name":"بطاطس ودجيز","unit":"كيلو"},"60":{"name":"بطاطس فريسكس","unit":"كيلو"},"61":{"name":"حلقات بصل","unit":"كيلو"},"62":{"name":"بطاطس 10ك","unit":"كرتونة"},"63":{"name":"صوص رانش 3.2 كجم","unit":"جالون"},"64":{"name":"صوص بيتزا 5 ك","unit":"جالون"},"65":{"name":"كاتشب هامونيز10ك","unit":"جالون"},"66":{"name":"باربكيو هامونيز5ك","unit":"جالون"},"67":{"name":"مايونيز هيلمان","unit":"جالون"},"68":{"name":"كاتشب بورشن جى اس اف","unit":"كرتونة"},"69":{"name":"هوت صوص كبير165جم","unit":"باكيت"},"71":{"name":"مسترده هاينز5ك","unit":"جالون"},"72":{"name":"صوص ماك","unit":"كيلو"},"73":{"name":"صوص تاى شيلى","unit":"كيلو"},"74":{"name":"صوص تشيز ديب ديكسى","unit":"جالون"},"75":{"name":"صوص هكيورى طاووق","unit":"كيلو"},"76":{"name":"صوص فاير","unit":"كيلو"},"77":{"name":"ورسشتر لافلى جاردن","unit":"زجاجه"},"78":{"name":"صوص تكساس","unit":"كيلو"},"79":{"name":"صوص بيتزا حار","unit":"كيلو"},"80":{"name":"صوص هكيورى باربيكيو","unit":"جالون"},"82":{"name":"صوص بافلو","unit":"كيلو"},"83":{"name":"chocolatr fudge cake","unit":"عدد"},"84":{"name":"plain cheese cake","unit":"عدد"},"85":{"name":"كوكيز","unit":"عدد"},"86":{"name":"صوص شيكولاتة","unit":"كيلو"},"87":{"name":"صوص كراميل","unit":"كيلو"},"88":{"name":"حلو شرقى","unit":"قطعه"},"89":{"name":"تركى مدخن","unit":"كيلو"},"90":{"name":"زيت عباد","unit":"كرتونة"},"92":{"name":"زيت شورتتنيج","unit":"كرتونة"},"93":{"name":"مشروم","unit":"كرتونة"},"94":{"name":"ارز بسمتى","unit":"كيلو"},"95":{"name":"مكرونه الضحى","unit":"كيس"},"96":{"name":"هريسه بيتزا هاينز","unit":"علبه"},"97":{"name":"ثوم مفروم 1 كيلو","unit":"كيس"},"98":{"name":"توابل عجين","unit":"كيس"},"99":{"name":"محسن عجين","unit":"كيلو"},"100":{"name":"توابل شواء","unit":"جالون"},"101":{"name":"توابل فراخ","unit":"جالون"},"102":{"name":"توابل سمك","unit":"جالون"},"103":{"name":"توابل بريانى","unit":"جالون"},"104":{"name":"توابل ديمى جلاس","unit":"جالون"},"105":{"name":"توابل ميكس جريل","unit":"جالون"},"106":{"name":"توابل دقيق","unit":"كيس"},"107":{"name":"هريسه شطه","unit":"علبه"},"108":{"name":"توابل بتر","unit":"كيلو"},"109":{"name":"سيوه زتون اخضر","unit":"جالون"},"110":{"name":"زيتون اسود شرائح 8 كجم","unit":"جالون"},"111":{"name":"زيتون اسود شرائح طبيعى 4كجم","unit":"جالون"},"112":{"name":"سيوه هالبينو","unit":"جالون"},"113":{"name":"سيوه مخلل 10 كجم","unit":"جالون"},"114":{"name":"ليمون معصفر","unit":"جالون"},"115":{"name":"أسبونشات","unit":"عدد"},"116":{"name":"اكواب مياه","unit":"عدد"},"117":{"name":"أكياس بطاطس ورق 1000","unit":"باكيت"},"118":{"name":"أكياس قمامه صغير","unit":"كيلو"},"119":{"name":"أكياس قمامه كبير","unit":"كيلو"},"120":{"name":"اكياش بورشن ساده","unit":"كيلو"},"123":{"name":"بكر استيكر ناشفيل","unit":"بكره"},"124":{"name":"بكر استيكر سى فود","unit":"بكرة"},"125":{"name":"بكر استيكر فراخ","unit":"بكرة"},"126":{"name":"بكر استيكر لحوم","unit":"بكرة"},"127":{"name":"بكر كاشير 30 م","unit":"عدد"},"128":{"name":"بورشن بطاطس صغير 400","unit":"باكيت"},"129":{"name":"بورشن بطاطس كبير 400","unit":"باكيت"},"130":{"name":"بولات 180 مللى","unit":"عدد"},"131":{"name":"بولات 360 مللى","unit":"عدد"},"132":{"name":"بولات صوص","unit":"عدد"},"133":{"name":"جوانتى شفاف","unit":"عدد"},"134":{"name":"خل فودى","unit":"عدد"},"135":{"name":"دسبنسر تواليت زهراء","unit":"عدد"},"136":{"name":"رول استرتش فيلم 30 سم","unit":"بكرة"},"137":{"name":"رول تواليت","unit":"عدد"},"138":{"name":"رول مطبخ ام تورك","unit":"عدد"},"139":{"name":"ريد كبير","unit":"عدد"},"140":{"name":"سلك مستورد","unit":"عدد"},"141":{"name":"شاليمو","unit":"عدد"},"142":{"name":"شرشوبة","unit":"عدد"},"143":{"name":"شنط سلطة مطبوعة مورن","unit":"كيلو"},"144":{"name":"شنط مطبوعة مورن كبير","unit":"كيلو"},"145":{"name":"شنط مطبوعه بيتزا كبير","unit":"كيلو"},"146":{"name":"شنط مطبوعه بيتزا صغير","unit":"كيلو"},"147":{"name":"شوك بلاستيك","unit":"عدد"},"148":{"name":"صابون ارضيه الشروق 20 لتر","unit":"جركن"},"149":{"name":"صابون عاملين الشروق 4 لتر","unit":"جركن"},"150":{"name":"صابون عملاء","unit":"جركن"},"151":{"name":"طبق ريزو مدور","unit":"عدد"},"153":{"name":"علبة مقبلات بيتزا","unit":"عدد"},"154":{"name":"فلتر هانى مستر","unit":"عدد"},"155":{"name":"فويل 1 عين للباستا","unit":"عدد"},"159":{"name":"كراسي بيتزا","unit":"كرتونة"},"160":{"name":"بوله 2 اونز مدور","unit":"عدد"},"161":{"name":"ليفه بلاستك","unit":"عدد"},"162":{"name":"مرقة دجاج كنور 6 علب","unit":"علبة"},"163":{"name":"معالق بلاستيك","unit":"عدد"},"164":{"name":"معطر ارضيات","unit":"علبة"},"168":{"name":"ملح كوكس","unit":"عدد"},"170":{"name":"مناديل سفره ساده 2000","unit":"باكيت"},"171":{"name":"مناديل مدارس 1600","unit":"باكيت"},"174":{"name":"ورق لف فويل صغير","unit":"باكيت"},"175":{"name":"ورق لف فويل كبير","unit":"باكيت"},"176":{"name":"بولات 750","unit":"عدد"},"177":{"name":"طبق 3 عين ارز ابيض","unit":"عدد"},"178":{"name":"معقم جل الشروق 4 لتر","unit":"جركن"},"179":{"name":"اكياس مدارس","unit":"كيلو"},"181":{"name":"ورق لف زبدة عادى صغير","unit":"باكيت"},"182":{"name":"ورق لف زبدة عادى كبير","unit":"باكيت"},"183":{"name":"معقم اقراص","unit":"عدد"},"191":{"name":"سكينه بلاستيك","unit":"عدد"},"192":{"name":"كاتشب كاتشي","unit":"جالون"},"193":{"name":"بكر اسبيشيال","unit":"بكره"},"194":{"name":"طبق اسود 2 عين","unit":"عدد"},"197":{"name":"كراتين كينج دام كبير دوبلكس","unit":"عدد"},"198":{"name":"كراتين كينج دم دوبلكس وسط","unit":"عدد"},"199":{"name":"سازون ايلاند","unit":"كيلو"},"200":{"name":"بطاطس","unit":"كيلو"},"201":{"name":"خضار مشكل","unit":"كيلو"},"202":{"name":"بينز","unit":"كيلو"},"203":{"name":"بنجر","unit":"كيلو"},"204":{"name":"ثوميه","unit":"كيلو"},"205":{"name":"كول سلو","unit":"كيلو"},"206":{"name":"حمص","unit":"كيلو"},"207":{"name":"سيزر حار","unit":"كيلو"},"209":{"name":"مايو طحينه","unit":"كيلو"},"210":{"name":"بوافر صوص","unit":"كيلو"},"211":{"name":"صوص مشروم جديد","unit":"كيلو"},"212":{"name":"صوص تارتار جديد","unit":"كيلو"},"213":{"name":"صوص بيستو","unit":"كيلو"},"214":{"name":"صوص كاجن","unit":"كيلو"},"219":{"name":"جمبرى 40*50","unit":"كيلو"},"227":{"name":"استربس عادى مصنع","unit":"كيلو"},"230":{"name":"استربس حار مصنع","unit":"كيلو"},"232":{"name":"بطاطس فاست دبل","unit":"كرتونة"},"233":{"name":"توابل جمبرى","unit":"كيس"},"274":{"name":"خبز تورتيلا","unit":"كرتونة"},"300":{"name":"سيراتشا صوص","unit":"عبوه"},"302":{"name":"توابل دجاج بروست جديد","unit":"كيلو"},"306":{"name":"جبنه هابى تشيز","unit":"كيلو"},"308":{"name":"كاتشب بورشن هاينز","unit":"كرتونة"},"316":{"name":"شرائح دجاج عادى .75 جم","unit":"كيلو"},"317":{"name":"شرائح دجاج حار .75 جم","unit":"كيلو"},"318":{"name":"توابل دقيق جمبرى","unit":"كيس"},"320":{"name":"صوص دريم","unit":"كيلو"},"321":{"name":"صوص ترتار جديد","unit":"كيلو"},"322":{"name":"زيت ناشيفل .750جرام","unit":"كيس"},"323":{"name":"جمبرى جامبو","unit":"كيلو"},"324":{"name":"chocolatr volcono","unit":"عدد"},"326":{"name":"برجر 150جم","unit":"كيلو"},"327":{"name":"زيت ذره الاصيل","unit":"كرتونة"},"328":{"name":"سيوه خيار مخلل 4ك","unit":"جالون"},"329":{"name":"توابل الشرق الاقصى","unit":"جالون"},"330":{"name":"عسل نحل","unit":"كيلو"},"332":{"name":"موزاريلا صوابع هابى تشيز","unit":"كيلو"},"335":{"name":"صوص محار .375جم","unit":"كيس"},"421":{"name":"صوص مشوى","unit":"كيلو"},"425":{"name":"صوص جبنه","unit":"جالون"},"432":{"name":"صوص سيراتشا جديد","unit":"كيلو"},"443":{"name":"توابل سماق","unit":"كيلو"},"445":{"name":"زبده ساندوتش","unit":"كيلو"},"446":{"name":"سمك فيليه","unit":"كيلو"},"447":{"name":"صوص انيمبا","unit":"كيلو"},"448":{"name":"صوص مسطرده","unit":"كيلو"},"449":{"name":"كراتين فاملى بوكس","unit":"عدد"},"450":{"name":"جمبرى 60*70","unit":"كيلو"},"451":{"name":"جمبرى 30*40","unit":"كيلو"},"453":{"name":"مايونيز هاينز","unit":"جالون"},"466":{"name":"كراتين كرافت كبير","unit":"عدد"},"467":{"name":"كراتين كرافت وسط","unit":"عدد"},"468":{"name":"كراتين كرافت صغير","unit":"عدد"},"470":{"name":"خل هاينز","unit":"عدد"},"473":{"name":"كراتين سينجل مور ان","unit":"عدد"},"493":{"name":"بورشن بطاطس مور ان صغير400","unit":"باكيت"},"494":{"name":"كيس بطاطس مور ان ورق1000","unit":"باكيت"},"495":{"name":"ورق زبده صغير عادى مور ان","unit":"باكيت"},"496":{"name":"ورق زبده كبير عادى مور ان","unit":"باكيت"},"497":{"name":"فويل كبير مور ان","unit":"باكيت"},"498":{"name":"فويل صغير مور ان","unit":"باكيت"},"501":{"name":"توابل بقسماط","unit":"كيلو"},"512":{"name":"هوت صوص هاينز","unit":"جالون"},"550":{"name":"هيكورى و باربيكيو","unit":"كيلو"},"551":{"name":"مرقه دجاج فاين فودز","unit":"علبه"},"574":{"name":"بورشن بطاطس مور ان كبير 400","unit":"باكيت"},"575":{"name":"توابل بريانى 2 ك","unit":"علبه"},"576":{"name":"توابل مكس جريل 1.5","unit":"علبه"},"591":{"name":"طبق اسود 2 عين","unit":"عدد"},"592":{"name":"مركب الصاله","unit":"عدد"},"596":{"name":"باربيكيو GSF","unit":"جالون"},"597":{"name":"مزيل شحوم","unit":"جالون"},"606":{"name":"توابل كبده اسكندرانى","unit":"كيلو"},"624":{"name":"موزاريلا صوابع هابى تشيز","unit":"كيلو"},"625":{"name":"زبده ساندويتش","unit":"كيلو"},"634":{"name":"صوص موران جديد","unit":"كيلو"},"635":{"name":"صوص بافلو بيتزا","unit":"كيلو"},"650":{"name":"هوت دوج حلوانى","unit":"كيلو"},"660":{"name":"شرائح دجاج 60جم","unit":"كيلو"},"770":{"name":"هانى ماسترد رمان","unit":"كيلو"},"771":{"name":"توابل ناشيفل عادى","unit":"كيس"},"772":{"name":"توابل ناشيفل حار","unit":"كيس"},"776":{"name":"زيت رويال عباد 1لتر","unit":"كرتونة"},"777":{"name":"زيت رويال ذره 1ك","unit":"كرتونة"}};
 function parseFactoryReceiptWords(data){
- const sourceLines=Array.isArray(data?.lines)?data.lines:[];
- const unitWords=new Set(['كرتونة','كرتون','قطعة','كيلو','كجم','جرام','لتر','عبوة','باكت','علبة','رول','جركن','شيكارة','وحدة','طن','زجاجة','كيس']);
- const ignored=/^(الصنف|اسم الصنف|البيان|الكمية|الوحدة|رقم|كود|التاريخ|المورد|الاجمالي|الاجمالى|العميل|اذن|إذن|صرف|استلام)$/i;
- const out=[];
- for(const line of sourceLines){
-  const words=(line.words||[]).filter(w=>String(w.text||'').trim());
-  if(!words.length)continue;
-  const numeric=words.map(w=>({w,v:factoryDigits(w.text).replace(/^[^0-9]+|[^0-9.]+$/g,'')}))
-   .filter(x=>/^\d+(?:\.\d+)?$/.test(x.v)&&x.v.length<=7);
-  // لا نختار بين رقم الصنف والكمية بالتخمين؛ الصف الملتبس يظل للمراجعة اليدوية.
-  if(numeric.length!==1)continue;
-  const qtyToken=numeric[0],remaining=words.filter(w=>w!==qtyToken.w);
-  const textual=remaining.filter(w=>!/^\d+(?:[.,]\d+)?$/.test(factoryDigits(w.text)));
-  if(!textual.length)continue;
-  const ordered=[...textual].sort((x,y)=>(x.bbox?.x0??0)-(y.bbox?.x0??0));
-  const unitIndex=ordered.findIndex(w=>unitWords.has(String(w.text).trim().replace(/[ـًٌٍَُِّْ]/g,'')));
-  const unit=unitIndex>=0?String(ordered.splice(unitIndex,1)[0].text).trim():'وحدة';
-  const name=ordered.map(w=>String(w.text).trim()).filter(t=>t&&!ignored.test(t)).join(' ').replace(/\s+/g,' ').trim();
-  if(name.length<2)continue;
-  const confidence=Math.min(Number(qtyToken.w.confidence||0),...textual.map(w=>Number(w.confidence||0)));
-  out.push({name,qty:Number(qtyToken.v),unit,review:true,confidence});
+ // Fail closed: quantities must come from the receipt's detected quantity column.
+ // Excel is only a code/name/unit catalog; workbook quantities are never used.
+ const source=Array.isArray(data?.words)?data.words:[];
+ const words=source.map(w=>{
+  const b=w.bbox||{},x0=Number(b.x0??w.x0),x1=Number(b.x1??w.x1),y0=Number(b.y0??w.y0),y1=Number(b.y1??w.y1);
+  return {text:String(w.text||'').trim(),x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,h:y1-y0,confidence:Number(w.confidence||0)};
+ }).filter(w=>w.text&&[w.x0,w.x1,w.y0,w.y1].every(Number.isFinite)&&w.x1>w.x0&&w.y1>w.y0);
+ if(!words.length)return [];
+ const width=Number(data?.image?.width)||Math.max(...words.map(w=>w.x1));
+ if(!width)return [];
+ const norm=s=>String(s||'').toLowerCase().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[^\u0600-\u06ffa-z]/g,'');
+ const digits=s=>factoryDigits(String(s||'')).replace(/[^0-9.]/g,'');
+ const numeric=w=>/^\d+(?:\.\d+)?$/.test(digits(w.text));
+ const heights=words.map(w=>w.h).filter(h=>h>3).sort((a,b)=>a-b),med=heights[Math.floor(heights.length/2)]||14;
+ const maxDelta=Math.max(14,Math.min(28,med*1.45));
+ const near=(a,b)=>Math.abs(a.cy-b.cy)<=maxDelta;
+ // Locate the actual table headers first. Never infer a quantity column from
+ // "the nearest number" elsewhere on the page.
+ const qtyHeader=words.find(w=>{const t=norm(w.text);return t.includes('كميه')||t.includes('quantity')||t==='qty'||t==='عدد';});
+ const codeHeader=words.find(w=>{const t=norm(w.text);return t.includes('كود')||t.includes('code')||t.includes('رقم الصنف');});
+ if(!qtyHeader||!codeHeader)return [];
+ const columnTolerance=Math.max(24,width*.11);
+ if(Math.abs(qtyHeader.cx-codeHeader.cx)<columnTolerance*.8)return [];
+ const codeWords=words.filter(w=>numeric(w)&&Math.abs(w.cx-codeHeader.cx)<=columnTolerance&&factoryItemCatalog[digits(w.text)]).sort((a,b)=>a.cy-b.cy);
+ const qtyWords=words.filter(w=>numeric(w)&&Math.abs(w.cx-qtyHeader.cx)<=columnTolerance).sort((a,b)=>a.cy-b.cy);
+ const usedQty=new Set(),out=[];
+ for(const codeWord of codeWords){
+  const code=digits(codeWord.text),ref=factoryItemCatalog[code];
+  let best=-1,bestD=Infinity;
+  qtyWords.forEach((q,i)=>{if(usedQty.has(i))return;const d=Math.abs(q.cy-codeWord.cy);if(d<bestD){bestD=d;best=i;}});
+  if(best<0||bestD>maxDelta)continue;
+  const q=qtyWords[best],qty=Number(digits(q.text));
+  if(!Number.isFinite(qty)||qty<0)continue;
+  usedQty.add(best);
+  out.push({code,name:ref.name,unit:ref.unit,qty,review:true,confidence:Math.min(Number(codeWord.confidence)||0,Number(q.confidence)||0),matchSource:'excel-code-header-column'});
  }
  return out;
 }
 async function preprocessInventoryImage(file){
  const bitmap=await createImageBitmap(file);
- const scale=Math.min(2.2,Math.max(1,1800/Math.max(bitmap.width,bitmap.height)));
- const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
- const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ // Keep the complete page: factory receipts may extend close to the bottom edge.
+ // Cropping a fixed percentage silently removes valid item rows on longer receipts.
+ const sw=bitmap.width,sh=bitmap.height;
+ const scale=Math.min(2.6,Math.max(1.25,2200/Math.max(sw,sh)));
+ const canvas=document.createElement('canvas');canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
  const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data;
  let sum=0,sq=0,n=data.length/4;
  for(let i=0;i<data.length;i+=4){const gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];sum+=gray;sq+=gray*gray;}
- const mean=sum/n,sd=Math.sqrt(Math.max(1,sq/n-mean*mean)),contrast=1.35;
+ const mean=sum/n,sd=Math.sqrt(Math.max(1,sq/n-mean*mean)),contrast=1.45;
  for(let i=0;i<data.length;i+=4){let gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];gray=Math.max(0,Math.min(255,(gray-mean)*contrast+150));data[i]=data[i+1]=data[i+2]=gray;}
  ctx.putImageData(image,0,0);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -255,8 +311,12 @@ async function preprocessInventoryImage(file){
 }
 async function recognizeInventoryImage(blob){
  if(!window.Tesseract)throw new Error('محرك قراءة الصور غير متاح.');
- const result=await Tesseract.recognize(blob,'ara+eng',{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
- return result;
+ const worker=await Tesseract.createWorker('ara+eng',1,{logger:x=>{if(x.status==='recognizing text')msg('تحليل الصورة... '+Math.round((x.progress||0)*100)+'%');}});
+ try{
+  // Receipt is a ruled multi-column table; use block mode, not sparse-text mode.
+  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  return await worker.recognize(blob);
+ }finally{await worker.terminate();}
 }
 async function scanInventory(file){
  if(!file||invOcrBusy)return;
@@ -268,27 +328,37 @@ async function scanInventory(file){
   const name=String(file.name||'').toLowerCase(),mime=file.type||'';
   let parsed=[],raw='';
   if(mime.startsWith('image/')){
-   const prepared=await preprocessInventoryImage(file);
-   const result=await recognizeInventoryImage(prepared.blob);
-   raw=result?.data?.text||'';
    const supplier=$('inventorySupplier')?.value||'';
-   if(supplier==='المصنع')parsed=parseFactoryReceiptWords(result?.data);
-   if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
-  }else if(mime==='application/pdf'||name.endsWith('.pdf')){
-   if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
-   const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
-   for(let p=1;p<=Math.min(pdf.numPages,10);p++){
-    const page=await pdf.getPage(p),textContent=await page.getTextContent();
-    const textLayer=textContent.items.map(x=>x.str).join('  ');
-    if(textLayer.trim().length>30){parts.push(textLayer);continue;}
-    const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
-    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    const result=await recognizeInventoryImage(blob);parts.push(result?.data?.text||'');
-    const lines=linesFromText(result?.data?.text||'').map(x=>({...x,review:true}));parsed.push(...lines);
+   if(supplier==='المصنع'){
+    const result=await analyzeFactoryReceiptBlob(file,mime,name);
+    parsed=result.rows;raw=result.raw;
+   }else{
+    const prepared=await preprocessInventoryImage(file);
+    const result=await recognizeInventoryImage(prepared.blob);
+    raw=result?.data?.text||'';
+    parsed=linesFromText(raw).map(x=>({...x,review:true}));
    }
-   raw=parts.join('\n');
-   if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
+  }else if(mime==='application/pdf'||name.endsWith('.pdf')){
+   const supplier=$('inventorySupplier')?.value||'';
+   if(supplier==='المصنع'){
+    const result=await analyzeFactoryReceiptBlob(file,mime,name);
+    parsed=result.rows;raw=result.raw;
+   }else{
+    if(!window.pdfjsLib)throw new Error('قارئ PDF غير متاح.');
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,parts=[];
+    for(let p=1;p<=Math.min(pdf.numPages,10);p++){
+     const page=await pdf.getPage(p),textContent=await page.getTextContent();
+     const textLayer=textContent.items.map(x=>x.str).join('  ');
+     if(textLayer.trim().length>30){parts.push(textLayer);continue;}
+     const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+     await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+     const result=await recognizeInventoryImage(blob);parts.push(result?.data?.text||'');
+     const lines=linesFromText(result?.data?.text||'').map(x=>({...x,review:true}));parsed.push(...lines);
+    }
+    raw=parts.join('\\n');
+    if(!parsed.length)parsed=linesFromText(raw).map(x=>({...x,review:true}));
+   }
   }else if(mime.includes('spreadsheet')||mime.includes('excel')||/\.(xlsx|xls|csv)$/.test(name)){
    const buffer=await file.arrayBuffer();parsed=parseInventorySpreadsheet(buffer);raw=parsed.map(x=>x.name+'  '+x.qty+'  '+x.unit).join('\n');
    if(!parsed.length)raw=await extractDocumentText(file,mime,name);
