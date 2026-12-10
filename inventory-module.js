@@ -293,12 +293,13 @@ function parseFactoryReceiptWords(data){
 }
 async function preprocessInventoryImage(file){
  const bitmap=await createImageBitmap(file);
- // Factory receipts occupy the upper part of the photographed page; remove the large blank lower margin.
- const sx=0,sy=Math.round(bitmap.height*.015),sw=bitmap.width,sh=Math.round(bitmap.height*.70)-sy;
- const scale=Math.min(2.0,Math.max(1,1800/Math.max(sw,sh)));
+ // Keep the complete page: factory receipts may extend close to the bottom edge.
+ // Cropping a fixed percentage silently removes valid item rows on longer receipts.
+ const sw=bitmap.width,sh=bitmap.height;
+ const scale=Math.min(2.6,Math.max(1.25,2200/Math.max(sw,sh)));
  const canvas=document.createElement('canvas');canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
- ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);bitmap.close?.();
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
  const image=ctx.getImageData(0,0,canvas.width,canvas.height),data=image.data;
  let sum=0,sq=0,n=data.length/4;
  for(let i=0;i<data.length;i+=4){const gray=.299*data[i]+.587*data[i+1]+.114*data[i+2];sum+=gray;sq+=gray*gray;}
