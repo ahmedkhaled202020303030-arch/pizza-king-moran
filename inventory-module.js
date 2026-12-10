@@ -269,7 +269,8 @@ function parseFactoryReceiptWords(data){
  // A code is accepted only when it exists in the supplied Excel item catalog.
  const codeWords=words.filter(w=>numeric(w)&&w.cx/width>=.58&&factoryItemCatalog[digits(w.text)]).sort((a,b)=>a.cy-b.cy);
  // Quantity is taken only from the receipt image, from the opposite/left table area.
- const qtyWords=words.filter(w=>numeric(w)&&w.cx/width<=.78).sort((a,b)=>a.cy-b.cy);
+ const codeWordSet=new Set(codeWords);
+ const qtyWords=words.filter(w=>numeric(w)&&w.cx/width>=.25&&w.cx/width<=.65&&!codeWordSet.has(w)).sort((a,b)=>a.cy-b.cy);
  const usedQty=new Set(),out=[];
  for(const c of codeWords){
   const code=digits(c.text),ref=factoryItemCatalog[code];
