@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Pizza King & Morin",
-  "short_name": "PKM Customers",
-  "description": "نظام إدارة ومتابعة خدمة العملاء",
+  "name": "CALVON OPERATIONS",
+  "short_name": "CALVON OPS",
+  "description": "CALVON OPERATIONS - إدارة التشغيل والفروع والعملاء والتوصيل",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -13,11 +13,11 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#080b10",
-  "theme_color": "#080b10",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
   "icons": [
     {
-      "src": "/icons/app-icon.svg?v=2",
+      "src": "/icons/calvon-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

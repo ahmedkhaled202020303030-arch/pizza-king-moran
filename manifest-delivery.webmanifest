@@ -1,20 +1,23 @@
 {
   "id": "/?app=delivery",
-  "name": "Pizza King Delivery",
-  "short_name": "PK Delivery",
-  "description": "تطبيق مستقل لمندوبي توصيل Pizza King",
+  "name": "CALVON OPERATIONS",
+  "short_name": "CALVON OPS",
+  "description": "تطبيق CALVON لإدارة المندوبين والتوصيل",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/?app=delivery",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
-  "background_color": "#080b10",
-  "theme_color": "#080b10",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
   "icons": [
     {
-      "src": "/icons/delivery-icon.svg",
+      "src": "/icons/calvon-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

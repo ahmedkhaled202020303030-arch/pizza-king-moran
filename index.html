@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#091321">
-<meta name="description" content="نظام إدارة ومتابعة خدمة العملاء Pizza King & Morin">
+<meta name="theme-color" content="#08090b">
+<meta name="description" content="نظام إدارة ومتابعة خدمة العملاء CALVON OPERATIONS">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>
 (() => {
@@ -13,18 +13,18 @@
   window.DELIVERY_APP_MODE = deliveryMode;
   if (!deliveryMode) return;
   document.documentElement.classList.add('delivery-app-mode');
-  document.title = 'Pizza King Delivery';
+  document.title = 'CALVON OPERATIONS';
   const manifest = document.querySelector('link[rel="manifest"]');
   if (manifest) manifest.href = '/manifest-delivery.webmanifest';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#080b10');
-  document.querySelector('meta[name="description"]')?.setAttribute('content', 'تطبيق مستقل لمندوبي توصيل Pizza King');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', 'تطبيق مستقل لمندوبي توصيل CALVON');
   document.querySelector('link[rel="icon"]')?.setAttribute('href', '/icons/delivery-icon.svg');
   document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', '/icons/delivery-icon.svg');
 })();
 </script>
-<link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg">
-<link rel="apple-touch-icon" href="/icons/app-icon.svg">
-<title>Pizza King & Morin - خدمة العملاء</title>
+<link rel="icon" type="image/svg+xml" href="/icons/calvon-app-icon.svg">
+<link rel="apple-touch-icon" href="/icons/calvon-app-icon.svg">
+<title>CALVON OPERATIONS - خدمة العملاء</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -867,7 +867,7 @@ button:disabled{opacity:.58;filter:saturate(.55);transform:none;box-shadow:0 2px
 #attendanceTimerDialog{background:#090909!important;border-color:#b9973c!important}
 
 
-/* NEXORA EXACT SIGNATURE PALETTE — adapted to Pizza King & Morin */
+/* NEXORA EXACT SIGNATURE PALETTE — adapted to CALVON OPERATIONS */
 :root{
   color-scheme:dark;
   --navy:#f3d58e;
@@ -979,7 +979,7 @@ button.danger,.danger{background:#a93645!important;color:#fff!important;border-c
 #installDeliveryAppBtn.delivery-install-inline svg{width:21px;height:21px;flex:none}
 html.delivery-app-mode #installDeliveryAppBtn.delivery-install-inline{display:none!important}
 
-/* Standalone Pizza King Delivery app */
+/* Standalone CALVON OPERATIONS app */
 html.delivery-app-mode,html.delivery-app-mode body{min-height:100%;background:#080b10!important;color:#f1eee7!important}
 html.delivery-app-mode body{font-family:Tahoma,Arial,sans-serif}
 html.delivery-app-mode #themeToggle,html.delivery-app-mode header,html.delivery-app-mode footer{display:none!important}
@@ -1280,14 +1280,9 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 
 
 <header>
-<div class="header-branding">
-  <div class="brand-logo pizza"><img src="https://dalilzag.com/uploads/2019/11/CzfRU4vNqpEXKQmkYoys.jpg" alt="شعار Pizza King" loading="eager"></div>
-  <div class="header-copy">
-    <h1>Pizza King & Morin</h1>
-    <p>نظام مركزي لإدارة ومتابعة خدمة العملاء</p>
-    
-  </div>
-  <div class="brand-logo morein"><img src="https://morein-eg.com/_next/image?q=75&url=https%3A%2F%2Fmorein-pro.fsn1.your-objectstorage.com%2Flogo%2Fmorein-placholder.jpg&w=828" alt="شعار More In" loading="eager"></div>
+<div class="header-branding calvon-branding">
+  <div class="brand-logo calvon-mark" aria-label="CALVON"><span>C</span></div>
+  <div class="header-copy"><h1>CALVON OPERATIONS</h1><p>منصة إدارة التشغيل والفروع والعملاء والتوصيل</p></div>
 </div>
   <button id="themeToggle" type="button" aria-label="التحويل إلى الوضع الفاتح" title="التحويل إلى الوضع الفاتح"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
   <button type="button" id="appMenuToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="appMainNav"><span></span><span></span><span></span></button>
@@ -2478,7 +2473,7 @@ async function exportAttendanceToExcel(){
   ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:dataRows.length,c:9}})};
   ws['!freeze']={xSplit:0,ySplit:1};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'سجلات الحضور');
-  const summary=[['تقرير حضور وانصراف Pizza King & Morin'],['تاريخ التصدير',new Date().toLocaleString('ar-EG')],['الفرع',branch||'كل الفروع'],['تاريخ السجل',date||'كل التواريخ'],['عدد السجلات',rows.length]];
+  const summary=[['تقرير حضور وانصراف CALVON OPERATIONS'],['تاريخ التصدير',new Date().toLocaleString('ar-EG')],['الفرع',branch||'كل الفروع'],['تاريخ السجل',date||'كل التواريخ'],['عدد السجلات',rows.length]];
   const sumWs=XLSX.utils.aoa_to_sheet(summary);sumWs['!cols']=[{wch:24},{wch:36}];XLSX.utils.book_append_sheet(wb,sumWs,'ملخص التقرير');
   XLSX.writeFile(wb,'Pizza-King-Morin-Attendance-'+(date||'All-Dates')+'.xlsx');
  }catch(e){alert('تعذر تصدير السجلات: '+(e.message||e));}
@@ -3049,7 +3044,8 @@ function printDeliveryOrderReceipt(orderId){
  const esc=v=>escapeHTML(v==null?'—':String(v));
  const date=o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'—';
  const amount=Number(o.total_amount||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة طلب '+esc(o.order_no||String(o.id).slice(0,8))+'</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{width:54mm;margin:0 auto;color:#000;background:#fff;font-family:Arial,Tahoma,sans-serif;font-size:10px;line-height:1.45}h2{text-align:center;font-size:16px;margin:2px 0}p{margin:3px 0;overflow-wrap:anywhere}.center{text-align:center}.line{border-top:1px dashed #000;margin:6px 0}.total{font-size:14px;font-weight:bold}.label{font-weight:bold}\n.delivery-acceptance-flag{display:inline-flex;align-items:center;margin-top:5px;padding:4px 7px;border-radius:7px;background:rgba(220,145,45,.16);border:1px solid rgba(220,145,45,.42);color:#f0c477;font-size:10px;font-weight:800;line-height:1.5}\n</style></head><body><h2>Pizza King & Moran</h2><p class="center">فاتورة توصيل</p><div class="line"></div><p>رقم الطلب: '+esc(o.order_no||String(o.id).slice(0,8))+'</p><p>التاريخ: '+esc(date)+'</p><p>الفرع: '+esc(o.branch)+'</p><div class="line"></div><p>العميل: '+esc(o.customer_name)+'</p><p>الهاتف: '+esc(o.customer_phone)+'</p><p>العنوان: '+esc(o.delivery_address)+'</p><div class="line"></div><p class="label">الأصناف:</p><p>'+esc(o.items)+'</p><div class="line"></div><p>طريقة الدفع: '+esc(deliveryPaymentLabel(o.payment_method))+'</p><p class="total">الإجمالي: '+amount+' ج.م</p><div class="line"></div><p>ملاحظات: '+esc(o.notes)+'</p><p class="center">شكراً لطلبكم</p><script>window.onload=()=>{window.print();};<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة طلب '+esc(o.order_no||String(o.id).slice(0,8))+'</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{width:54mm;margin:0 auto;color:#000;background:#fff;font-family:Arial,Tahoma,sans-serif;font-size:10px;line-height:1.45}h2{text-align:center;font-size:16px;margin:2px 0}p{margin:3px 0;overflow-wrap:anywhere}.center{text-align:center}.line{border-top:1px dashed #000;margin:6px 0}.total{font-size:14px;font-weight:bold}.label{font-weight:bold}\n.delivery-acceptance-flag{display:inline-flex;align-items:center;margin-top:5px;padding:4px 7px;border-radius:7px;background:rgba(220,145,45,.16);border:1px solid rgba(220,145,45,.42);color:#f0c477;font-size:10px;font-weight:800;line-height:1.5}\n</style></head><body><h2>CALVON OPERATIONS</h2><p class="center">فاتورة توصيل</p><div class="line"></div><p>رقم الطلب: '+esc(o.order_no||String(o.id).slice(0,8))+'</p><p>التاريخ: '+esc(date)+'</p><p>الفرع: '+esc(o.branch)+'</p><div class="line"></div><p>العميل: '+esc(o.customer_name)+'</p><p>الهاتف: '+esc(o.customer_phone)+'</p><p>العنوان: '+esc(o.delivery_address)+'</p><div class="line"></div><p class="label">الأصناف:</p><p>'+esc(o.items)+'</p><div class="line"></div><p>طريقة الدفع: '+esc(deliveryPaymentLabel(o.payment_method))+'</p><p class="total">الإجمالي: '+amount+' ج.م</p><div class="line"></div><p>ملاحظات: '+esc(o.notes)+'</p><p class="center">شكراً لطلبكم</p><script>window.onload=()=>{window.print();};<\/script>
+</body></html>');
  w.document.close();
 }
 async function showDeliveryOrderReceipt(orderId){
@@ -4331,7 +4327,7 @@ $('customerProfileModal').addEventListener('click',event => {
 });
 
 if (window.DELIVERY_APP_MODE) {
-  $('deliveryRepPanel').querySelector('h2').textContent = 'Pizza King Delivery';
+  $('deliveryRepPanel').querySelector('h2').textContent = 'CALVON OPERATIONS';
   showLoginChoice('deliveryRepLoginFields');
   $('loginPanel').classList.remove('hidden');
 }
@@ -4372,7 +4368,7 @@ if (window.DELIVERY_APP_MODE) {
   installButton.addEventListener('click', async () => {
     if (!installPrompt) {
       alert(window.DELIVERY_APP_MODE
-        ? 'لتثبيت تطبيق المندوب على سطح المكتب: افتح قائمة Chrome أو Edge ثم اختر «تثبيت Pizza King Delivery» أو «تثبيت التطبيق».'
+        ? 'لتثبيت تطبيق المندوب على سطح المكتب: افتح قائمة Chrome أو Edge ثم اختر «تثبيت CALVON OPERATIONS» أو «تثبيت التطبيق».'
         : isIOS
           ? 'لتثبيت التطبيق: اضغط مشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».'
           : 'لتثبيت التطبيق: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
@@ -4397,6 +4393,98 @@ setTheme(theme);btn.addEventListener('click',()=>setTheme(root.classList.contain
 </script>
 <script src="/inventory-module.js" defer></script>
 <script src="/receipt-scanner.js" defer></script>
+<style id="calvon-premium-ui">
+/* CALVON OPERATIONS — Obsidian Smoke / Champagne Gold interface */
+:root{
+ color-scheme:dark;--bg:#08090b;--surface:#151619;--ink:#f2eee7;--muted:#a4a1a0;
+ --line:#38363a;--navy:#ead8b5;--navy-2:#29282c;--orange:#c9a875;--orange-dark:#947347;
+ --green:#68c49a;--red:#e17d83;--shadow:0 20px 55px #0008;
+}
+html,body{min-height:100%;background:#08090b!important;color:#f2eee7!important}
+body{position:relative;isolation:isolate;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important;
+ background:radial-gradient(ellipse at 15% 5%,#969ba515 0,transparent 30%),radial-gradient(ellipse at 88% 42%,#858b9413 0,transparent 34%),radial-gradient(ellipse at 45% 100%,#b0b3b70a 0,transparent 38%),#08090b!important}
+body:before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;opacity:.48;filter:blur(45px);background:radial-gradient(ellipse at 20% 30%,#c0c4cc13 0,transparent 26%),radial-gradient(ellipse at 80% 60%,#a1a6ae11 0,transparent 31%),radial-gradient(ellipse at 48% 88%,#d0d2d50a 0,transparent 24%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(125deg,#ffffff03,transparent 38%,#ffffff02 75%,transparent)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:50;min-height:82px;padding:12px clamp(14px,3vw,42px)!important;text-align:initial!important;color:#f4eee4!important;background:linear-gradient(180deg,#17181bf5,#0d0e11ef)!important;border-bottom:1px solid #c9a87545!important;box-shadow:0 12px 38px #0008!important;backdrop-filter:blur(18px)}
+header:before,header:after{display:none!important}
+.header-branding.calvon-branding{display:flex;align-items:center;justify-content:flex-start;gap:16px;max-width:none;margin:0}
+.header-copy{text-align:right}.header-copy h1{font:700 clamp(20px,3vw,29px)/1.2 "Cormorant Garamond",Georgia,serif!important;letter-spacing:2px!important;color:#f1e6d2!important;text-shadow:0 3px 20px #000!important}
+.header-copy p{margin:5px 0 0!important;color:#b9ad98!important;font-size:11px!important;letter-spacing:.3px}
+.brand-logo.calvon-mark{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#f0dfbd,#c9a875 55%,#795d38);border:1px solid #f4e4c3b5;box-shadow:0 8px 24px #c9a87535,inset 0 1px #fff9}
+.brand-logo.calvon-mark span{font:700 42px/1 "Cormorant Garamond",Georgia,serif;color:#17130d;transform:translateY(-2px)}
+#themeToggle,#appMenuToggle{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;margin:0;padding:9px;border-radius:13px;background:linear-gradient(145deg,#28292d,#17181b)!important;border:1px solid #514735!important;color:#ead8b5!important;box-shadow:0 6px 18px #0006}
+#themeToggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appMenuToggle span{background:#ead8b5}
+main{width:min(1740px,100%)!important;margin:22px auto!important;padding:0 clamp(12px,2.5vw,36px) 42px!important}
+.panel{background:linear-gradient(145deg,#1b1c20f2,#111216f5)!important;border:1px solid #3d3932!important;border-radius:18px!important;padding:20px!important;margin:0 0 15px!important;color:#f1eee8!important;box-shadow:0 16px 42px #0006,inset 0 1px #ffffff09!important}
+h2,h3{color:#f0e6d5!important}
+label{color:#c9c0b2!important;font-size:12px!important}
+input,select,textarea{background:#0e0f12!important;color:#f3eee6!important;border:1px solid #45434a!important;border-radius:11px!important;min-height:43px;padding:11px 13px!important}
+input::placeholder,textarea::placeholder{color:#77777d!important}
+input:focus,select:focus,textarea:focus{border-color:#c9a875!important;box-shadow:0 0 0 3px #c9a87520!important}
+button{background:linear-gradient(135deg,#ead8b5,#c9a875 65%,#967348)!important;color:#19150f!important;border:1px solid #f1dfbd!important;border-radius:12px!important;font-weight:750!important;box-shadow:0 6px 18px #c9a87522!important;transition:transform .18s,filter .18s!important}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button.secondary,.secondary{background:linear-gradient(145deg,#2b2b30,#1b1c20)!important;border:1px solid #4b4740!important;color:#eee7dc!important;box-shadow:none!important}
+button.light,.light{background:linear-gradient(145deg,#25262a,#17181c)!important;border:1px solid #45434a!important;color:#e8e0d4!important;box-shadow:none!important}
+button.danger,.danger{background:linear-gradient(145deg,#542d32,#351f23)!important;border:1px solid #7b454b!important;color:#ffd2d2!important}
+button:disabled{opacity:.55}
+#loginPanel{max-width:560px!important;margin:clamp(24px,7vh,70px) auto!important;padding:clamp(22px,4vw,36px)!important;border-color:#6d583b!important;border-radius:24px!important;background:radial-gradient(ellipse at 80% 0%,#c9a87516,transparent 40%),linear-gradient(145deg,#1c1b1b,#101114)!important;box-shadow:0 28px 85px #000b,inset 0 1px #ffffff12!important}
+#loginPanel>h2{text-align:center;font-size:24px!important;color:#f0e2c8!important}
+#loginPanel>.muted{text-align:center;color:#aaa49b!important}
+.login-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.login-choices button{margin:0;min-height:54px}
+.login-fields{padding-top:8px}.login-fields h3{color:#ead8b5!important}
+#appPanel>.panel:first-child{border-radius:16px!important;background:linear-gradient(120deg,#1d1d20,#111216)!important}
+#appPanel>.panel:first-child .row{align-items:center}
+#appPanel>.panel:first-child strong{color:#f1e4cf;font-size:15px}
+#appMainNav{display:flex;flex-wrap:wrap;gap:8px;padding:10px;margin:0 0 15px;border:1px solid #3c3831;border-radius:16px;background:linear-gradient(145deg,#17181c,#101114);box-shadow:0 12px 28px #0005}
+#appMainNav button{width:auto;flex:0 0 auto;min-height:42px;margin:0;padding:9px 15px;background:transparent!important;border:1px solid transparent!important;color:#bdb8af!important;box-shadow:none!important}
+#appMainNav button.active{background:linear-gradient(100deg,#c9a87522,#c9a87509)!important;border-color:#c9a87558!important;color:#f0dfbf!important;box-shadow:inset 0 -2px #c9a875!important}
+#appMenuBackdrop{background:#0009!important;backdrop-filter:blur(5px)}
+#records{gap:13px}
+.record,.complaint-card,.repeat-customer-item,.profile-summary{background:linear-gradient(145deg,#1c1d21,#121317)!important;border:1px solid #3b3833!important;border-top:1px solid #6d593b!important;border-radius:16px!important;color:#eee9e1!important;box-shadow:0 12px 30px #0005!important}
+.record p,.complaint-card p,.repeat-customer-item p{color:#c3beb5}
+.record a{color:#e1c18a}
+.tag,.status-pill{background:#c9a87518!important;border:1px solid #c9a87555!important;color:#ead8b5!important}
+.status-pill.resolved{background:#17382c!important;border-color:#31664e!important;color:#a6e3c2!important}
+.status-pill.in_progress{background:#282b34!important;border-color:#5b5e6a!important;color:#d5d7e0!important}
+.stats-grid{gap:12px}.stat-card{background:linear-gradient(145deg,#202126,#141519)!important;border:1px solid #3e3931!important;border-radius:16px!important;box-shadow:0 12px 28px #0005!important}
+.stat-icon{background:#c9a87518!important;color:#ead8b5!important}.stat-card p{color:#b7b0a6!important}.stat-card strong{color:#ead8b5!important}
+.ocr-box,.upload-card{background:linear-gradient(145deg,#1e1e21,#141519)!important;border:1px solid #51432f!important;color:#eee8de!important}
+.upload-copy strong{color:#ead8b5!important}.upload-copy small{color:#a9a39a!important}.upload-icon{background:#c9a87519!important;color:#e2c38e!important}
+.table-wrap{border:1px solid #3c3934!important;border-radius:13px!important;overflow:auto}
+table{color:#eee9e1!important}th{background:#27262a!important;color:#ead8b5!important;border-color:#514735!important}td{color:#ded9d1!important;border-color:#ffffff12!important}tbody tr:hover{background:#c9a8750c!important}
+.msg{background:#2a241b!important;border:1px solid #8a7046!important;color:#f0ddb8!important}.msg.error{background:#351f22!important;border-color:#8a4a50!important;color:#ffd0d0!important}
+.report-dialog::backdrop,.profile-overlay{background:#000b!important;backdrop-filter:blur(7px)}
+.report-dialog-card,.profile-dialog{background:linear-gradient(145deg,#1d1d21,#111216)!important;color:#eee9e1!important;border:1px solid #6b5738!important;box-shadow:0 25px 70px #000b!important}
+.report-dialog-card h1,.report-dialog-card h2,.report-dialog-card h3,.report-dialog-card h4,.report-dialog-card label,.report-dialog-card strong{color:#ead8b5!important}
+.report-dialog-card .muted,.report-dialog-card p,.report-dialog-card span{color:#c5bdb1!important}
+.report-dialog-card input,.report-dialog-card select,.report-dialog-card textarea{color:#f1ece4!important;background:#0e0f12!important;border-color:#514735!important}
+.report-dialog-card input[type="month"],.report-dialog-card input[type="date"],.report-dialog-card input[type="datetime-local"]{color-scheme:dark;color:#ead8b5!important;background:#151619!important;border-color:#8b7046!important}
+.profile-visit{border-bottom-color:#ffffff15}.profile-summary{background:#202126!important}
+.monthly-kpis>div{background:#1a1b1f!important;border-color:#3e3931!important}.monthly-kpis span,.month-bar-label{color:#aaa49b!important}.monthly-kpis strong,.month-bar-value{color:#ead8b5!important}.month-bar-track,.branch-track{background:#34343a!important}
+.branch-line-top strong{color:#ead8b5!important}.branch-fill,.month-bar-fill{background:linear-gradient(90deg,#9d7a4c,#ead8b5)!important}
+#pwaInstallBtn{background:linear-gradient(135deg,#ead8b5,#c9a875)!important;color:#17130d!important;border:1px solid #f0dfbd!important}
+#themeToggle{display:none!important}html.light-theme,html.light-theme body{background:#08090b!important;color:#f2eee7!important}
+@media(max-width:760px){
+ header{min-height:70px;padding:10px 12px!important;gap:8px}
+ .brand-logo.calvon-mark{width:45px;height:45px;flex-basis:45px;border-radius:14px}
+ .brand-logo.calvon-mark span{font-size:35px}
+ .header-branding.calvon-branding{gap:10px}
+ .header-copy h1{font-size:19px!important;letter-spacing:1px!important}
+ .header-copy p{font-size:9px!important;max-width:220px}
+ main{margin:13px auto!important;padding:0 10px 30px!important}
+ .panel{padding:14px!important;border-radius:15px!important}
+ #appMainNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}
+ #appMainNav button{width:100%;min-width:0;white-space:normal;font-size:11px;padding:8px 7px;min-height:42px}
+ #loginPanel{margin:18px auto!important;padding:22px 16px!important}
+ .login-choices{grid-template-columns:1fr;gap:8px}
+ .login-choices button{min-height:47px}
+ #records{grid-template-columns:1fr}
+ .report-dialog-card{padding:15px!important}
+}
+@media(max-width:380px){.header-copy h1{font-size:16px!important}.header-copy p{max-width:175px}.brand-logo.calvon-mark{width:40px;height:40px;flex-basis:40px}}
+</style>
 </body>
   </html>
   
