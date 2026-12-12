@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CALVON">
 <defs>
- <radialGradient id="bg" cx="28%" cy="18%" r="90%"><stop offset="0" stop-color="#34363a"/><stop offset=".42" stop-color="#17191d"/><stop offset="1" stop-color="#08090b"/></radialGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e8ca"/><stop offset=".38" stop-color="#d7bd8d"/><stop offset=".72" stop-color="#b18a55"/><stop offset="1" stop-color="#f1dfb9"/></linearGradient>
- <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+ <linearGradient id="obsidian" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#292a2d"/><stop offset=".48" stop-color="#111215"/><stop offset="1" stop-color="#070809"/></linearGradient>
+ <linearGradient id="champagne" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0d1"/><stop offset=".3" stop-color="#d9c092"/><stop offset=".68" stop-color="#a98450"/><stop offset="1" stop-color="#f0dfbd"/></linearGradient>
+ <radialGradient id="smoke"><stop offset="0" stop-color="#d9dadd" stop-opacity=".2"/><stop offset="1" stop-color="#d9dadd" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="depth" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/><feOffset dy="8" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<g opacity=".3" filter="url(#blur)" fill="#aeb1b6"><ellipse cx="125" cy="135" rx="100" ry="42"/><ellipse cx="360" cy="315" rx="125" ry="55"/><ellipse cx="230" cy="430" rx="120" ry="35"/></g>
-<rect x="54" y="54" width="404" height="404" rx="92" fill="none" stroke="#d5b984" stroke-opacity=".45" stroke-width="3"/>
-<path d="M340 157c-25-30-57-45-97-45-83 0-143 61-143 144s60 144 143 144c42 0 76-16 102-48l-39-35c-16 20-36 29-62 29-52 0-88-38-88-90s36-90 88-90c25 0 45 9 61 28z" fill="url(#gold)"/>
-<path d="M345 159c-25-31-58-47-101-47" fill="none" stroke="#fff4d8" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
-<path d="M150 384c47 28 117 34 174 4" fill="none" stroke="#d4b783" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<rect width="512" height="512" rx="112" fill="url(#obsidian)"/>
+<g filter="url(#soft)" opacity=".85"><ellipse cx="118" cy="155" rx="130" ry="54" fill="url(#smoke)"/><ellipse cx="390" cy="332" rx="150" ry="62" fill="url(#smoke)"/><ellipse cx="235" cy="435" rx="120" ry="35" fill="url(#smoke)"/></g>
+<rect x="42" y="42" width="428" height="428" rx="94" fill="none" stroke="url(#champagne)" stroke-opacity=".55" stroke-width="2"/>
+<rect x="55" y="55" width="402" height="402" rx="82" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1"/>
+<g filter="url(#depth)">
+ <path d="M339 151c-26-30-59-45-99-45-88 0-151 64-151 150s63 150 151 150c43 0 79-17 106-50l-43-37c-16 21-37 31-63 31-56 0-95-40-95-94s39-94 95-94c26 0 47 10 64 31z" fill="none" stroke="url(#champagne)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M314 256h88" fill="none" stroke="url(#champagne)" stroke-width="17" stroke-linecap="round"/>
+ <path d="M380 228l28 28-28 28" fill="none" stroke="url(#champagne)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="256" cy="256" r="188" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="1"/>
 </svg>
