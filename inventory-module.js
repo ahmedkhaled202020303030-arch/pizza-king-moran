@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  fillSelect($('inventoryCompareSupplier'),suppliers);
  $('inventoryDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});$('inventoryCompareTo').value=today;$('inventoryCompareFrom').value=today.slice(0,8)+'01';
- fillSelect($('inventoryBranch'),branches||[]);
+ fillSelect($('inventoryBranch'),[...document.querySelectorAll('#branch option')].map(option=>option.value).filter(Boolean));
  $('inventorySupplier').addEventListener('change',()=>{renderItems();renderHistory();});
  $('inventorySupplierChips').addEventListener('click',e=>{const b=e.target.closest('[data-inventory-supplier]');if(!b)return;$('inventorySupplier').value=b.dataset.inventorySupplier;renderItems();});
  $('inventoryHistorySupplier').addEventListener('change',renderHistory);
