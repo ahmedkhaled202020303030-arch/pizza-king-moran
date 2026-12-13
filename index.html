@@ -1834,7 +1834,7 @@ textarea{min-height:88px}
  <div class="ops-nav-group"><span class="ops-nav-group-title">إدارة الفريق</span>
   <button type="button" id="deliveryRepsNavBtn" class="active">إدارة المندوبين</button>
   <button type="button" id="attendanceNavBtn" class="secondary hidden">الحضور والانصراف</button>
-  <button type="button" id="staffNavBtn" class="secondary">دليل الموظفين</button>
+  <button type="button" id="staffNavBtn" class="secondary">دليل الدليفري</button>
  </div>
  <div class="ops-nav-group"><span class="ops-nav-group-title">إدارة المطعم والرقابة</span>
  </div>
@@ -1945,12 +1945,12 @@ textarea{min-height:88px}
 <section id="staffDirectoryView" class="hidden">
   <section class="panel">
     <div class="report-heading">
-      <div><h2>دليل عمالة الفروع</h2><p class="muted">أسماء وأرقام التواصل مع فريق العمل في كل فرع</p></div>
-      <span class="report-total" id="staffCount">0 موظف</span>
+      <div><h2>دليل مندوبي الدليفري</h2><p class="muted">إدارة مندوبي التوصيل وتوزيعهم على جميع الفروع</p></div>
+      <span class="report-total" id="staffCount">0 مندوب</span>
     </div>
     <div id="staffLoadMsg" class="msg hidden"></div>
     <div id="staffAdminTools" class="hidden">
-      <button type="button" id="addStaffBtn" class="compact-toggle">إضافة موظف جديد</button>
+      <button type="button" id="addStaffBtn" class="compact-toggle">إضافة مندوب جديد</button>
       <div id="staffForm" class="staff-form hidden">
         <h3 id="staffFormTitle">إضافة موظف</h3>
         <input type="hidden" id="staffEditId">
@@ -1967,7 +1967,7 @@ textarea{min-height:88px}
       </div>
     </div>
     <div class="staff-toolbar">
-      <input id="staffSearch" placeholder="بحث باسم الموظف أو رقم الهاتف">
+      <input id="staffSearch" placeholder="بحث باسم المندوب أو رقم الهاتف">
       <select id="staffBranchFilter"><option value="">كل الفروع</option></select>
     </div>
     <div id="staffList" class="staff-list"><p class="muted">جاري تحميل دليل العمالة...</p></div>
@@ -2794,7 +2794,7 @@ async function loadDeliveryRepRequests(){
  }catch(error){host.innerHTML='<p>'+escapeHTML(error.message||'تعذر تحميل الملفات.')+'</p>';}
 }
 async function reviewDeliveryRepRequest(userId,decision,branch){
- if(!userId||(!isAdmin&&!isBranchManager))return;
+ if(!userId||(!isAdmin&&!isOperationsManager&&!isBranchManager))return;
  if(decision==='rejected'&&!confirm('هل أنت متأكد من رفض طلب التسجيل؟'))return;
  try{
   const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('انتهت جلسة المدير.');
@@ -2905,7 +2905,7 @@ async function resetDeliveryRepPassword(userId){
  }catch(error){showMessage('deliveryRepsMessage',error.message||'تعذر تحديث كلمة المرور.',true);}
 }
 async function createDeliveryRepAccount(){
- if(!isAdmin&&!isBranchManager)return;
+ if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;
  const full_name=$('newDeliveryRepName').value.trim(),phone=$('newDeliveryRepPhone').value.trim();
  const username=$('newDeliveryRepUsername').value.trim().toLowerCase(),branch=$('newDeliveryRepBranch').value,password=$('newDeliveryRepPassword').value;
  const selectedBranch=isBranchManager?currentManagerProfile?.branch:branch;
@@ -3379,7 +3379,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('roleText').textContent=admin?'المدير الرئيسي - صلاحية كاملة':operationsManager?'':managerProfile?'مدير فرع: '+managerProfile.branch:'زائر - عرض فقط';
 
 
-   $('staffAdminTools').classList.toggle('hidden',!admin); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager);
+   $('staffAdminTools').classList.toggle('hidden',!admin&&!operationsManager); $('staffNavBtn')?.classList.toggle('hidden',!admin&&!operationsManager);
 
   $('attendanceNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
@@ -3398,7 +3398,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('deliveryRepRequestsPanel').classList.toggle('hidden',!admin&&!isBranchManager);
   $('newDeliveryRepBranch').disabled=isBranchManager;
   if(isBranchManager){$('newDeliveryRepBranch').innerHTML='<option value="'+escapeHTML(managerProfile.branch)+'">'+escapeHTML(managerProfile.branch)+'</option>';}
-   $('staffDirectoryView').classList.toggle('hidden',isBranchManager);
+   $('staffDirectoryView').classList.toggle('hidden',!admin&&!operationsManager);
   $('attendanceView').classList.toggle('hidden',!isBranchManager);
   $('deliveryRepsView').classList.add('hidden'); $('deliveryRepsMapView').classList.add('hidden'); $('deliveryDispatchView').classList.add('hidden'); $('deliveryOrdersView').classList.add('hidden'); $('tripsView').classList.add('hidden'); $('managerAttendanceControls').classList.toggle('hidden',!isBranchManager);
   $('adminAttendanceControls').classList.toggle('hidden',!admin&&!operationsManager);
@@ -3442,144 +3442,51 @@ function selectedReportMonth() {
 }
 
 let allBranchStaff = [];
-
-function showDirectoryView(view){if(view!=='staff')return;hideOperationsViews();$('staffDirectoryView').classList.remove('hidden');$('staffNavBtn')?.classList.add('active');if(currentUser)loadBranchStaff();}
-
-function normalizeStaffPhone(value) {
-  let digits = normalizeArabicDigits(String(value || '')).replace(/[^0-9]/g,'');
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  if (digits.startsWith('0') && digits.length === 11 && digits.startsWith('01')) digits = '2' + digits;
-  else if (digits.startsWith('20') && digits.length >= 12 && digits.length <= 13) {}
-  else if (digits.length === 10 && digits.startsWith('1')) digits = '20' + digits;
-  return /^\d{8,15}$/.test(digits) ? digits : '';
+function showDirectoryView(view){
+ if(view!=='staff'||(!isAdmin&&!isOperationsManager))return;
+ hideOperationsViews();$('staffDirectoryView').classList.remove('hidden');
+ $('staffNavBtn')?.classList.add('active');if(currentUser)loadBranchStaff();
 }
-
-async function loadBranchStaff() {
-  if (!currentUser) return;
-  $('staffList').innerHTML = '<p class="muted">جاري تحميل دليل العمالة...</p>';
-  const {data,error} = await db.from('branch_staff').select('*').order('branch',{ascending:true}).order('staff_name',{ascending:true});
-  if (error) {
-    $('staffCount').textContent = '—';
-    $('staffList').innerHTML = '<p class="muted">تعذر تحميل دليل العمالة. تأكد من تنفيذ ملف branch_staff_migration.sql في Supabase. التفاصيل: '+escapeHTML(error.message)+'</p>';
-    return;
-  }
-  allBranchStaff = data || [];
-  $('staffCount').textContent = allBranchStaff.length.toLocaleString('ar-EG')+' موظف';
-  renderBranchStaff();
+async function callDeliveryRepAccounts(action,payload={}){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.access_token)throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-accounts',{
+  method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify({action,...payload})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||result.error)throw new Error(result.error||'تعذر تنفيذ العملية.');
+ return result;
 }
-
-function renderBranchStaff() {
-  const query = $('staffSearch').value.trim().toLowerCase();
-  const branch = $('staffBranchFilter').value;
-  if (!branch) {
-    $('staffList').innerHTML = '<p class="muted">من فضلك اختر الفرع أولًا لعرض أسماء الموظفين وبيانات التواصل.</p>';
-    return;
-  }
-  const list = allBranchStaff.filter(person =>
-    person.branch === branch &&
-    (!query || String(person.staff_name || '').toLowerCase().includes(query) || String(person.phone || '').toLowerCase().includes(query))
-  );
-  if (!list.length) {
-    $('staffList').innerHTML = '<p class="muted">لا توجد أسماء مطابقة. '+(isAdmin?'يمكنك إضافة موظف جديد من الزر أعلاه.':'')+'</p>';
-    return;
-  }
-  $('staffList').innerHTML = list.map(person => {
-    const wa = normalizeStaffPhone(person.phone);
-    const whatsapp = wa
-      ? '<a class="staff-whatsapp-icon" href="https://wa.me/'+wa+'" target="_blank" rel="noopener noreferrer" aria-label="واتساب '+escapeHTML(person.staff_name)+'" title="واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.5a10.5 10.5 0 0 1-5.3-1.4l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.5zm5.8-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.5.1-.2 0-.4 0-.6s-.7-1.7-.9-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1.1 1.1-1.1 2.6 1.1 3 1.3 3.2c.1.2 2.2 3.4 5.4 4.7.8.3 1.4.5 1.8.6.8.2 1.5.2 2 .1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5s-.3-.2-.6-.4z"/></svg></a>'
-      : '<span class="muted" title="رقم غير صالح لواتساب">—</span>';
-    return `<article class="staff-card">
-      <button type="button" class="staff-name-trigger" data-staff-open="${escapeHTML(person.id)}">${escapeHTML(person.staff_name)}</button>
-      ${whatsapp}
-    </article>`;
-  }).join('');
-  $('staffList').querySelectorAll('[data-staff-open]').forEach(btn => btn.addEventListener('click',()=>openStaffProfile(btn.dataset.staffOpen)));
+async function loadBranchStaff(){
+ if(!currentUser||(!isAdmin&&!isOperationsManager))return;
+ $('staffList').innerHTML='<p class="muted">جاري تحميل دليل المندوبين...</p>';
+ try{
+  const result=await callDeliveryRepAccounts('list');allBranchStaff=result.representatives||[];
+  $('staffCount').textContent=allBranchStaff.length.toLocaleString('ar-EG')+' مندوب';renderBranchStaff();
+ }catch(error){$('staffCount').textContent='—';$('staffList').innerHTML='<p class="muted">تعذر تحميل دليل المندوبين: '+escapeHTML(error.message)+'</p>';}
 }
-
-function openStaffProfile(id) {
-  const person=allBranchStaff.find(item=>String(item.id)===String(id));
-  if (!person) return;
-  const wa=normalizeStaffPhone(person.phone);
-  const whatsapp=wa ? '<a class="staff-whatsapp-icon" style="display:inline-grid;vertical-align:middle;margin-top:10px;padding:10px 16px;width:auto" href="https://wa.me/'+wa+'" target="_blank" rel="noopener noreferrer">التواصل عبر واتساب</a>' : '';
-  $('staffProfileContent').innerHTML = `
-    <div class="staff-detail-line"><strong>اسم الموظف</strong><div class="staff-detail-value">${escapeHTML(person.staff_name)}</div></div>
-    <div class="staff-detail-line"><strong>رقم الهاتف</strong><div class="staff-detail-value" dir="ltr" style="text-align:right">${escapeHTML(person.phone)}</div></div>
-    <div class="staff-detail-line"><strong>الفرع</strong><div class="staff-detail-value">${escapeHTML(person.branch)}</div></div>
-    ${whatsapp}
-    ${isAdmin ? '<div class="staff-actions"><button type="button" class="light" id="staffProfileEdit">تعديل البيانات</button><button type="button" class="danger" id="staffProfileDelete">حذف الموظف</button></div>' : ''}
-  `;
-  $('staffProfileModal').classList.remove('hidden');
-  if(isAdmin) {
-    $('staffProfileEdit').addEventListener('click',()=>{closeStaffProfile();editBranchStaff(person.id);});
-    $('staffProfileDelete').addEventListener('click',async()=>{closeStaffProfile();await deleteBranchStaff(person.id);});
-  }
+function renderBranchStaff(){
+ const query=$('staffSearch').value.trim().toLowerCase(),branch=$('staffBranchFilter').value;
+ const list=allBranchStaff.filter(rep=>(!branch||rep.branch===branch)&&(!query||
+  String(rep.full_name||'').toLowerCase().includes(query)||String(rep.phone||'').toLowerCase().includes(query)||String(rep.username||'').toLowerCase().includes(query)));
+ if(!list.length){$('staffList').innerHTML='<p class="muted">لا يوجد مندوبون مطابقون لبحثك.</p>';return;}
+ $('staffList').innerHTML=list.map(rep=>{
+  const active=rep.is_active!==false;
+  return '<article class="staff-card staff-delivery-card"><div><strong>'+escapeHTML(rep.full_name||'مندوب بدون اسم')+'</strong>'+
+   '<div class="muted">الفرع: '+escapeHTML(rep.branch||'—')+'</div><div class="muted">الهاتف: '+escapeHTML(rep.phone||'—')+'</div>'+
+   '<div class="muted">اسم المستخدم: '+escapeHTML(rep.username||'—')+'</div></div><div class="staff-delivery-actions">'+
+   '<span class="status-pill">'+(active?'حساب نشط':'حساب موقوف')+'</span>'+
+   (active?'<button type="button" class="danger" data-delivery-rep-remove="'+escapeHTML(rep.user_id)+'">إزالة من الدليل</button>':'')+'</div></article>';
+ }).join('');
 }
-
-function closeStaffProfile() {
-  $('staffProfileModal').classList.add('hidden');
+async function deactivateDeliveryRepFromDirectory(userId){
+ if(!userId||(!isAdmin&&!isOperationsManager))return;
+ const rep=allBranchStaff.find(x=>String(x.user_id)===String(userId));if(!rep||!rep.is_active)return;
+ if(!confirm('سيتم إيقاف دخول المندوب '+(rep.full_name||'')+' وإزالته من قائمة المندوبين النشطين. ستظل أوردراته وسجلاته السابقة محفوظة. هل تريد المتابعة؟'))return;
+ try{await callDeliveryRepAccounts('deactivate',{user_id:userId});await loadBranchStaff();showMessage('staffLoadMsg','تم إيقاف المندوب مع الاحتفاظ بسجلاته السابقة.');}
+ catch(error){showMessage('staffLoadMsg','تعذر إيقاف المندوب: '+error.message,true);}
 }
-
-function resetBranchStaffForm() {
-  $('staffEditId').value='';
-  $('staffName').value='';
-  $('staffPhone').value='';
-  $('staffBranch').value='';
-  $('staffFormTitle').textContent='إضافة موظف';
-  $('saveStaffBtn').textContent='حفظ الموظف';
-  $('staffForm').classList.add('hidden');
-  $('staffFormMsg').classList.add('hidden');
-}
-
-function editBranchStaff(id) {
-  if (!isAdmin) return;
-  const person=allBranchStaff.find(item=>String(item.id)===String(id));
-  if (!person) return;
-  $('staffEditId').value=person.id;
-  $('staffName').value=person.staff_name || '';
-  $('staffPhone').value=person.phone || '';
-  $('staffBranch').value=person.branch || '';
-  $('staffFormTitle').textContent='تعديل بيانات الموظف';
-  $('saveStaffBtn').textContent='حفظ التعديلات';
-  $('staffForm').classList.remove('hidden');
-  $('staffForm').scrollIntoView({behavior:'smooth',block:'center'});
-}
-
-async function saveBranchStaff() {
-  if (!isAdmin) return;
-  const staff_name=$('staffName').value.trim();
-  const phone=$('staffPhone').value.trim();
-  const branch=$('staffBranch').value;
-  const id=$('staffEditId').value;
-  if (!staff_name || !phone || !branch) {
-    showMessage('staffFormMsg','أكمل اسم الموظف ورقم الهاتف والفرع.',true);
-    return;
-  }
-  if (!normalizeStaffPhone(phone)) {
-    showMessage('staffFormMsg','رقم الهاتف غير صالح. اكتب رقمًا صحيحًا مع كود الدولة عند الحاجة.',true);
-    return;
-  }
-  const payload={staff_name,phone,branch};
-  const result=id
-    ? await db.from('branch_staff').update(payload).eq('id',id)
-    : await db.from('branch_staff').insert(payload);
-  if (result.error) {
-    showMessage('staffFormMsg','تعذر حفظ البيانات: '+result.error.message,true);
-    return;
-  }
-  resetBranchStaffForm();
-  await loadBranchStaff();
-  showMessage('staffLoadMsg',id?'تم تحديث بيانات الموظف.':'تمت إضافة الموظف بنجاح.');
-}
-
-async function deleteBranchStaff(id) {
-  if (!isAdmin) return;
-  const person=allBranchStaff.find(item=>String(item.id)===String(id));
-  if (!person || !confirm('هل تريد حذف بيانات '+person.staff_name+'؟')) return;
-  const {error}=await db.from('branch_staff').delete().eq('id',id);
-  if (error) { alert('تعذر الحذف: '+error.message); return; }
-  await loadBranchStaff();
-}
-
 // Legacy registration-section handlers removed; no matching UI remains.
 
 function showLoginChoice(panelId) {
@@ -3735,7 +3642,7 @@ $('deliveryRepCollectionAmount').addEventListener('input',()=>{const v=Number($(
 $('deliveryRepOrdersList').addEventListener('click',e=>{const b=e.target.closest('[data-rep-order-action]');if(b)updateMyDeliveryOrder(b.dataset.orderId,b.dataset.repOrderAction);});$('deliveryRepSubmitCashBtn').addEventListener('click',submitDeliveryRepCash);$('deliveryCashRefreshBtn').addEventListener('click',loadDeliveryCashHandovers);$('deliveryCashReportRefresh').addEventListener('click',loadDeliveryCashReport);$('deliveryCashReportExport').addEventListener('click',exportDeliveryCashReport);['deliveryCashReportBranch','deliveryCashReportFrom','deliveryCashReportTo'].forEach(id=>$(id).addEventListener('change',loadDeliveryCashReport));$('deliveryCashManagementList').addEventListener('click',e=>{const b=e.target.closest('[data-cash-decision]');if(b)decideDeliveryCashHandover(b.dataset.handoverId,b.dataset.cashDecision);});
 $('deliveryMapRefreshBtn').addEventListener('click',loadDeliveryRepsMap);
 $('deliveryMapBranchFilter').addEventListener('change',loadDeliveryRepsMap);
-$('deliveryRepAddBtn').addEventListener('click',()=>{$('deliveryRepCreateMessage').textContent='';if(isAdmin)$('newDeliveryRepBranch').innerHTML='<option value="">اختر الفرع</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');$('deliveryRepCreateDialog').showModal();});
+$('deliveryRepAddBtn').addEventListener('click',()=>{$('deliveryRepCreateMessage').textContent='';if(isAdmin||isOperationsManager)$('newDeliveryRepBranch').innerHTML='<option value="">اختر الفرع</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');$('deliveryRepCreateDialog').showModal();});
 $('deliveryRepCreateClose').addEventListener('click',()=>$('deliveryRepCreateDialog').close());
 $('deliveryRepCreateSubmit').addEventListener('click',createDeliveryRepAccount);
 $('attendanceBranchFilter').addEventListener('change',loadAdminAttendance);$('attendanceDateFilter').addEventListener('change',loadAdminAttendance);
@@ -3766,10 +3673,10 @@ $('staffNavBtn')?.addEventListener('click',()=>showDirectoryView('staff'));
 $('staffSearch').addEventListener('input',renderBranchStaff);
 $('staffBranchFilter').addEventListener('change',renderBranchStaff);
 $('addStaffBtn').addEventListener('click',()=>{
-  if(!isAdmin)return;
-  resetBranchStaffForm();
-  $('staffForm').classList.remove('hidden');
-  $('staffForm').scrollIntoView({behavior:'smooth',block:'center'});
+ if(!isAdmin&&!isOperationsManager)return;
+ $('deliveryRepCreateMessage').textContent='';$('newDeliveryRepBranch').disabled=false;
+ $('newDeliveryRepBranch').innerHTML='<option value="">اختر الفرع</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');
+ $('deliveryRepCreateDialog').showModal();
 });
 $('saveStaffBtn').addEventListener('click',saveBranchStaff);
 $('cancelStaffBtn').addEventListener('click',resetBranchStaffForm);
