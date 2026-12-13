@@ -27,7 +27,7 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="/icons/calvon-app-icon.svg">
 <link rel="apple-touch-icon" href="/icons/calvon-app-icon.svg">
-<title>CALVON OPERATIONS - خدمة العملاء</title>
+<title>CALVON OPERATIONS - منصة التشغيل والتوصيل</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -1645,7 +1645,15 @@ textarea{min-height:88px}
 .app-nav button:before{display:inline-block;width:22px;margin-left:8px;text-align:center;opacity:.9}
 #deliveryDispatchNavBtn:before{content:"◈"}#tripsNavBtn:before{content:"▤"}#deliveryOrdersNavBtn:before{content:"＋"}#deliveryRepsMapNavBtn:before{content:"⌖"}#deliveryRepsNavBtn:before{content:"♙"}#attendanceNavBtn:before{content:"◷"}#staffNavBtn:before{content:"♧"}#inventoryNavBtn:before{content:"▦"}
 .app-nav button.active{font-weight:900!important}
-</style></head>
+</style><style id="calvon-login-logo-and-legacy-screen-cleanup">
+#loginPanel:before{display:none!important;content:none!important}
+.login-calvon-logo{display:block;width:min(190px,62vw);height:auto;max-height:125px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 8px 18px rgba(215,173,98,.18))}
+#loginPanel>h2{text-align:center!important;color:#f1e4cc!important}
+#adminLoginFields .admin-login-logo{width:min(170px,54vw);max-height:112px;margin:0 auto 10px}
+#adminLoginFields h3{text-align:center!important;color:#f1d17f!important}
+#loginPanel{isolation:isolate}
+</style>
+</head>
 <body>
 
 
@@ -1660,7 +1668,8 @@ textarea{min-height:88px}
 
 <main>
 <section id="loginPanel" class="panel">
-<h2>تسجيل الدخول</h2>
+<img class="login-calvon-logo" src="/icons/calvon-cv-mark.svg" alt="CALVON" width="180" height="118">
+<h2>تسجيل الدخول إلى CALVON</h2>
 <p class="muted">اختر نوع الدخول للمتابعة.</p>
 <div id="loginMsg" class="msg hidden"></div>
 
@@ -1672,7 +1681,8 @@ textarea{min-height:88px}
 </div>
 
 <div id="adminLoginFields" class="login-fields hidden">
-  <h3>دخول المدير الرئيسي</h3>
+  <img class="login-calvon-logo admin-login-logo" src="/icons/calvon-cv-mark.svg" alt="CALVON" width="160" height="105">
+  <h3>تسجيل الدخول كمدير رئيسي</h3>
   <label for="email">البريد الإلكتروني للمدير الرئيسي</label>
   <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني المسجل في Supabase">
   <label for="password">كلمة المرور</label>
@@ -1944,18 +1954,6 @@ textarea{min-height:88px}
  <div><label for="deliveryOrderCustomer">اسم العميل</label><input id="deliveryOrderCustomer" maxlength="120"></div><div><label for="deliveryOrderPhone">رقم الهاتف</label><input id="deliveryOrderPhone" type="tel" maxlength="30"></div>
  <div class="full"><label for="deliveryOrderAddress">عنوان التوصيل بالتفصيل</label><textarea id="deliveryOrderAddress" maxlength="500" placeholder="الشارع والمنطقة ورقم العقار وعلامة مميزة"></textarea></div>
  <div><label for="deliveryOrderLat">خط العرض (اختياري)</label><input id="deliveryOrderLat" type="number" step="any"></div><div><label for="deliveryOrderLng">خط الطول (اختياري)</label><input id="deliveryOrderLng" type="number" step="any"></div>
- <div class="full delivery-menu-builder">
-  <h3>منيو المطعم</h3><p class="muted">اختر الصنف والحجم والكمية، وسيتم حساب الإجمالي وتجهيز تفاصيل الأوردر تلقائيًا.</p>
-  <div class="delivery-menu-controls">
-   <div><label for="deliveryMenuCategory">القسم</label><select id="deliveryMenuCategory"></select></div>
-   <div><label for="deliveryMenuProduct">الصنف</label><select id="deliveryMenuProduct"></select></div>
-   <div><label for="deliveryMenuSize">الحجم</label><select id="deliveryMenuSize"></select></div>
-   <div><label for="deliveryMenuQty">الكمية</label><input id="deliveryMenuQty" type="number" min="1" max="50" value="1"></div>
-  </div>
-  <button type="button" id="deliveryMenuAddBtn" class="secondary">إضافة الصنف للطلب</button>
-  <div id="deliveryMenuCart" class="delivery-menu-cart"><p class="muted">لم تتم إضافة أصناف بعد.</p></div>
-  <div class="full"><label for="deliveryOrderItems">تفاصيل الأصناف</label><textarea id="deliveryOrderItems" placeholder="الأصناف المختارة من المنيو أو المستخرجة من الريسيت ستظهر هنا، ويمكنك تعديلها"></textarea><small class="muted">يمكن تعديل الأصناف يدويًا بعد المسح الضوئي، أو إضافة أصناف من المنيو أعلاه.</small></div>
- </div>
  <div><label for="deliveryOrderTotal">إجمالي الطلب بالجنيه</label><input id="deliveryOrderTotal" type="number" min="0" step="0.01"></div><div><label for="deliveryOrderPayment">طريقة الدفع</label><select id="deliveryOrderPayment"><option value="cash">نقدي عند الاستلام</option><option value="card">بطاقة / مدفوع إلكترونيًا</option><option value="wallet">محفظة إلكترونية</option></select></div>
  <div class="full"><label for="deliveryOrderNotes">ملاحظات للمندوب</label><textarea id="deliveryOrderNotes"></textarea></div></div>
  <div class="full delivery-receipt-upload">
@@ -3217,90 +3215,6 @@ function stopDeliveryOrdersRealtime(){
  if(deliveryOrdersRealtimeChannel){db.removeChannel(deliveryOrdersRealtimeChannel);deliveryOrdersRealtimeChannel=null;}
 }
 
-const DELIVERY_MENU=[
- {category:'بيتزا كلاسيك',name:'مارجريتا',sizes:[['صغير',110],['متوسط',155],['كبير',220]]},
- {category:'بيتزا كلاسيك',name:'خضروات',sizes:[['صغير',110],['متوسط',155],['كبير',220]]},
- {category:'بيتزا كلاسيك',name:'عشاق الجبنة',sizes:[['صغير',135],['متوسط',185],['كبير',255]]},
- {category:'بيتزا كلاسيك',name:'ميكسيكانو',sizes:[['صغير',135],['متوسط',185],['كبير',255]]},
- {category:'بيتزا كلاسيك',name:'هوت دوجز',sizes:[['صغير',135],['متوسط',185],['كبير',255]]},
- {category:'بيتزا كلاسيك',name:'بابريكا حارة',sizes:[['صغير',135],['متوسط',215],['كبير',295]]},
- {category:'بيتزا كلاسيك',name:'كينج سوبريم',sizes:[['صغير',135],['متوسط',215],['كبير',295]]},
- {category:'بيتزا كلاسيك',name:'كينج بيبروني',sizes:[['صغير',135],['متوسط',215],['كبير',295]]},
- {category:'بيتزا كلاسيك',name:'تشيكن سوبريم',sizes:[['صغير',150],['متوسط',215],['كبير',295]]},
- {category:'بيتزا كلاسيك',name:'تشيكن باربكيو',sizes:[['صغير',150],['متوسط',215],['كبير',295]]},
- {category:'بيتزا كلاسيك',name:'بافلو تشيكن رانش',sizes:[['صغير',150],['متوسط',215],['كبير',295]]},
- {category:'بيتزا كلاسيك',name:'تشيكن رانش',sizes:[['صغير',160],['متوسط',225],['كبير',325]]},
- {category:'بيتزا كلاسيك',name:'ناشفيل تشيكن',sizes:[['صغير',160],['متوسط',225],['كبير',325]]},
- {category:'بيتزا كلاسيك',name:'ويسترن تشيكن',sizes:[['صغير',160],['متوسط',225],['كبير',325]]},
- {category:'بيتزا كلاسيك',name:'زينجر سموكي',sizes:[['صغير',160],['متوسط',225],['كبير',325]]},
- {category:'بيتزا كلاسيك',name:'تشيكن رانش بيكون',sizes:[['صغير',160],['متوسط',225],['كبير',325]]},
- {category:'بيتزا كلاسيك',name:'تونة',sizes:[['صغير',150],['متوسط',225],['كبير',325]]},
- {category:'بيتزا كلاسيك',name:'جمبري',sizes:[['صغير',195],['متوسط',300],['كبير',400]]},
- {category:'بيتزا كلاسيك',name:'كريسبي جمبري',sizes:[['صغير',195],['متوسط',300],['كبير',400]]},
- {category:'بيتزا كلاسيك',name:'سي فود رانش',sizes:[['صغير',190],['متوسط',300],['كبير',400]]},
- {category:'بيتزا الممالك',name:'مملكة اليونان',sizes:[['وسط',235],['كبير',305]]},
- {category:'بيتزا الممالك',name:'مملكة مصر',sizes:[['وسط',255],['كبير',345]]},
- {category:'بيتزا الممالك',name:'مملكة المكسيك',sizes:[['وسط',250],['كبير',325]]},
- {category:'بيتزا الممالك',name:'مملكة أوروبا',sizes:[['وسط',250],['كبير',345]]},
- {category:'بيتزا الممالك',name:'مملكة آسيا',sizes:[['وسط',355],['كبير',445]]},
- {category:'بيتزا الممالك',name:'مملكة إيطاليا',sizes:[['وسط',250],['كبير',345]]},
- {category:'باستا إيطالية',name:'تشيكن باستا',sizes:[['عادي',130]]},
- {category:'باستا إيطالية',name:'ميكس بيف باستا',sizes:[['عادي',130]]},
- {category:'باستا إيطالية',name:'سي فود باستا',sizes:[['عادي',165]]},
- {category:'مشروبات',name:'مياه معدنية صغيرة',sizes:[['عادي',11]]},
- {category:'مشروبات',name:'مياه معدنية كبيرة',sizes:[['عادي',19]]},
- {category:'مشروبات',name:'عصير صغير',sizes:[['عادي',24]]},
- {category:'مشروبات',name:'كانز كولا',sizes:[['عادي',30]]},
- {category:'مشروبات',name:'آيس تي كولا',sizes:[['عادي',49]]},
- {category:'حلويات',name:'كوكيز',sizes:[['عادي',30]]},
- {category:'حلويات',name:'تشيز كيك',sizes:[['عادي',65]]},
- {category:'حلويات',name:'تشيز كيك شوكولاتة',sizes:[['عادي',75]]},
- {category:'حلويات',name:'فونتان',sizes:[['عادي',75]]},
- {category:'بيتزا فولد',name:'فولد بطاطس',sizes:[['عادي',120]]},
- {category:'بيتزا فولد',name:'فولد ميكس لحوم',sizes:[['عادي',145]]},
- {category:'كالزوني',name:'كالزوني بيبروني',sizes:[['عادي',90]]},
- {category:'كالزوني',name:'كالزوني لحوم حارة',sizes:[['عادي',90]]}
-];
-let deliveryMenuCart=[];
-function initDeliveryMenu(){
- const cats=[...new Set(DELIVERY_MENU.map(x=>x.category))];
- $('deliveryMenuCategory').innerHTML=cats.map(x=>'<option>'+escapeHTML(x)+'</option>').join('');
- renderDeliveryMenuProducts();
-}
-function renderDeliveryMenuProducts(){
- const cat=$('deliveryMenuCategory').value;
- const items=DELIVERY_MENU.filter(x=>x.category===cat);
- const productSelect=$('deliveryMenuProduct');
- productSelect.innerHTML=items.map(x=>'<option value="'+DELIVERY_MENU.indexOf(x)+'">'+escapeHTML(x.name)+'</option>').join('');
- productSelect.disabled=!items.length;
- if(items.length)productSelect.selectedIndex=0;
- renderDeliveryMenuSizes();
-}
-function renderDeliveryMenuSizes(){
- const productSelect=$('deliveryMenuProduct'),sizeSelect=$('deliveryMenuSize');
- const index=Number(productSelect.value);
- const item=productSelect.value!==''&&Number.isInteger(index)?DELIVERY_MENU[index]:null;
- const sizes=Array.isArray(item?.sizes)?item.sizes:[];
- sizeSelect.innerHTML=sizes.map((x,i)=>'<option value="'+i+'">'+escapeHTML(String(x[0]))+' - '+Number(x[1]).toFixed(2)+' جنيه</option>').join('');
- sizeSelect.disabled=!sizes.length;
- sizeSelect.value=sizes.length?'0':'';
- if(!sizes.length)sizeSelect.innerHTML='<option value="">لا توجد أحجام</option>';
-}
-function renderDeliveryMenuCart(){
- const host=$('deliveryMenuCart');
- if(!deliveryMenuCart.length){host.innerHTML='<p class="muted">لم تتم إضافة أصناف بعد.</p>';$('deliveryOrderItems').value='';$('deliveryOrderTotal').value='';return;}
- host.innerHTML=deliveryMenuCart.map((x,i)=>'<div class="delivery-menu-line"><span>'+escapeHTML(x.name+' - '+x.size)+' × '+x.qty+'</span><strong>'+((x.price*x.qty).toFixed(2))+' جنيه</strong><button type="button" class="danger" data-menu-remove="'+i+'">حذف</button></div>').join('')+'<div class="delivery-menu-total"><span>إجمالي الأصناف</span><span>'+deliveryMenuCart.reduce((a,x)=>a+x.price*x.qty,0).toFixed(2)+' جنيه</span></div>';
- $('deliveryOrderItems').value=deliveryMenuCart.map(x=>x.name+' ('+x.size+') × '+x.qty+' = '+(x.price*x.qty)+' جنيه').join('\\n');
- $('deliveryOrderTotal').value=deliveryMenuCart.reduce((a,x)=>a+x.price*x.qty,0).toFixed(2);
-}
-function addDeliveryMenuItem(){
- const productValue=$('deliveryMenuProduct').value;
- const item=productValue!==''?DELIVERY_MENU[Number(productValue)]:null;
- const size=item?.sizes[Number($('deliveryMenuSize').value)],qty=Number($('deliveryMenuQty').value);
- if(!item||!size||!Number.isInteger(qty)||qty<1||qty>50){alert('اختر الصنف والحجم وأدخل كمية صحيحة.');return;}
- deliveryMenuCart.push({name:item.name,size:size[0],price:size[1],qty});renderDeliveryMenuCart();$('deliveryMenuQty').value='1';
-}
-
 async function uploadDeliveryOrderReceipt(orderId,file){
  if(!file)return null;
  const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
@@ -3411,7 +3325,7 @@ async function createDeliveryOrder(){
  if(!p.p_branch||!p.p_customer_name||!p.p_customer_phone||!p.p_delivery_address||!Number.isFinite(p.p_total_amount)||p.p_total_amount<0){$('deliveryOrderCreateMessage').textContent='أكمل اسم العميل والهاتف والعنوان والإجمالي بشكل صحيح.';return;}
  if((p.p_latitude==null)!==(p.p_longitude==null)||[p.p_latitude,p.p_longitude].some(x=>x!=null&&!Number.isFinite(x))){$('deliveryOrderCreateMessage').textContent='أدخل خط العرض والطول معًا أو اتركهما فارغين.';return;}
  const b=$('deliveryOrderCreateBtn'),receiptFile=$('deliveryOrderReceipt').files?.[0]||$('deliveryOrderReceiptCamera').files?.[0]||null;b.disabled=true;b.textContent='جارٍ حفظ الطلب...';
- try{const q=await db.rpc('create_delivery_order',p);if(q.error)throw q.error;const orderId=typeof q.data==='string'?q.data:(q.data?.id||q.data?.order_id);if(!orderId)throw new Error('تم إنشاء الطلب لكن لم يتم استلام رقم الأوردر لربط الريسيت.');await sendDeliveryPushEvent(orderId);let receiptMessage='';if(receiptFile){try{await uploadDeliveryOrderReceipt(orderId,receiptFile);receiptMessage=' وتم إرفاق الريسيت بنجاح.';}catch(uploadError){receiptMessage=' لكن تعذر رفع الريسيت: '+(uploadError.message||'')+' — يمكنك إعادة رفعها بعد ذلك.';}}$('deliveryOrderCreateMessage').textContent='تم تسجيل الطلب وإرساله إلى لوحة التشغيل.'+receiptMessage;['deliveryOrderCustomer','deliveryOrderPhone','deliveryOrderAddress','deliveryOrderLat','deliveryOrderLng','deliveryOrderItems','deliveryOrderTotal','deliveryOrderNotes'].forEach(id=>$(id).value='');$('deliveryOrderReceipt').value='';$('deliveryOrderReceiptCamera').value='';deliveryMenuCart=[];renderDeliveryMenuCart();await loadDeliveryOrders();}
+ try{const q=await db.rpc('create_delivery_order',p);if(q.error)throw q.error;const orderId=typeof q.data==='string'?q.data:(q.data?.id||q.data?.order_id);if(!orderId)throw new Error('تم إنشاء الطلب لكن لم يتم استلام رقم الأوردر لربط الريسيت.');await sendDeliveryPushEvent(orderId);let receiptMessage='';if(receiptFile){try{await uploadDeliveryOrderReceipt(orderId,receiptFile);receiptMessage=' وتم إرفاق الريسيت بنجاح.';}catch(uploadError){receiptMessage=' لكن تعذر رفع الريسيت: '+(uploadError.message||'')+' — يمكنك إعادة رفعها بعد ذلك.';}}$('deliveryOrderCreateMessage').textContent='تم تسجيل الطلب وإرساله إلى لوحة التشغيل.'+receiptMessage;['deliveryOrderCustomer','deliveryOrderPhone','deliveryOrderAddress','deliveryOrderLat','deliveryOrderLng','deliveryOrderItems','deliveryOrderTotal','deliveryOrderNotes'].forEach(id=>$(id).value='');$('deliveryOrderReceipt').value='';$('deliveryOrderReceiptCamera').value='';await loadDeliveryOrders();}
  catch(e){$('deliveryOrderCreateMessage').textContent='تعذر حفظ الطلب: '+(e.message||'راجع قاعدة البيانات.');}
  finally{b.disabled=false;b.textContent='حفظ وإرسال الطلب للتشغيل';}
 }
@@ -3898,11 +3812,6 @@ $('deliveryRepPushEnableBtn').addEventListener('click',enableDeliveryPushNotific
 $('deliveryTripsViewToggle').addEventListener('click',()=>{deliveryTripsBoardView=!deliveryTripsBoardView;renderDeliveryOrders();});
 $('deliveryOrdersBranchFilter').addEventListener('change',renderDeliveryOrders);$('deliveryOrdersStatusFilter').addEventListener('change',renderDeliveryOrders);$('deliveryOrdersSearch').addEventListener('input',renderDeliveryOrders);
 $('deliveryTripsStatusTabs').addEventListener('click',e=>{const b=e.target.closest('[data-trip-status]');if(!b)return;$('deliveryOrdersStatusFilter').value=b.dataset.tripStatus;renderDeliveryOrders();});
-initDeliveryMenu();
-$('deliveryMenuCategory').addEventListener('change',renderDeliveryMenuProducts);
-$('deliveryMenuProduct').addEventListener('change',renderDeliveryMenuSizes);
-$('deliveryMenuAddBtn').addEventListener('click',addDeliveryMenuItem);
-$('deliveryMenuCart').addEventListener('click',e=>{const b=e.target.closest('[data-menu-remove]');if(b){deliveryMenuCart.splice(Number(b.dataset.menuRemove),1);renderDeliveryMenuCart();}});
 $('deliveryOrderCreateBtn').addEventListener('click',createDeliveryOrder);
 $('receiptCameraBtn').addEventListener('click',()=>{$('deliveryOrderReceiptCamera').value='';$('deliveryOrderReceiptCamera').click();});
 $('receiptScanBtn').addEventListener('click',()=>{$('deliveryOrderReceipt').value='';$('deliveryOrderReceipt').click();});
