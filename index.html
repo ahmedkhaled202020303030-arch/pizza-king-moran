@@ -2788,6 +2788,8 @@ async function createDeliveryRepAccount(){
 
 
 function setAppMenu(open){const nav=$('appMainNav'),toggle=$('appMenuToggle'),backdrop=$('appMenuBackdrop');if(!nav||!toggle||!backdrop)return;nav.classList.toggle('open',open);backdrop.classList.toggle('open',open);$('appPanel').classList.toggle('menu-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'إغلاق القائمة':'فتح القائمة');document.body.style.overflow=open?'hidden':'';}
+// Bind the navigation immediately, independently of later page initializers.
+(function bindAppMenu(){const toggle=$('appMenuToggle'),backdrop=$('appMenuBackdrop'),nav=$('appMainNav');if(!toggle||!backdrop||!nav)return;toggle.onclick=()=>setAppMenu(!nav.classList.contains('open'));backdrop.onclick=()=>setAppMenu(false);nav.onclick=e=>{if(e.target.closest('button'))setAppMenu(false);};document.addEventListener('keydown',e=>{if(e.key==='Escape')setAppMenu(false);});})();
 function deliveryStatusLabel(s){return ({new:'جديد - بانتظار التوزيع',assigned:'تم إسناده للمندوب',accepted:'المندوب قبل الطلب',picked_up:'تم استلام الطلب من الفرع',delivered:'تم التسليم',cancelled:'ملغي'})[s]||s;}
 function deliveryPaymentLabel(s){return ({cash:'نقدي',card:'بطاقة / مدفوع',wallet:'محفظة إلكترونية'})[s]||s;}
 function distanceKm(a,b,c,d){const r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
@@ -4241,10 +4243,7 @@ $('deliveryOrdersNavBtn').addEventListener('click',openDeliveryOrders);
  $('deliveryDispatchSearch').addEventListener('input',renderBranchDispatchOrders);
  $('deliveryDispatchList').addEventListener('click',e=>{const smart=e.target.closest('[data-auto-assign-order]'),assign=e.target.closest('[data-assign-order]');if(smart)autoAssignDeliveryOrder(smart.dataset.autoAssignOrder);if(assign)assignDeliveryOrder(assign.dataset.assignOrder);const history=e.target.closest('[data-order-history]');if(history)openDeliveryOrderHistory(history.dataset.orderHistory);});
 $('tripsNavBtn').addEventListener('click',openTrips);
-$('appMenuToggle').addEventListener('click',()=>setAppMenu(!$('appMainNav').classList.contains('open')));
-$('appMenuBackdrop').addEventListener('click',()=>setAppMenu(false));
-$('appMainNav').addEventListener('click',e=>{if(e.target.closest('button'))setAppMenu(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setAppMenu(false);});
+// Menu handlers are bound immediately with setAppMenu above.
 $('deliveryPushEnableBtn').addEventListener('click',enableDeliveryPushNotifications);
 $('deliveryRepPushEnableBtn').addEventListener('click',enableDeliveryPushNotifications);
  $('deliveryOrdersRefreshBtn').addEventListener('click',loadDeliveryOrders);
