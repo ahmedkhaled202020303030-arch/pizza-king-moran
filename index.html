@@ -2987,13 +2987,7 @@ async function loadDeliveryRepsMap(){
  }catch(error){showMessage('deliveryMapMessage','تعذر تحميل مواقع المندوبين: '+(error.message||'خطأ غير معروف'),true);}
  finally{deliveryRepsMapLoading=false;}
 }
-function openDeliveryRepsMap(){
- stopDeliveryRepsMapRefresh();
- $('customersView').classList.add('hidden');$('staffDirectoryView').classList.add('hidden');$('attendanceView').classList.add('hidden');$('deliveryRepsView').classList.add('hidden');$('deliveryOrdersView').classList.add('hidden');$('tripsView').classList.add('hidden');$('inventoryView')?.classList.add('hidden');$('inventoryNavBtn')?.classList.remove('active');$('deliveryOrdersNavBtn')?.classList.remove('active');$('tripsNavBtn')?.classList.remove('active');$('deliveryRepsMapView').classList.remove('hidden');
- ['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn'].forEach(id=>$(id).classList.remove('active'));
- $('deliveryRepsMapNavBtn').classList.add('active');loadDeliveryRepsMap();
- deliveryRepsMapInterval=setInterval(loadDeliveryRepsMap,12000);
-}
+function openDeliveryRepsMap(){hideOperationsViews();$('deliveryRepsMapView').classList.remove('hidden');$('deliveryRepsMapNavBtn').classList.add('active');loadDeliveryRepsMap();deliveryRepsMapInterval=setInterval(loadDeliveryRepsMap,12000);}
 
 
 async function fileAsDataUrl(file){
@@ -3347,13 +3341,7 @@ function renderBranchDispatchOrders(){
  const rows=active.filter(o=>(!status||o.status===status)&&(!term||[o.order_no,o.customer_name,o.customer_phone,o.delivery_address,o.items].some(v=>String(v||'').toLocaleLowerCase().includes(term))));
  $('deliveryDispatchList').innerHTML=rows.length?rows.map(o=>deliveryOrderCard(o)).join(''):'<div class="delivery-orders-empty"><strong>لا توجد أوردرات مطابقة</strong><span>الأوردرات الجديدة أو الجاري تنفيذها ستظهر هنا.</span></div>';
 }
-async function openDeliveryDispatch(){
- stopDeliveryRepsMapRefresh();
- ['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','inventoryView'].forEach(id=>$(id)?.classList.add('hidden'));
- $('deliveryDispatchView').classList.remove('hidden');
- ['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
- $('deliveryDispatchNavBtn').classList.add('active');await loadBranchDispatchOrders();
-}
+async function openDeliveryDispatch(){hideOperationsViews();$('deliveryDispatchView').classList.remove('hidden');$('deliveryDispatchNavBtn')?.classList.add('active');await loadBranchDispatchOrders();}
 async function loadDeliveryOrders(silent=false){
  if(!currentUser||(!isAdmin&&!isOperationsManager&&!isBranchManager))return;
  $('deliveryBulkAutoAssignBtn').classList.toggle('hidden',!isAdmin&&!isOperationsManager);
@@ -3700,8 +3688,14 @@ async function loadMyDeliveryOrders(){if(!currentDeliveryRep)return;const host=$
 let pendingRepDeliveryCompletion=null;
 async function updateMyDeliveryOrder(id,status){if(!currentDeliveryRep)return;if(status==='delivered'){try{const q=await db.from('delivery_orders').select('payment_method,total_amount').eq('id',id).eq('assigned_rep_user_id',currentDeliveryRep.user_id).maybeSingle();if(q.error)throw q.error;if(!q.data)throw new Error('الطلب غير موجود أو لم يعد مسندًا إليك.');if(q.data.payment_method==='cash'){pendingRepDeliveryCompletion={id,expected:Number(q.data.total_amount||0)};$('deliveryRepCollectionExpected').textContent=money(q.data.total_amount)+' ج.م';$('deliveryRepCollectionAmount').value=Number(q.data.total_amount||0).toFixed(2);$('deliveryRepCollectionMessage').textContent='';$('deliveryRepCollectionConfirm').disabled=false;$('deliveryRepCollectionConfirm').textContent='تأكيد التحصيل والتسليم';$('deliveryRepCollectionDialog').showModal();return;} }catch(e){alert('تعذر تجهيز تأكيد التسليم: '+e.message);return;}}await completeMyDeliveryOrder(id,status,null);}
 async function completeMyDeliveryOrder(id,status,amount){try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:status,p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();await loadMyDeliveryOrders();}catch(e){alert('تعذر تحديث الطلب: '+e.message);}}
-async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)return;const raw=$('deliveryRepCollectionAmount').value.trim(),amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<0){$('deliveryRepCollectionMessage').textContent='اكتب مبلغًا صحيحًا لا يقل عن صفر.';return;}const btn=$('deliveryRepCollectionConfirm');btn.disabled=true;btn.textContent='جارٍ تسجيل التسليم...';const id=pendingRepDeliveryCompletion.id;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'delivered',p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();$('deliveryRepCollectionDialog').close();pendingRepDeliveryCompletion=null;await loadMyDeliveryOrders();}catch(e){$('deliveryRepCollectionMessage').textContent='تعذر تسجيل التسليم: '+e.message;btn.disabled=false;btn.textContent='تأكيد التحصيل والتسليم';}}function openDeliveryOrders(){stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id).classList.add('hidden'));$('deliveryOrdersView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('deliveryOrdersNavBtn')?.classList.add('active');}
-function openTrips(){stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','inventoryView','deliveryDispatchView'].forEach(id=>$(id).classList.add('hidden'));$('tripsView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('tripsNavBtn')?.classList.add('active');startDeliveryOrdersRealtime();loadDeliveryOrders();}
+async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)return;const raw=$('deliveryRepCollectionAmount').value.trim(),amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<0){$('deliveryRepCollectionMessage').textContent='اكتب مبلغًا صحيحًا لا يقل عن صفر.';return;}const btn=$('deliveryRepCollectionConfirm');btn.disabled=true;btn.textContent='جارٍ تسجيل التسليم...';const id=pendingRepDeliveryCompletion.id;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'delivered',p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();$('deliveryRepCollectionDialog').close();pendingRepDeliveryCompletion=null;await loadMyDeliveryOrders();}catch(e){$('deliveryRepCollectionMessage').textContent='تعذر تسجيل التسليم: '+e.message;btn.disabled=false;btn.textContent='تأكيد التحصيل والتسليم';}}function hideOperationsViews(){
+ stopDeliveryRepsMapRefresh();
+ ['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id)?.classList.add('hidden'));
+ ['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
+}
+function openDeliveryOrders(){hideOperationsViews();$('deliveryOrdersView').classList.remove('hidden');$('deliveryOrdersNavBtn')?.classList.add('active');}
+stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id).classList.add('hidden'));$('deliveryOrdersView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('deliveryOrdersNavBtn')?.classList.add('active');}
+function openTrips(){hideOperationsViews();$('tripsView').classList.remove('hidden');$('tripsNavBtn')?.classList.add('active');startDeliveryOrdersRealtime();loadDeliveryOrders();}
 
 async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   currentUser=user; isAdmin=admin; isOperationsManager=operationsManager; isBranchManager=!!managerProfile; currentManagerProfile=managerProfile;
@@ -3739,7 +3733,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('attendanceBranchLabel').textContent=managerProfile?'الفرع: '+managerProfile.branch:'متابعة سجلات حضور وانصراف جميع الفروع';
   if(isBranchManager){await loadBiometricStatus();}
   if(admin||operationsManager){await loadActiveBranchManagerTimers();if(branchManagersTimerInterval)clearInterval(branchManagersTimerInterval);if(branchManagersRefreshInterval)clearInterval(branchManagersRefreshInterval);branchManagersTimerInterval=setInterval(tickBranchManagersTimers,1000);branchManagersRefreshInterval=setInterval(loadActiveBranchManagerTimers,60000);}
-  $('attendanceView').classList.add('hidden');$('deliveryRepsMapView').classList.add('hidden');$('deliveryRepsView').classList.remove('hidden');$('deliveryRepsNavBtn').classList.add('active');$('attendanceNavBtn').classList.remove('active');$('deliveryRepsMapNavBtn').classList.remove('active');await loadDeliveryReps();await loadDeliveryRepRequests();
+  if(admin||isBranchManager){await openDeliveryDispatch();}else if(operationsManager){openTrips();}else{hideOperationsViews();$('deliveryRepsView').classList.remove('hidden');$('deliveryRepsNavBtn').classList.add('active');await loadDeliveryReps();await loadDeliveryRepRequests();}
 }
 
 async function logout() {
@@ -4385,21 +4379,8 @@ async function deleteRecord(id) {
 
 let allBranchStaff = [];
 
-function openInventoryView(){stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','deliveryDispatchView'].forEach(id=>$(id)?.classList.add('hidden'));$('inventoryView')?.classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('inventoryNavBtn')?.classList.add('active');}
-function showDirectoryView(view) {
-  stopDeliveryRepsMapRefresh();$('deliveryRepsMapView').classList.add('hidden');$('deliveryRepsMapNavBtn').classList.remove('active');$('deliveryOrdersView').classList.add('hidden');$('deliveryOrdersNavBtn')?.classList.remove('active');
-  const staff = view === 'staff';
-  $('attendanceView').classList.add('hidden');
-  $('inventoryView')?.classList.add('hidden'); $('inventoryNavBtn')?.classList.remove('active');
-  $('attendanceNavBtn').classList.remove('active');
-  $('customersView').classList.toggle('hidden',staff);
-  $('staffDirectoryView').classList.toggle('hidden',!staff);
-  $('customersNavBtn')?.classList.toggle('active',!staff);
-  $('staffNavBtn')?.classList.toggle('active',staff);
-  $('customersNavBtn')?.classList.toggle('secondary',staff);
-  $('staffNavBtn')?.classList.toggle('secondary',!staff);
-  if (staff && currentUser) loadBranchStaff();
-}
+function openInventoryView(){hideOperationsViews();$('inventoryView')?.classList.remove('hidden');$('inventoryNavBtn')?.classList.add('active');}
+function showDirectoryView(view){hideOperationsViews();const staff=view==='staff';$(staff?'staffDirectoryView':'customersView').classList.remove('hidden');$(staff?'staffNavBtn':'customersNavBtn')?.classList.add('active');if(staff&&currentUser)loadBranchStaff();}
 
 function normalizeStaffPhone(value) {
   let digits = normalizeArabicDigits(String(value || '')).replace(/[^0-9]/g,'');
@@ -4648,7 +4629,7 @@ $('attendanceTimerDialog').addEventListener('click',event=>{if(event.target===$(
 $('checkInBtn').addEventListener('click',()=>submitAttendance('in'));
 $('checkOutBtn').addEventListener('click',()=>submitAttendance('out'));
 $('attendanceRefreshBtn').addEventListener('click',()=>isBranchManager?loadMyAttendance():loadAdminAttendance());
-$('attendanceNavBtn').addEventListener('click',()=>{stopDeliveryRepsMapRefresh();$('deliveryRepsMapView').classList.add('hidden');$('deliveryRepsMapNavBtn').classList.remove('active');$('deliveryOrdersView').classList.add('hidden');$('deliveryOrdersNavBtn')?.classList.remove('active');$('customersView').classList.add('hidden');$('staffDirectoryView').classList.add('hidden');$('deliveryRepsView').classList.add('hidden');$('inventoryView')?.classList.add('hidden');$('inventoryNavBtn')?.classList.remove('active');$('attendanceView').classList.remove('hidden');$('customersNavBtn')?.classList.remove('active');$('staffNavBtn')?.classList.remove('active');$('deliveryRepsNavBtn').classList.remove('active');$('attendanceNavBtn').classList.add('active');if(isBranchManager)loadBiometricStatus();if(isAdmin||isOperationsManager)loadAdminAttendance();else loadMyAttendance();});
+$('attendanceNavBtn').addEventListener('click',()=>{hideOperationsViews();$('attendanceView').classList.remove('hidden');$('attendanceNavBtn').classList.add('active');if(isBranchManager)loadBiometricStatus();if(isAdmin||isOperationsManager)loadAdminAttendance();else loadMyAttendance();});
 $('deliveryRepsNavBtn').addEventListener('click',()=>{stopDeliveryRepsMapRefresh();$('deliveryRepsMapView').classList.add('hidden');$('deliveryRepsMapNavBtn').classList.remove('active');$('deliveryOrdersView').classList.add('hidden');$('deliveryOrdersNavBtn')?.classList.remove('active');$('customersView').classList.add('hidden');$('staffDirectoryView').classList.add('hidden');$('attendanceView').classList.add('hidden');$('inventoryView')?.classList.add('hidden');$('inventoryNavBtn')?.classList.remove('active');$('deliveryRepsView').classList.remove('hidden');$('customersNavBtn')?.classList.remove('active');$('staffNavBtn')?.classList.remove('active');$('attendanceNavBtn').classList.remove('active');$('deliveryRepsNavBtn').classList.add('active');loadDeliveryReps();loadDeliveryRepRequests();});
 $('deliveryRepsRefreshBtn').addEventListener('click',loadDeliveryReps);
 $('deliveryRepsList').addEventListener('click',e=>{const btn=e.target.closest('.delivery-rep-reset-password');if(btn)resetDeliveryRepPassword(btn.dataset.userId);});$('deliveryPerformancePeriod').addEventListener('change',loadDeliveryRepPerformance);
