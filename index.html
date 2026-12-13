@@ -992,6 +992,9 @@ html.delivery-app-mode #loginPanel,html.delivery-app-mode #deliveryRepPanel{back
 html.delivery-app-mode #loginPanel>h2{display:block!important;color:#f0d17f!important;text-align:center;font-size:25px;margin:0 0 18px}
 html.delivery-app-mode #loginPanel>p:not(#loginMsg){display:none!important}
 html.delivery-app-mode #loginChoices{display:none!important}
+html.delivery-app-mode #deliveryRepLoginFields #installDeliveryAppBtn,
+html.delivery-app-mode #deliveryRepLoginFields #deliveryRepForgotPassword,
+html.delivery-app-mode #deliveryRepLoginFields .login-back{display:none!important}
 html.delivery-app-mode #loginPanel .login-fields:not(#deliveryRepLoginFields){display:none!important}
 html.delivery-app-mode #deliveryRepLoginFields{display:block!important}
 html.delivery-app-mode #deliveryRepLoginFields h3{color:#f0d17f!important;text-align:center}
@@ -1747,12 +1750,22 @@ textarea{min-height:88px}
   </div>
 </section>
 
+<section id="deliveryRepPendingPanel" class="panel hidden" style="max-width:620px;margin:7vh auto;text-align:center">
+ <div style="font-size:42px;color:#d9b45c">◷</div><h2 style="color:#e5c16b">طلبك قيد المراجعة</h2>
+ <p id="deliveryRepPendingName" class="muted"></p>
+ <p>تم استلام بياناتك بنجاح. لن تظهر لك الطلبات أو بيانات التشغيل قبل اعتماد الإدارة وتحديد فرعك.</p>
+ <p class="status-pill">بانتظار الاعتماد</p><button id="deliveryRepPendingLogout" class="light" type="button">تسجيل الخروج</button>
+</section>
 <dialog id="deliveryRepRegisterDialog" class="report-dialog"><div class="report-dialog-card">
-<h2>إنشاء حساب مندوب CALVON</h2><p class="muted">استخدم كود التسجيل الذي استلمته من الإدارة. بيانات الاسم والفرع مرتبطة مسبقًا بملفك في BUSINESS.</p>
-<label for="deliveryRepRegisterCode">كود التسجيل لمرة واحدة</label><input id="deliveryRepRegisterCode" maxlength="22" autocomplete="one-time-code" placeholder="CV-XXXXXXXX-XXXXXXXX" style="direction:ltr;text-align:center;text-transform:uppercase">
+<h2>إنشاء حساب مندوب CALVON</h2><p class="muted">أدخل بياناتك كما هي في البطاقة الشخصية. لا تختار الفرع؛ الإدارة ستحدده عند الاعتماد.</p>
+<label for="deliveryRepRegisterName">الاسم بالكامل</label><input id="deliveryRepRegisterName" maxlength="120" autocomplete="name" placeholder="الاسم رباعي">
+<label for="deliveryRepRegisterPhone">رقم الهاتف</label><input id="deliveryRepRegisterPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="01xxxxxxxxx">
+<label for="deliveryRepRegisterNationalId">رقم البطاقة الشخصية</label><input id="deliveryRepRegisterNationalId" inputmode="numeric" maxlength="14" placeholder="14 رقمًا">
+<label for="deliveryRepRegisterFront">صورة البطاقة - الوجه الأمامي</label><input id="deliveryRepRegisterFront" type="file" accept="image/jpeg,image/png,image/webp">
+<label for="deliveryRepRegisterBack">صورة البطاقة - الوجه الخلفي</label><input id="deliveryRepRegisterBack" type="file" accept="image/jpeg,image/png,image/webp">
 <label for="deliveryRepRegisterUsername">اسم المستخدم</label><input id="deliveryRepRegisterUsername" maxlength="40" autocomplete="username" placeholder="إنجليزي وأرقام" style="direction:ltr">
 <label for="deliveryRepRegisterPassword">كلمة المرور</label><input id="deliveryRepRegisterPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل">
-<button id="deliveryRepRegisterSubmit" type="button">إنشاء الحساب وإرسال طلب الاعتماد</button><button id="deliveryRepRegisterClose" type="button" class="light">إغلاق</button><p id="deliveryRepRegisterMessage" class="muted"></p>
+<button id="deliveryRepRegisterSubmit" type="button">إنشاء الحساب وإرسال الطلب</button><button id="deliveryRepRegisterClose" type="button" class="light">إغلاق</button><p id="deliveryRepRegisterMessage" class="muted"></p>
 </div></dialog>
 <dialog id="deliveryRepCollectionDialog" class="report-dialog"><div class="report-dialog-card"><h2>تأكيد تسليم الطلب والتحصيل</h2><p class="muted">راجع المبلغ قبل إنهاء الطلب. لن يتم تسجيل التسليم إلا بعد التأكيد.</p><div class="delivery-summary-card"><small>إجمالي الطلب</small><strong id="deliveryRepCollectionExpected">0.00 ج.م</strong></div><label for="deliveryRepCollectionAmount">المبلغ النقدي الذي استلمته من العميل</label><input id="deliveryRepCollectionAmount" type="number" min="0" step="0.01" inputmode="decimal"><p id="deliveryRepCollectionDifference" class="muted">—</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="deliveryRepCollectionConfirm">تأكيد التحصيل والتسليم</button><button type="button" id="deliveryRepCollectionCancel" class="light">رجوع</button></div><p id="deliveryRepCollectionMessage" class="muted"></p></div></dialog>
 <dialog id="deliveryRepRecoveryDialog" class="report-dialog">
@@ -2623,10 +2636,19 @@ async function loginDeliveryRep(){
   db.from('profiles').select('role,username').eq('user_id',user.id).maybeSingle(),
   db.from('delivery_rep_profiles').select('full_name,phone,username,branch,is_active,approval_status,availability_status').eq('user_id',user.id).maybeSingle()
  ]);
- if(profileError||repError||profile?.role!=='delivery_rep'||String(profile?.username||'').toLowerCase()!==username||!rep||!rep.is_active||String(rep.username||'').toLowerCase()!==username){
+ if(profileError||repError||profile?.role!=='delivery_rep'||String(profile?.username||'').toLowerCase()!==username||!rep||String(rep.username||'').toLowerCase()!==username||!['pending','approved'].includes(rep.approval_status)||(rep.approval_status==='approved'&&!rep.is_active)){
   await db.auth.signOut();
   showMessage('loginMsg','هذا الحساب غير مفعّل كمندوب مطاعم أو تم إيقافه.',true);return;
  }
+ if(rep.approval_status==='pending'){
+  currentDeliveryRep=null;
+  $('loginPanel').classList.add('hidden');$('appPanel').classList.add('hidden');$('deliveryRepPanel').classList.add('hidden');
+  $('deliveryRepPendingPanel')?.classList.add('hidden');
+  $('deliveryRepPendingName').textContent='مرحباً '+rep.full_name+' — طلبك وصل للإدارة.';
+  $('deliveryRepPendingPanel').classList.remove('hidden');
+  return;
+ }
+ $('deliveryRepPendingPanel').classList.add('hidden');
  currentDeliveryRep={...rep,user_id:user.id};
  $('loginPanel').classList.add('hidden');
  $('appPanel').classList.add('hidden');
@@ -2955,22 +2977,36 @@ function openDeliveryRepsMap(){
 }
 
 
+async function fileAsDataUrl(file){
+ if(!file)throw new Error('اختر صورتي البطاقة الأمامية والخلفية.');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('صيغة الصورة يجب أن تكون JPG أو PNG أو WEBP.');
+ if(file.size>5*1024*1024)throw new Error('حجم كل صورة يجب ألا يتجاوز 5 ميجابايت.');
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تعذر قراءة الصورة.'));reader.readAsDataURL(file);});
+}
 async function submitDeliveryRepRegistration(){
- const code=$('deliveryRepRegisterCode').value.trim().toUpperCase();
+ const full_name=$('deliveryRepRegisterName').value.trim();
+ const phone=$('deliveryRepRegisterPhone').value.trim();
+ const national_id=$('deliveryRepRegisterNationalId').value.replace(/\\D/g,'');
  const username=$('deliveryRepRegisterUsername').value.trim().toLowerCase();
  const password=$('deliveryRepRegisterPassword').value;
- if(!/^CV-[A-HJ-NP-Z2-9]{8}-[A-HJ-NP-Z2-9]{8}$/.test(code)||!/^[a-z0-9._-]{3,40}$/.test(username)||password.length<8){
-  $('deliveryRepRegisterMessage').textContent='راجع كود التسجيل واسم المستخدم، وكلمة المرور يجب ألا تقل عن 8 أحرف.';return;
+ if(full_name.length<3||phone.length<5||!/^[0-9]{14}$/.test(national_id)||!/^[a-z0-9._-]{3,40}$/.test(username)||password.length<8){
+  $('deliveryRepRegisterMessage').textContent='راجع الاسم والهاتف ورقم البطاقة واسم المستخدم وكلمة المرور (8 أحرف على الأقل).';return;
  }
- const button=$('deliveryRepRegisterSubmit');button.disabled=true;button.textContent='جارٍ إنشاء الحساب...';
+ const button=$('deliveryRepRegisterSubmit');button.disabled=true;button.textContent='جارٍ إرسال الطلب...';
  try{
-  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({action:'submit',code,username,password})});
+  const frontFile=$('deliveryRepRegisterFront').files[0],backFile=$('deliveryRepRegisterBack').files[0];
+  const [frontData,backData]=await Promise.all([fileAsDataUrl(frontFile),fileAsDataUrl(backFile)]);
+  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+   body:JSON.stringify({action:'open-submit',full_name,phone,national_id,username,password,
+    front_base64:frontData,back_base64:backData,front_mime:frontFile.type,back_mime:backFile.type})
+  });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.error)throw new Error(result.error||'تعذر إنشاء الحساب.');
-  $('deliveryRepRegisterMessage').textContent=result.message||'تم إنشاء الحساب وهو بانتظار الاعتماد.';
-  $('deliveryRepRegisterCode').value='';$('deliveryRepRegisterUsername').value='';$('deliveryRepRegisterPassword').value='';
+  $('deliveryRepRegisterMessage').textContent=result.message||'تم إرسال الطلب بنجاح.';
+  ['deliveryRepRegisterName','deliveryRepRegisterPhone','deliveryRepRegisterNationalId','deliveryRepRegisterUsername','deliveryRepRegisterPassword','deliveryRepRegisterFront','deliveryRepRegisterBack'].forEach(id=>$(id).value='');
  }catch(error){$('deliveryRepRegisterMessage').textContent=error.message||'حدث خطأ أثناء التسجيل.';}
- finally{button.disabled=false;button.textContent='إنشاء الحساب وإرسال طلب الاعتماد';}
+ finally{button.disabled=false;button.textContent='إنشاء الحساب وإرسال الطلب';}
 }
 async function loadDeliveryRepRequests(){
  const host=$('deliveryRepRequestsList');
@@ -2983,16 +3019,17 @@ async function loadDeliveryRepRequests(){
   const requests=result.requests||[],invites=result.invites||[];
   if(!requests.length&&!invites.length){host.innerHTML='<p class="muted">لا توجد ملفات أو طلبات معلقة حالياً.</p>';return;}
   const inviteHtml=invites.map(item=>'<article class="complaint-card"><h3>'+escapeHTML(item.full_name)+'</h3><p>الهاتف: '+escapeHTML(item.phone||'—')+'</p><p>الفرع: <b>'+escapeHTML(item.branch)+'</b></p><p><span class="status-pill">بانتظار تسجيل المندوب</span></p><p>تاريخ إنشاء الملف: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p></article>').join('');
-  const requestHtml=requests.map(item=>'<article class="complaint-card"><h3>'+escapeHTML(item.full_name)+'</h3><p>اسم المستخدم: <b>'+escapeHTML(item.username)+'</b></p><p>الهاتف: '+escapeHTML(item.phone)+'</p><p>الفرع: <b>'+escapeHTML(item.branch)+'</b></p><p><span class="status-pill">بانتظار موافقة الإدارة</span></p><p>تاريخ الطلب: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p><div class="row"><button type="button" class="delivery-rep-approve-btn" data-user-id="'+escapeHTML(item.user_id)+'">موافقة وتفعيل</button><button type="button" class="delivery-rep-reject-btn secondary" data-user-id="'+escapeHTML(item.user_id)+'">رفض الطلب</button></div></article>').join('');
+  const branchOptions=(isBranchManager?[managerProfile?.branch]:branches).filter(Boolean).map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');
+  const requestHtml=requests.map(item=>'<article class="complaint-card" data-applicant-card="'+escapeHTML(item.user_id)+'"><h3>'+escapeHTML(item.full_name)+'</h3><p>اسم المستخدم: <b>'+escapeHTML(item.username)+'</b></p><p>الهاتف: '+escapeHTML(item.phone)+'</p><p>الفرع: <b>'+(item.branch?escapeHTML(item.branch):'يحدده المسؤول عند الاعتماد')+'</b></p><p><span class="status-pill">طلب جديد — بانتظار المراجعة</span></p><p>تاريخ الطلب: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p><label>الفرع عند الاعتماد</label><select class="delivery-rep-approval-branch"><option value="">اختر الفرع</option>'+branchOptions+'</select><div class="row"><button type="button" class="delivery-rep-approve-btn" data-user-id="'+escapeHTML(item.user_id)+'">اعتماد وتفعيل</button><button type="button" class="delivery-rep-reject-btn secondary" data-user-id="'+escapeHTML(item.user_id)+'">رفض الطلب</button></div></article>').join('');
   host.innerHTML=(invites.length?'<h3>ملفات جديدة — بانتظار التسجيل</h3>':'')+inviteHtml+(requests.length?'<h3>طلبات التسجيل — بانتظار الاعتماد</h3>':'')+requestHtml;
  }catch(error){host.innerHTML='<p>'+escapeHTML(error.message||'تعذر تحميل الملفات.')+'</p>';}
 }
-async function reviewDeliveryRepRequest(userId,decision){
+async function reviewDeliveryRepRequest(userId,decision,branch){
  if(!userId||(!isAdmin&&!isBranchManager))return;
  if(decision==='rejected'&&!confirm('هل أنت متأكد من رفض طلب التسجيل؟'))return;
  try{
   const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('انتهت جلسة المدير.');
-  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'review',user_id:userId,decision,reason:'تم رفض الطلب من الإدارة'})});
+  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'review',user_id:userId,decision,branch,reason:'تم رفض الطلب من الإدارة'})});
   const result=await response.json().catch(()=>({}));if(!response.ok||result.error)throw new Error(result.error||'تعذر تنفيذ القرار.');
   showMessage('deliveryRepsMessage',result.message||'تم تحديث الطلب.');await loadDeliveryRepRequests();await loadDeliveryReps();
  }catch(error){showMessage('deliveryRepsMessage',error.message||'تعذر تنفيذ القرار.',true);}
@@ -4510,9 +4547,7 @@ $('installDeliveryAppBtn').addEventListener('click',()=>{
 });
 $('deliveryRepRegisterBtn').addEventListener('click',()=>{
  $('deliveryRepRegisterMessage').textContent='';
- $('deliveryRepRegisterCode').value='';
- $('deliveryRepRegisterUsername').value='';
- $('deliveryRepRegisterPassword').value='';
+ ['deliveryRepRegisterName','deliveryRepRegisterPhone','deliveryRepRegisterNationalId','deliveryRepRegisterUsername','deliveryRepRegisterPassword','deliveryRepRegisterFront','deliveryRepRegisterBack'].forEach(id=>$(id).value='');
  $('deliveryRepRegisterDialog').showModal();
 });
 $('deliveryRepRegisterClose').addEventListener('click',()=>$('deliveryRepRegisterDialog').close());
@@ -4536,6 +4571,7 @@ $('deliveryRepAvailable').addEventListener('click',()=>setMyDeliveryRepStatus('a
 $('deliveryRepBusy').addEventListener('click',()=>setMyDeliveryRepStatus('busy'));
 $('deliveryRepUnavailable').addEventListener('click',()=>setMyDeliveryRepStatus('unavailable'));
 $('deliveryRepLogout').addEventListener('click',logout);
+$('deliveryRepPendingLogout').addEventListener('click',logout);
 $('managerLogin').addEventListener('click',loginBranchManager);
 $('submitManagerRequest').addEventListener('click',submitBranchManagerRequest);
 $('managerRequestPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitBranchManagerRequest();});
@@ -4566,7 +4602,7 @@ $('deliveryRepsList').addEventListener('click',e=>{const btn=e.target.closest('.
 $('deliveryRepRequestsRefresh').addEventListener('click',loadDeliveryRepRequests);
 $('deliveryRepRequestsList').addEventListener('click',e=>{
  const approve=e.target.closest('.delivery-rep-approve-btn'),reject=e.target.closest('.delivery-rep-reject-btn');
- if(approve)reviewDeliveryRepRequest(approve.dataset.userId,'approved');
+ if(approve){const card=approve.closest('[data-applicant-card]');const branch=card?.querySelector('.delivery-rep-approval-branch')?.value||'';if(!branch){showMessage('deliveryRepsMessage','اختر الفرع قبل اعتماد المندوب.',true);return;}reviewDeliveryRepRequest(approve.dataset.userId,'approved',branch);}
  if(reject)reviewDeliveryRepRequest(reject.dataset.userId,'rejected');
 });
 $('deliveryRepsMapNavBtn').addEventListener('click',openDeliveryRepsMap);
