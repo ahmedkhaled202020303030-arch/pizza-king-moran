@@ -1289,9 +1289,9 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 </style>
 <style id="calvon-operations-rep-only">
 /* Keep management modules hidden only inside the dedicated rider PWA (?app=delivery). */
-html.delivery-app-mode #customersNavBtn,html.delivery-app-mode #staffNavBtn,html.delivery-app-mode #deliveryOrdersNavBtn,html.delivery-app-mode #tripsNavBtn,html.delivery-app-mode #inventoryNavBtn,
-html.delivery-app-mode #customersView,html.delivery-app-mode #staffDirectoryView,html.delivery-app-mode #deliveryOrdersView,html.delivery-app-mode #tripsView,html.delivery-app-mode #inventoryView,
-html.delivery-app-mode #formPanel,html.delivery-app-mode #complaintsPanel,html.delivery-app-mode #activityPanel,html.delivery-app-mode #repeatCustomersPanel,html.delivery-app-mode #staffAdminTools,
+html.delivery-app-mode #staffNavBtn,html.delivery-app-mode #deliveryOrdersNavBtn,html.delivery-app-mode #tripsNavBtn,html.delivery-app-mode #inventoryNavBtn,
+html.delivery-app-mode #staffDirectoryView,html.delivery-app-mode #deliveryOrdersView,html.delivery-app-mode #tripsView,html.delivery-app-mode #inventoryView,
+
 html.delivery-app-mode #deliveryOrderCreatePanel,html.delivery-app-mode #deliveryRepCashBox,html.delivery-app-mode #deliveryRepOrdersList,
 html.delivery-app-mode #deliveryRepPushEnableBtn,html.delivery-app-mode #deliveryPushEnableBtn,html.delivery-app-mode #deliveryRepCollectionDialog,html.delivery-app-mode #deliveryRepCashHistory{display:none!important}
 html.delivery-app-mode #appMainNav{grid-template-columns:1fr!important}
@@ -1643,7 +1643,7 @@ textarea{min-height:88px}
 .ops-nav-group-title{display:block;padding:0 12px 4px;color:#bca36e;font-size:11px;font-weight:900;letter-spacing:.5px}
 .app-nav button{min-height:43px!important;padding:10px 13px!important;font-size:13px!important;border-radius:10px!important}
 .app-nav button:before{display:inline-block;width:22px;margin-left:8px;text-align:center;opacity:.9}
-#deliveryDispatchNavBtn:before{content:"◈"}#tripsNavBtn:before{content:"▤"}#deliveryOrdersNavBtn:before{content:"＋"}#deliveryRepsMapNavBtn:before{content:"⌖"}#deliveryRepsNavBtn:before{content:"♙"}#attendanceNavBtn:before{content:"◷"}#staffNavBtn:before{content:"♧"}#customersNavBtn:before{content:"◎"}#inventoryNavBtn:before{content:"▦"}
+#deliveryDispatchNavBtn:before{content:"◈"}#tripsNavBtn:before{content:"▤"}#deliveryOrdersNavBtn:before{content:"＋"}#deliveryRepsMapNavBtn:before{content:"⌖"}#deliveryRepsNavBtn:before{content:"♙"}#attendanceNavBtn:before{content:"◷"}#staffNavBtn:before{content:"♧"}#inventoryNavBtn:before{content:"▦"}
 .app-nav button.active{font-weight:900!important}
 </style></head>
 <body>
@@ -1827,7 +1827,6 @@ textarea{min-height:88px}
   <button type="button" id="staffNavBtn" class="secondary">دليل الموظفين</button>
  </div>
  <div class="ops-nav-group"><span class="ops-nav-group-title">إدارة المطعم والرقابة</span>
-  <button type="button" id="customersNavBtn" class="secondary hidden" aria-hidden="true" tabindex="-1">العملاء والمتابعة</button>
   <button type="button" id="inventoryNavBtn" class="secondary hidden" aria-hidden="true" tabindex="-1">المخزون والتوريدات</button>
  </div>
 </nav>
@@ -2037,170 +2036,6 @@ textarea{min-height:88px}
 <button id="branchManagersTimerBubble" class="hidden" type="button" aria-label="متابعة عدادات مديري الفروع"><span class="timer-bubble-icon">⏱️</span><span class="timer-bubble-copy"><small>مديرو الفروع الحاضرون</small><strong id="branchManagersTimerBubbleValue">0 مدير</strong></span></button>
 <dialog id="branchManagersTimerDialog"><div class="attendance-timer-dialog-card"><h2>متابعة حضور مديري الفروع</h2><p class="muted">عدادات مباشرة من وقت تسجيل الحضور حتى تسجيل الانصراف.</p><div id="branchManagersTimerList"><p class="muted">جارٍ تحميل البيانات...</p></div><button id="closeBranchManagersTimerDialog" type="button" class="secondary">إغلاق</button></div></dialog>
 <dialog id="attendanceTimerDialog"><div class="attendance-timer-dialog-card"><h2>عداد وقت العمل</h2><p id="attendanceTimerDialogState" class="muted">الوقت منذ تسجيل الحضور</p><div id="attendanceTimerDialogValue" class="attendance-timer-large">00:00:00</div><div class="attendance-timer-detail"><span>الفرع</span><strong id="attendanceTimerBranch">—</strong></div><div class="attendance-timer-detail"><span>وقت الحضور</span><strong id="attendanceTimerCheckIn">—</strong></div><div class="attendance-timer-detail"><span>وقت الانصراف</span><strong id="attendanceTimerCheckOut">لم يتم التسجيل</strong></div><div class="attendance-timer-detail"><span>إجمالي مدة العمل</span><strong id="attendanceTimerTotal">—</strong></div><button id="closeAttendanceTimerDialog" type="button" class="secondary">إغلاق</button></div></dialog>
-<div id="customersView" class="hidden" aria-hidden="true">
-
-<section id="repeatCustomersPanel" class="panel repeat-customers-panel hidden">
-  <div class="report-heading"><div><h2>كشف العملاء المتكررين</h2><p class="muted">تجميع تلقائي حسب رقم الهاتف مع توحيد صيغ الأرقام المصرية</p></div><span class="report-total" id="repeatCustomersTotal">0 عميل متكرر</span></div>
-  <div id="repeatCustomersList" class="repeat-customers-list"><p class="muted">سيظهر الكشف بعد تحميل البيانات.</p></div>
-</section>
-
-<section class="stats-grid" aria-label="إحصائيات العملاء">
-  <div class="stat-card"><span class="stat-icon">👥</span><div><p>إجمالي العملاء</p><strong id="statTotal">0</strong></div></div>
-  <div class="stat-card"><span class="stat-icon">🏬</span><div><p>الفروع النشطة</p><strong id="statBranches">0</strong></div></div>
-  <div class="stat-card"><span class="stat-icon">📅</span><div><p>زيارات اليوم</p><strong id="statToday">0</strong></div></div>
-  <div class="stat-card"><span class="stat-icon">🎙️</span><div><p>تسجيلات صوتية</p><strong id="statAudio">0</strong></div></div>
-</section>
-
-
-<section class="panel branch-report">
-  <div class="report-heading">
-    <div><h2>تقرير أداء الفروع</h2><p class="muted">اضغط لعرض مقارنة عدد سجلات العملاء في كل فرع</p></div>
-    <button type="button" id="openBranchReport" class="primary-btn">عرض التقرير</button>
-  </div>
-</section>
-<dialog id="branchReportDialog" class="report-dialog">
-  <div class="report-dialog-card">
-    <div class="report-heading">
-      <div><h2>تقرير أداء الفروع</h2><p class="muted">مقارنة عدد سجلات العملاء في كل فرع</p></div>
-      <span class="report-total" id="branchReportTotal">0 سجل</span>
-    </div>
-    <div id="branchReport" class="branch-bars"><p class="muted">سيظهر التقرير بعد تحميل البيانات.</p></div>
-    <div class="report-dialog-actions"><button type="button" id="closeBranchReport" class="secondary-btn">إغلاق</button></div>
-  </div>
-</dialog>
-
-<section class="panel branch-performance-panel">
-  <div class="report-heading"><div><h2>التقييم التلقائي لأداء الفروع</h2><p class="muted">اضغط لعرض ترتيب الفروع ومتوسط تقييمات العملاء</p></div><button type="button" id="openBranchRatings" class="primary-btn">عرض التقييم</button></div>
-</section>
-<dialog id="branchRatingsDialog" class="report-dialog">
-  <div class="report-dialog-card">
-    <div class="report-heading"><div><h2>التقييم التلقائي لأداء الفروع</h2><p class="muted">متوسط تقييمات العملاء المسجلة من 4 درجات، مع ترتيب الفروع وعدد التقييمات المتاحة</p></div><span class="report-total">تقييم شامل</span></div>
-    <div id="branchRatingsReport" class="branch-bars"><p class="muted">سيظهر التقييم بعد تحميل البيانات.</p></div>
-    <div class="report-dialog-actions"><button type="button" id="closeBranchRatings" class="secondary-btn">إغلاق</button></div>
-  </div>
-</dialog>
-
-<section class="panel monthly-report">
-  <div class="report-heading">
-    <div><h2>التقرير الشهري</h2><p class="muted">اضغط لعرض مقارنة الزيارات بالشهور السابقة</p></div>
-    <button type="button" id="openMonthlyReport" class="primary-btn">عرض التقرير الشهري</button>
-  </div>
-</section>
-<dialog id="monthlyReportDialog" class="report-dialog">
-  <div class="report-dialog-card">
-    <div class="report-heading">
-      <div><h2>التقرير الشهري</h2><p class="muted">مقارنة عدد الزيارات بالشهور السابقة</p></div>
-      <input id="reportMonth" type="month" aria-label="اختيار شهر التقرير">
-    </div>
-    <div class="monthly-kpis">
-      <div><span>عملاء الشهر المحدد</span><strong id="monthTotal">0</strong></div>
-      <div><span>الشهر السابق</span><strong id="previousMonthTotal">0</strong></div>
-      <div><span>التغير عن الشهر السابق</span><strong id="monthChange">—</strong></div>
-    </div>
-    <div id="monthlyChart" class="monthly-chart"></div>
-    <div class="report-dialog-actions"><button type="button" id="closeMonthlyReport" class="secondary-btn">إغلاق</button></div>
-  </div>
-</dialog>
-
-<section id="formPanel" class="panel hidden">
-  <div class="report-heading"><div><h2>إضافة سجل العميل</h2><p class="muted">اضغط لفتح نموذج تسجيل أو تعديل بيانات العميل</p></div><button type="button" id="openCustomerForm" class="primary-btn">إضافة سجل جديد</button></div>
-</section>
-<dialog id="customerFormDialog" class="report-dialog">
-  <div class="report-dialog-card">
-<h2 id="formTitle">إضافة سجل عميل</h2>
-<div id="formMsg" class="msg hidden"></div>
-<input id="editId" type="hidden">
-<div class="registration-sections">
-  <div class="registration-section">
-    <button type="button" class="registration-toggle" data-registration-toggle="customerFields" aria-expanded="false">＋ بيانات العميل والكارت</button>
-    <div id="customerFields" class="registration-fields hidden">
-      <div class="ocr-box"><strong>ماسح بيانات الكارت</strong><p class="muted">صوّر الكارت مباشرة أو اختر صورة محفوظة، ثم راجع البيانات قبل الحفظ.</p><div class="upload-options"><label class="upload-card" for="cameraCard"><span class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="upload-copy"><strong>تصوير الكارت</strong><small>افتح الكاميرا والتقط صورة جديدة</small></span><input id="cameraCard" type="file" accept="image/*" capture="environment"></label><label class="upload-card" for="cardImage"><span class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span><span class="upload-copy"><strong>إرفاق صورة</strong><small>اختر صورة الكارت من جهازك</small></span><input id="cardImage" type="file" accept="image/*"></label></div><div class="ocr-actions"><button type="button" id="scanCardBtn" class="secondary">قراءة بيانات الكارت</button><button type="button" id="clearCardBtn" class="light">مسح الصورة</button></div><div id="ocrProgress" class="ocr-progress hidden"><span id="ocrProgressBar"></span></div><p id="ocrStatus" class="muted" aria-live="polite">يمكنك أيضًا إدخال البيانات يدويًا.</p></div>
-      <label>اسم العميل</label><input id="customerName">
-      <label>رقم الهاتف</label><input id="phone" inputmode="tel">
-      <label>الفرع</label><select id="branch"><option value="">اختر الفرع</option></select>
-      <label>تاريخ الزيارة</label><input id="visitDate" type="date">
-    </div>
-  </div>
-  <div class="registration-section">
-    <button type="button" class="registration-toggle" data-registration-toggle="ratingFields" aria-expanded="false">＋ تقييمات الكارت</button>
-    <div id="ratingFields" class="registration-fields hidden">
-      <div class="rating-grid"><div class="rating-field"><label for="foodRating">تقييم الطعام</label><select id="foodRating"><option value="">لم يتم التقييم</option><option>سيئ</option><option>متوسط</option><option>جيد</option><option>ممتاز</option></select></div><div class="rating-field"><label for="atmosphereRating">تقييم الجو العام</label><select id="atmosphereRating"><option value="">لم يتم التقييم</option><option>سيئ</option><option>متوسط</option><option>جيد</option><option>ممتاز</option></select></div><div class="rating-field"><label for="valueRating">القيمة مقابل الطعام</label><select id="valueRating"><option value="">لم يتم التقييم</option><option>سيئ</option><option>متوسط</option><option>جيد</option><option>ممتاز</option></select></div><div class="rating-field"><label for="serviceRating">تقييم الخدمة</label><select id="serviceRating"><option value="">لم يتم التقييم</option><option>سيئ</option><option>متوسط</option><option>جيد</option><option>ممتاز</option></select></div><div class="rating-field"><label for="cleanlinessRating">تقييم النظافة</label><select id="cleanlinessRating"><option value="">لم يتم التقييم</option><option>سيئ</option><option>متوسط</option><option>جيد</option><option>ممتاز</option></select></div></div>
-    </div>
-  </div>
-  <div class="registration-section">
-    <button type="button" class="registration-toggle" data-registration-toggle="notesFields" aria-expanded="false">＋ الملاحظات والتسجيل الصوتي</button>
-    <div id="notesFields" class="registration-fields hidden">
-      <label>تعليقات وملاحظات</label><textarea id="comments"></textarea>
-      <label>تسجيل صوتي اختياري</label>
-      <label class="upload-card audio-upload" for="audioFile"><span class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></span><span class="upload-copy"><strong>إرفاق تسجيل صوتي</strong><small>اختر ملفًا صوتيًا من جهازك</small></span><input id="audioFile" type="file" accept="audio/*"></label>
-    </div>
-  </div>
-</div>
-<div class="form-actions">
-  <button type="button" id="saveBtn">حفظ السجل</button>
-  <button type="button" id="cancelEdit" class="light">إلغاء</button>
-</div>
-    <div class="report-dialog-actions"><button type="button" id="closeCustomerForm" class="secondary-btn">إغلاق</button></div>
-  </div>
-</dialog>
-
-
-<section id="complaintsPanel" class="panel hidden">
-  <div class="report-heading"><div><h2>متابعة شكاوى العملاء</h2><p class="muted">اضغط لفتح تسجيل الشكاوى ومتابعة حالتها حتى الحل</p></div><button type="button" id="openComplaints" class="primary-btn">عرض الشكاوى</button></div>
-</section>
-<dialog id="complaintsDialog" class="report-dialog">
-  <div class="report-dialog-card">
-    <div class="report-heading"><div><h2>متابعة شكاوى العملاء</h2><p class="muted">تسجيل الشكوى ومتابعة حالتها حتى الحل</p></div><span class="report-total" id="complaintCount">0 شكوى</span></div>
-    <div id="complaintMsg" class="msg hidden"></div>
-    <div class="complaint-form">
-      <div><label for="complaintName">اسم العميل</label><input id="complaintName" placeholder="اسم العميل"></div>
-      <div><label for="complaintPhone">رقم الهاتف</label><input id="complaintPhone" inputmode="tel" placeholder="رقم الهاتف"></div>
-      <div><label for="complaintBranch">الفرع</label><select id="complaintBranch"><option value="">اختر الفرع</option></select></div>
-      <div class="complaint-wide"><label for="complaintDescription">تفاصيل الشكوى</label><textarea id="complaintDescription" rows="3" placeholder="اكتب تفاصيل الشكوى..."></textarea></div>
-      <div class="complaint-wide"><label for="complaintResolution">ملاحظات الحل (اختياري)</label><textarea id="complaintResolution" rows="2" placeholder="الإجراء الذي تم اتخاذه"></textarea></div>
-      <button type="button" id="addComplaintBtn">تسجيل الشكوى</button>
-    </div>
-    <div id="complaintsList" class="complaints-list"><p class="muted">جاري تحميل الشكاوى...</p></div>
-    <div class="report-dialog-actions"><button type="button" id="closeComplaints" class="secondary-btn">إغلاق</button></div>
-  </div>
-</dialog>
-
-<section id="activityPanel" class="panel hidden">
-  <div class="report-heading"><div><h2>سجل نشاط المدير</h2><p class="muted">اضغط لعرض سجل عمليات الإضافة والتعديل والحذف</p></div><button type="button" id="openActivityLog" class="primary-btn">عرض سجل النشاط</button></div>
-</section>
-<dialog id="activityDialog" class="report-dialog">
-  <div class="report-dialog-card">
-    <div class="report-heading"><div><h2>سجل نشاط المدير</h2><p class="muted">تسجيل تلقائي لعمليات الإضافة والتعديل والحذف</p></div></div>
-    <div id="activityList"><p class="muted">جاري تحميل سجل النشاط...</p></div>
-    <div class="report-dialog-actions"><button type="button" id="closeActivityLog" class="secondary-btn">إغلاق</button></div>
-  </div>
-</dialog>
-
-<section class="panel">
-<h2>سجلات العملاء</h2>
-
-<div class="row date-filters">
-  <div><label for="dateFrom">من تاريخ</label><input id="dateFrom" type="date"></div>
-  <div><label for="dateTo">إلى تاريخ</label><input id="dateTo" type="date"></div>
-  <button type="button" id="clearFilters" class="light">مسح الفلاتر</button>
-</div>
-
-<div class="export-row">
-  <button type="button" class="export-btn" onclick="exportCustomersToExcel()">⬇️ تصدير النتائج إلى Excel</button>
-  <span class="muted">يتم تصدير السجلات المعروضة حسب البحث والفرع المحدد</span>
-</div>
-
-<div class="row">
-<input id="searchInput" placeholder="بحث بالاسم أو الهاتف">
-<select id="branchFilter">
-<option value="">اختر الفرع</option>
-</select>
-</div>
-<div class="records-toolbar"><p id="recordsHint" class="muted">جاهز لتحميل البيانات</p><button type="button" id="toggleCompactRecords" class="light compact-toggle" aria-pressed="true">عرض موسع</button></div>
-<div id="records"></div>
-</section>
-</div>
-
 <section id="staffDirectoryView" class="hidden">
   <section class="panel">
     <div class="report-heading">
@@ -2234,13 +2069,6 @@ textarea{min-height:88px}
 </section>
 
 </section>
-
-<div id="customerProfileModal" class="profile-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-  <section class="profile-dialog">
-    <div class="report-heading"><h2 id="profileTitle">ملف العميل</h2><button type="button" id="closeProfile" class="light close-profile">إغلاق</button></div>
-    <div id="customerProfileContent"></div>
-  </section>
-</div>
 
 <div id="staffProfileModal" class="profile-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="staffProfileTitle">
   <section class="staff-profile-dialog">
@@ -2340,13 +2168,11 @@ let isAdmin = false;
 let isOperationsManager = false;
 let isBranchManager = false;
 let currentManagerProfile = null;
-let allRecords = [];
 let deliveryRepRows = [];
 let deliveryOrderRows=[];
 let deliveryOrderRepChoices=[];
 let deliveryOrdersRealtimeChannel=null,deliveryOrdersRealtimeTimer=null;
 let deliveryTripsBoardView=false;
-let compactRecordsView = true;
 
 function showMessage(id, text, error=false) {
   const el = $(id);
@@ -2366,8 +2192,8 @@ function hideMessage(id) {
 function fillBranches() {
   branches.forEach(branch => {
   $('deliveryCashReportBranch').add(new Option(branch,branch));
-    $('branch').add(new Option(branch, branch));
-    $('branchFilter').add(new Option(branch, branch));
+
+
   });
 }
 
@@ -3690,8 +3516,8 @@ async function updateMyDeliveryOrder(id,status){if(!currentDeliveryRep)return;if
 async function completeMyDeliveryOrder(id,status,amount){try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:status,p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();await loadMyDeliveryOrders();}catch(e){alert('تعذر تحديث الطلب: '+e.message);}}
 async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)return;const raw=$('deliveryRepCollectionAmount').value.trim(),amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<0){$('deliveryRepCollectionMessage').textContent='اكتب مبلغًا صحيحًا لا يقل عن صفر.';return;}const btn=$('deliveryRepCollectionConfirm');btn.disabled=true;btn.textContent='جارٍ تسجيل التسليم...';const id=pendingRepDeliveryCompletion.id;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'delivered',p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();$('deliveryRepCollectionDialog').close();pendingRepDeliveryCompletion=null;await loadMyDeliveryOrders();}catch(e){$('deliveryRepCollectionMessage').textContent='تعذر تسجيل التسليم: '+e.message;btn.disabled=false;btn.textContent='تأكيد التحصيل والتسليم';}}function hideOperationsViews(){
  stopDeliveryRepsMapRefresh();
- ['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id)?.classList.add('hidden'));
- ['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
+ ['staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id)?.classList.add('hidden'));
+ ['staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
 }
 function openDeliveryOrders(){hideOperationsViews();$('deliveryOrdersView').classList.remove('hidden');$('deliveryOrdersNavBtn')?.classList.add('active');}
 
@@ -3704,10 +3530,10 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('welcomeText').style.color=operationsManager?'#D4AF37':'';
   $('managerRequestsOpen').classList.toggle('hidden',!admin);
   $('roleText').textContent=admin?'المدير الرئيسي - صلاحية كاملة':operationsManager?'':managerProfile?'مدير فرع: '+managerProfile.branch:'زائر - عرض فقط';
-  $('formPanel').classList.toggle('hidden',!admin); $('complaintsPanel').classList.toggle('hidden',!admin&&!operationsManager);
-  $('complaintMsg').classList.toggle('hidden',!admin); $('complaintsDialog').querySelector('.complaint-form').classList.toggle('hidden',!admin);
-  $('activityPanel').classList.toggle('hidden',!admin); $('repeatCustomersPanel').classList.toggle('hidden',!admin&&!operationsManager); $('staffAdminTools').classList.toggle('hidden',!admin);
-  $('customersNavBtn')?.classList.add('hidden'); $('inventoryNavBtn')?.classList.add('hidden'); $('customersView')?.classList.add('hidden'); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager);
+
+
+   $('staffAdminTools').classList.toggle('hidden',!admin); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager); $('inventoryNavBtn')?.classList.add('hidden');
+
   $('attendanceNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsMapNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
@@ -3726,7 +3552,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('deliveryRepRequestsPanel').classList.toggle('hidden',!admin&&!isBranchManager);
   $('newDeliveryRepBranch').disabled=isBranchManager;
   if(isBranchManager){$('newDeliveryRepBranch').innerHTML='<option value="'+escapeHTML(managerProfile.branch)+'">'+escapeHTML(managerProfile.branch)+'</option>';}
-  $('customersView').classList.toggle('hidden',isBranchManager); $('staffDirectoryView').classList.toggle('hidden',isBranchManager);
+   $('staffDirectoryView').classList.toggle('hidden',isBranchManager);
   $('attendanceView').classList.toggle('hidden',!isBranchManager);
   $('deliveryRepsView').classList.add('hidden'); $('deliveryRepsMapView').classList.add('hidden'); $('deliveryDispatchView').classList.add('hidden'); $('deliveryOrdersView').classList.add('hidden'); $('tripsView').classList.add('hidden'); $('managerAttendanceControls').classList.toggle('hidden',!isBranchManager);
   $('adminAttendanceControls').classList.toggle('hidden',!admin&&!operationsManager);
@@ -3769,618 +3595,10 @@ function selectedReportMonth() {
   return $('reportMonth').value || today().slice(0,7);
 }
 
-function renderBranchReport() {
-  const month = selectedReportMonth();
-  const counts = branches.map(name => ({
-    name,
-    count: allRecords.filter(record => record.branch === name && String(record.visit_date || '').startsWith(month)).length
-  })).sort((a,b) => b.count-a.count || a.name.localeCompare(b.name,'ar'));
-  const maxCount = Math.max(1, ...counts.map(item => item.count));
-  const total = counts.reduce((sum,item) => sum+item.count,0);
-  $('branchReportTotal').textContent = total.toLocaleString('ar-EG') + ' زيارة';
-  $('branchReport').innerHTML = counts.map((item,index) => {
-    const width = item.count ? Math.max(3, item.count / maxCount * 100) : 0;
-    return `<div class="branch-line ${item.count ? '' : 'zero'}">
-      <div class="branch-line-top"><strong>${item.count ? (index+1)+'. ' : ''}${escapeHTML(item.name)}</strong><span>${item.count.toLocaleString('ar-EG')} عميل</span></div>
-      <div class="branch-track"><div class="branch-fill" style="width:${width}%"></div></div>
-    </div>`;
-  }).join('');
-}
-
-function normalizeCustomerPhone(value) {
-  let digits=normalizeArabicDigits(String(value||'')).replace(/\D/g,'');
-  if(digits.startsWith('00')) digits=digits.slice(2);
-  if(digits.startsWith('0') && digits.length===11 && digits.startsWith('01')) return '20'+digits.slice(1);
-  if(digits.startsWith('20') && digits.length===12) return digits;
-  if(digits.length===10 && digits.startsWith('1')) return '20'+digits;
-  return digits;
-}
-
-function getRepeatCustomerGroups() {
-  const groups=new Map();
-  allRecords.forEach(record=>{
-    const key=normalizeCustomerPhone(record.phone);
-    if(!key) return;
-    if(!groups.has(key)) groups.set(key,[]);
-    groups.get(key).push(record);
-  });
-  return [...groups.entries()].filter(([,items])=>items.length>1)
-    .map(([phone,items])=>({phone,items:items.sort((a,b)=>String(b.visit_date||'').localeCompare(String(a.visit_date||'')))}))
-    .sort((a,b)=>b.items.length-a.items.length);
-}
-
-function renderRepeatCustomers() {
-  const groups=getRepeatCustomerGroups();
-  $('repeatCustomersTotal').textContent=groups.length.toLocaleString('ar-EG')+' عميل متكرر';
-  if(!groups.length) {
-    $('repeatCustomersList').innerHTML='<p class="muted">لا توجد أرقام مكررة حتى الآن.</p>';
-    return;
-  }
-  $('repeatCustomersList').innerHTML=groups.slice(0,12).map(group=>{
-    const latest=group.items[0];
-    const branchesUsed=[...new Set(group.items.map(item=>item.branch).filter(Boolean))].join('، ');
-    return `<article class="repeat-customer-item">
-      <strong>${escapeHTML(latest.customer_name||'عميل بدون اسم')}</strong>
-      <p dir="ltr" style="text-align:right">${escapeHTML(latest.phone||group.phone)}</p>
-      <p>عدد الزيارات: <b>${group.items.length.toLocaleString('ar-EG')}</b> • آخر زيارة: ${escapeHTML(latest.visit_date||'—')}</p>
-      <p>الفروع: ${escapeHTML(branchesUsed||'—')}</p>
-      <button type="button" class="light" data-repeat-phone="${escapeHTML(latest.phone||'')}">فتح سجل العميل</button>
-    </article>`;
-  }).join('');
-  $('repeatCustomersList').querySelectorAll('[data-repeat-phone]').forEach(button=>{
-    button.addEventListener('click',()=>openCustomerProfile(button.dataset.repeatPhone));
-  });
-}
-
-function renderBranchRatings() {
-  const scoreMap={'سيئ':1,'متوسط':2,'جيد':3,'ممتاز':4};
-  const fields=['food_rating','atmosphere_rating','value_rating','service_rating','cleanliness_rating'];
-  const results=branches.map(name=>{
-    const scores=[];
-    allRecords.filter(record=>record.branch===name).forEach(record=>{
-      fields.forEach(field=>{const score=scoreMap[String(record[field]||'').trim()];if(score)scores.push(score);});
-    });
-    const average=scores.length?scores.reduce((sum,value)=>sum+value,0)/scores.length:0;
-    return {name,average,count:scores.length};
-  }).sort((a,b)=>b.average-a.average||b.count-a.count||a.name.localeCompare(b.name,'ar'));
-  const rated=results.filter(item=>item.count);
-  if(!rated.length) {
-    $('branchRatingsReport').innerHTML='<p class="muted">لا توجد تقييمات مسجلة كافية لحساب أداء الفروع.</p>';
-    return;
-  }
-  $('branchRatingsReport').innerHTML=results.map((item,index)=>{
-    if(!item.count) return '';
-    const percent=item.average/4*100;
-    const status=percent>=85?'ممتاز':percent>=65?'جيد':'يحتاج إلى تحسين';
-    const statusClass=percent>=85?'':percent>=65?'mid':'low';
-    return `<div class="branch-line">
-      <div class="branch-line-top"><strong>${index+1}. ${escapeHTML(item.name)}</strong><span><b class="performance-score">${item.average.toFixed(2)} / 4</b> • ${item.count.toLocaleString('ar-EG')} تقييم</span></div>
-      <div class="branch-track"><div class="branch-fill" style="width:${percent.toFixed(1)}%"></div></div>
-      <div style="margin-top:6px"><span class="performance-status ${statusClass}">${status}</span><span class="muted"> ${percent.toFixed(0)}٪</span></div>
-    </div>`;
-  }).join('');
-}
-
-function renderMonthlyReport() {
-  const chosen = selectedReportMonth();
-  const [year,month] = chosen.split('-').map(Number);
-  const currentCount = allRecords.filter(r => String(r.visit_date || '').startsWith(chosen)).length;
-  const prevDate = new Date(year,month-2,1);
-  const prevKey = prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0');
-  const prevCount = allRecords.filter(r => String(r.visit_date || '').startsWith(prevKey)).length;
-  $('monthTotal').textContent = currentCount.toLocaleString('ar-EG');
-  $('previousMonthTotal').textContent = prevCount.toLocaleString('ar-EG');
-  $('monthChange').textContent = prevCount === 0 ? (currentCount ? 'جديد' : '0%') : ((currentCount-prevCount)/prevCount*100).toFixed(1)+'%';
-  const months = [];
-  for(let i=5;i>=0;i--){
-    const d = new Date(year,month-1-i,1);
-    const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    months.push({key,label:d.toLocaleDateString('ar-EG',{month:'short'}),count:allRecords.filter(r=>String(r.visit_date||'').startsWith(key)).length});
-  }
-  const max = Math.max(1,...months.map(x=>x.count));
-  $('monthlyChart').innerHTML = months.map(x=>`<div class="month-bar">
-    <span class="month-bar-value">${x.count.toLocaleString('ar-EG')}</span>
-    <div class="month-bar-track"><div class="month-bar-fill" style="height:${Math.max(x.count ? 3 : 0,x.count/max*100)}%"></div></div>
-    <span class="month-bar-label">${escapeHTML(x.label)}</span>
-  </div>`).join('');
-  renderBranchReport();
-  renderBranchRatings();
-}
-
-function updateStats() {
-  const total = allRecords.length;
-  const activeBranches = new Set(allRecords.map(r => r.branch).filter(Boolean)).size;
-  const todayVisits = allRecords.filter(r => r.visit_date === today()).length;
-  const audioCount = allRecords.filter(r => r.audio_path).length;
-  $('statTotal').textContent = total.toLocaleString('ar-EG');
-  $('statBranches').textContent = activeBranches.toLocaleString('ar-EG');
-  $('statToday').textContent = todayVisits.toLocaleString('ar-EG');
-  $('statAudio').textContent = audioCount.toLocaleString('ar-EG');
-  renderRepeatCustomers();
-  renderMonthlyReport();
-}
-
-
-function complaintStatusLabel(status) {
-  return status === 'resolved' ? 'تم الحل' : status === 'in_progress' ? 'قيد المتابعة' : 'جديدة';
-}
-
-async function loadComplaints() {
-  if (!isAdmin && !isOperationsManager) return;
-  const {data,error} = await db.from('customer_complaints').select('*').order('created_at',{ascending:false});
-  if (error) {
-    $('complaintsList').textContent = 'تعذر تحميل الشكاوى. تأكد من تنفيذ ملف إعداد قاعدة البيانات في Supabase. التفاصيل: '+error.message;
-    return;
-  }
-  $('complaintCount').textContent = (data || []).length.toLocaleString('ar-EG')+' شكوى';
-  if (!data?.length) {
-    $('complaintsList').innerHTML = '<p class="muted">لا توجد شكاوى مسجلة حتى الآن.</p>';
-    return;
-  }
-  $('complaintsList').innerHTML = data.map(item => `
-    <article class="complaint-card">
-      <div class="report-heading">
-        <h3>${escapeHTML(item.customer_name)}</h3>
-        <span class="status-pill ${escapeHTML(item.status)}">${complaintStatusLabel(item.status)}</span>
-      </div>
-      <div class="complaint-meta"><span>${escapeHTML(item.branch)}</span><span>${escapeHTML(item.phone || 'بدون هاتف')}</span><span>${new Date(item.created_at).toLocaleString('ar-EG')}</span></div>
-      <p>${escapeHTML(item.description)}</p>
-      ${isAdmin ? '<label>ملاحظات الحل</label><textarea data-resolution="'+item.id+'" rows="2">'+escapeHTML(item.resolution_notes || '')+'</textarea><div class="complaint-actions"><select data-status="'+item.id+'"><option value="new" '+(item.status==='new'?'selected':'')+'>جديدة</option><option value="in_progress" '+(item.status==='in_progress'?'selected':'')+'>قيد المتابعة</option><option value="resolved" '+(item.status==='resolved'?'selected':'')+'>تم الحل</option></select><button type="button" class="light" data-save-complaint="'+item.id+'">حفظ التحديث</button></div>' : '<p class="muted">ملاحظات الحل: '+escapeHTML(item.resolution_notes || 'لا توجد ملاحظات بعد')+'</p>'}
-    </article>`).join('');
-  $('complaintsList').querySelectorAll('[data-save-complaint]').forEach(btn => btn.addEventListener('click',() => updateComplaint(btn.dataset.saveComplaint)));
-}
-
-async function addComplaint() {
-  if (!isAdmin) return;
-  const customer_name = $('complaintName').value.trim();
-  const phone = $('complaintPhone').value.trim() || null;
-  const branch = $('complaintBranch').value;
-  const description = $('complaintDescription').value.trim();
-  if (!customer_name || !branch || !description) {
-    showMessage('complaintMsg','اكتب اسم العميل والفرع وتفاصيل الشكوى.',true);
-    return;
-  }
-  const {error} = await db.from('customer_complaints').insert({
-    customer_name,phone,branch,description,
-    resolution_notes:$('complaintResolution').value.trim() || null,
-    created_by:currentUser.id
-  });
-  if (error) {
-    showMessage('complaintMsg','تعذر تسجيل الشكوى. تأكد من تشغيل ملف إعداد Supabase. '+error.message,true);
-    return;
-  }
-  ['complaintName','complaintPhone','complaintDescription','complaintResolution'].forEach(id => $(id).value='');
-  $('complaintBranch').value='';
-  showMessage('complaintMsg','تم تسجيل الشكوى بنجاح.');
-  await Promise.all([loadComplaints(),loadActivity()]);
-}
-
-async function updateComplaint(id) {
-  if (!isAdmin) return;
-  const status = $('complaintsList').querySelector('[data-status="'+id+'"]').value;
-  const resolution_notes = $('complaintsList').querySelector('[data-resolution="'+id+'"]').value.trim() || null;
-  const {error} = await db.from('customer_complaints').update({status,resolution_notes}).eq('id',id);
-  if (error) {
-    alert('تعذر تحديث الشكوى: '+error.message);
-    return;
-  }
-  await Promise.all([loadComplaints(),loadActivity()]);
-}
-
-async function loadActivity() {
-  if (!isAdmin && !isOperationsManager) return;
-  const {data,error} = await db.from('admin_activity_logs').select('*').order('created_at',{ascending:false}).limit(60);
-  if (error) {
-    $('activityList').textContent = 'تعذر تحميل سجل النشاط. تأكد من تنفيذ ملف إعداد Supabase. '+error.message;
-    return;
-  }
-  if (!data?.length) {
-    $('activityList').innerHTML = '<p class="muted">لا توجد عمليات مسجلة بعد. ستظهر هنا عمليات الإضافة والتعديل والحذف.</p>';
-    return;
-  }
-  const labels = {INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'};
-  const tables = {customers:'سجلات العملاء',customer_complaints:'شكاوى العملاء'};
-  $('activityList').innerHTML = data.map(item => `
-    <div class="activity-item">
-      <strong>${labels[item.action] || escapeHTML(item.action)} — ${tables[item.table_name] || escapeHTML(item.table_name)}</strong>
-      <p>${escapeHTML(item.summary?.customer_name || 'سجل')} ${item.summary?.branch ? ' • '+escapeHTML(item.summary.branch) : ''} ${item.summary?.status ? ' • '+escapeHTML(complaintStatusLabel(item.summary.status)) : ''}</p>
-      <p>${new Date(item.created_at).toLocaleString('ar-EG')} — رقم السجل: ${escapeHTML(item.record_id || '—')}</p>
-    </div>`).join('');
-}
-
-async function loadRecords() {
-  $('recordsHint').textContent = 'جاري تحميل البيانات...';
-
-  const {data,error} = await db
-    .from('customers')
-    .select('*')
-    .order('created_at',{ascending:false});
-
-  if (error) {
-    $('recordsHint').textContent = 'تعذر تحميل السجلات';
-    $('records').textContent = error.message;
-    return;
-  }
-
-  allRecords = data || [];
-  updateStats();
-  renderRecords();
-  if (isAdmin || isOperationsManager) await Promise.all([loadComplaints(),loadActivity()]);
-}
-
-
-
-function getFilteredRecords() {
-  const query = $('searchInput').value.trim().toLowerCase();
-  const branch = $('branchFilter').value;
-  const from = $('dateFrom').value;
-  const to = $('dateTo').value;
-  if (!branch) return [];
-  return allRecords.filter(r =>
-    r.branch === branch &&
-    (!from || String(r.visit_date || '') >= from) &&
-    (!to || String(r.visit_date || '') <= to) &&
-    (!query ||
-      String(r.customer_name || '').toLowerCase().includes(query) ||
-      String(r.phone || '').toLowerCase().includes(query))
-  );
-}
-
-function openCustomerProfile(phone) {
-  const normalizedPhone = normalizeCustomerPhone(phone);
-  const history = allRecords.filter(r => normalizeCustomerPhone(r.phone) === normalizedPhone)
-    .sort((a,b) => String(b.visit_date || '').localeCompare(String(a.visit_date || '')));
-  if (!history.length) return;
-  const first = history[0];
-  $('customerProfileContent').innerHTML = `
-    <div class="profile-summary">
-      <h3>${escapeHTML(first.customer_name || 'عميل')}</h3>
-      <p>الهاتف: ${escapeHTML(first.phone)}</p>
-      <p>عدد الزيارات المسجلة: <strong>${history.length.toLocaleString('ar-EG')}</strong></p>
-    </div>
-    <h3>سجل الزيارات</h3>
-    ${history.map((r,i)=>`<div class="profile-visit">
-      <strong>زيارة ${(i+1).toLocaleString('ar-EG')} — ${escapeHTML(r.visit_date || 'بدون تاريخ')}</strong>
-      <p>الفرع: ${escapeHTML(r.branch || '—')}</p>
-      <p>التعليقات: ${escapeHTML(r.comments || 'لا توجد تعليقات')}</p>
-      ${renderRatings(r)}
-    </div>`).join('')}
-  `;
-  $('customerProfileModal').classList.remove('hidden');
-}
-function closeCustomerProfile() {
-  $('customerProfileModal').classList.add('hidden');
-}
-
-function exportCustomersToExcel() {
-  const rows = getFilteredRecords();
-
-  if (!rows.length) {
-    alert('لا توجد سجلات لتصديرها.');
-    return;
-  }
-
-  const headers = ['اسم العميل','رقم الهاتف','الفرع','تاريخ الزيارة','تقييم الطعام','تقييم الجو العام','القيمة مقابل الطعام','تقييم الخدمة','تقييم النظافة','التعليقات','مسار التسجيل الصوتي','تاريخ إضافة السجل'];
-  const fields = ['customer_name','phone','branch','visit_date','food_rating','atmosphere_rating','value_rating','service_rating','cleanliness_rating','comments','audio_path','created_at'];
-  const csvCell = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
-  const csv = [
-    headers.map(csvCell).join(','),
-    ...rows.map(record => fields.map(field => csvCell(record[field])).join(','))
-  ].join('\r\n');
-
-  const blob = new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8;'});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'Pizza-King-Morin-Customers-' + today() + '.csv';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  $('recordsHint').textContent = 'تم تجهيز تصدير ' + rows.length.toLocaleString('ar-EG') + ' سجل';
-}
-
-
-async function renderRecords() {
-  const branch = $('branchFilter').value;
-  const list = getFilteredRecords();
-  $('records').classList.toggle('compact-view', compactRecordsView);
-
-  if (!branch) {
-    $('recordsHint').textContent = 'اختر الفرع لعرض العملاء';
-    $('records').innerHTML = '<p class="muted">من فضلك اختر الفرع أولًا لعرض أسماء العملاء وسجلاتهم.</p>';
-    return;
-  }
-
-  $('recordsHint').textContent =
-    'عرض ' + list.length + ' من ' + allRecords.filter(r => r.branch === branch).length + ' سجل في الفرع المحدد';
-
-  if (!list.length) {
-    $('records').textContent = 'لا توجد سجلات مطابقة في هذا الفرع.';
-    return;
-  }
-
-  let html = '';
-  for (const r of list) {
-    let audio = '';
-    if (r.audio_path) {
-      const {data} = await db.storage.from('customer-audio').createSignedUrl(r.audio_path,3600);
-      if (data?.signedUrl) audio = `<p><a href="${data.signedUrl}" target="_blank" rel="noopener">تشغيل التسجيل الصوتي</a></p>`;
-    }
-    html += `
-      <article class="record">
-        <h3>${escapeHTML(r.customer_name)}</h3>
-        <p><span class="tag">${escapeHTML(r.branch)}</span></p>
-        <p>الهاتف: ${escapeHTML(r.phone)}</p>
-        <p>تاريخ الزيارة: ${escapeHTML(r.visit_date)}</p>
-        <p>التعليقات: ${escapeHTML(r.comments || 'لا توجد تعليقات')}</p>
-        ${renderRatings(r)}
-        ${audio}
-        <button type="button" class="light profile-btn" data-customer-phone="${escapeHTML(r.phone)}">ملف العميل وسجل زياراته</button>
-        ${isAdmin ? `
-          <button class="light" onclick="editRecord('${escapeHTML(r.id)}')">تعديل</button>
-          <button class="danger" onclick="deleteRecord('${escapeHTML(r.id)}')">حذف</button>
-        ` : ''}
-      </article>`;
-  }
-  $('records').innerHTML = html;
-  $('records').querySelectorAll('.profile-btn').forEach(btn => {
-    btn.addEventListener('click', () => openCustomerProfile(btn.dataset.customerPhone));
-  });
-}
-
-function renderRatings(record) {
-  const items = [['الطعام',record.food_rating],['الجو العام',record.atmosphere_rating],['القيمة مقابل الطعام',record.value_rating],['الخدمة',record.service_rating],['النظافة',record.cleanliness_rating]].filter(item => item[1]);
-  return items.length ? '<div class="rating-summary">' + items.map(([label,value]) => '<span class="rating-chip">' + escapeHTML(label) + ': ' + escapeHTML(value) + '</span>').join('') + '</div>' : '';
-}
-function normalizeArabicDigits(value) { return String(value || '').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
-function normalizeOCRText(value) { return normalizeArabicDigits(value).replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'').toLowerCase(); }
-function scanDateFromText(text) {
-  const value=normalizeArabicDigits(text); let m=value.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\b/);
-  if(m){const d=+m[1],mo=+m[2],y=+m[3];if(d>=1&&d<=31&&mo>=1&&mo<=12)return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
-  m=value.match(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/); if(m)return m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0'); return '';
-}
-function extractCardRatings(text) {
-  const lines=normalizeOCRText(text).split(/\n+/).map(x=>x.trim()).filter(Boolean);
-  const fields=[['foodRating',['الطعام','food','meal']],['atmosphereRating',['الجو العام','الاجواء','الجو','atmosphere','ambience']],['valueRating',['القيمه مقابل الطعام','القيمه','value for money','value']],['serviceRating',['الخدمه','service']],['cleanlinessRating',['النظافه','cleanliness','clean']]];
-  const ratings=['ممتاز','جيد','متوسط','سيئ']; const en=[['excellent','ممتاز'],['very good','ممتاز'],['good','جيد'],['average','متوسط'],['medium','متوسط'],['poor','سيئ'],['bad','سيئ']];
-  for(const [id,keys] of fields){for(let i=0;i<lines.length;i++){if(!keys.some(k=>lines[i].includes(normalizeOCRText(k))))continue;const near=lines.slice(i,Math.min(lines.length,i+3)).join(' ');const ar=ratings.find(v=>near.includes(normalizeOCRText(v)));const eng=en.find(([k])=>near.includes(k));if(ar||eng){$(id).value=ar||eng[1];break;}}}
-}
-let cardOcrWorkerPromise = null;
-
-async function prepareCardImage(file) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext('2d', {willReadFrequently:true});
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
-  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const pixels = frame.data;
-  for (let i = 0; i < pixels.length; i += 4) {
-    const gray = 0.299 * pixels[i] + 0.587 * pixels[i+1] + 0.114 * pixels[i+2];
-    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.28 + 140));
-    pixels[i] = pixels[i+1] = pixels[i+2] = enhanced;
-  }
-  ctx.putImageData(frame, 0, 0);
-  return canvas;
-}
-
-async function getCardOcrWorker() {
-  if (!cardOcrWorkerPromise) {
-    cardOcrWorkerPromise = Tesseract.createWorker('ara+eng', 1, {
-      logger: m => {
-        if (m.status === 'recognizing text' && Number.isFinite(m.progress)) {
-          $('ocrProgressBar').style.width = Math.max(4, Math.round(m.progress * 100)) + '%';
-          $('ocrStatus').textContent = 'جاري قراءة الكارت: ' + Math.round(m.progress * 100) + '٪';
-        } else if (m.status === 'loading language traineddata') {
-          $('ocrStatus').textContent = 'تجهيز محرك القراءة لأول مرة...';
-        }
-      }
-    }).then(async worker => {
-      await worker.setParameters({
-        tessedit_pageseg_mode: '6',
-        preserve_interword_spaces: '1'
-      });
-      return worker;
-    }).catch(error => {
-      cardOcrWorkerPromise = null;
-      throw error;
-    });
-  }
-  return cardOcrWorkerPromise;
-}
-
-async function scanCustomerCard() {
-  if (!isAdmin) return;
-  const file = $('cameraCard').files[0] || $('cardImage').files[0];
-  if (!file) { showMessage('formMsg','اختار صورة الكارت أولًا.',true); return; }
-  if (!window.Tesseract) {
-    $('ocrStatus').textContent = 'تعذر تحميل أداة قراءة الصور. حدّث الصفحة وحاول مرة أخرى.';
-    return;
-  }
-  $('scanCardBtn').disabled = true;
-  $('ocrProgress').classList.remove('hidden');
-  $('ocrProgressBar').style.width = '2%';
-  $('ocrStatus').textContent = 'جاري تجهيز الصورة...';
-  try {
-    const image = await prepareCardImage(file);
-    const worker = await getCardOcrWorker();
-    $('ocrStatus').textContent = 'جاري تحليل النص...';
-    const result = await worker.recognize(image);
-    const text = result.data.text || '';
-    const normalized = normalizeOCRText(text);
-    const branch = branches.find(b => normalized.includes(normalizeOCRText(b)));
-    if (branch) $('branch').value = branch;
-    const date = scanDateFromText(text);
-    if (date) $('visitDate').value = date;
-    const groups = normalizeArabicDigits(text).match(/(?:\+?\d[\d\s()-]{7,}\d)/g) || [];
-    const phone = groups.map(v => v.replace(/\D/g,'')).filter(v => v.length >= 8 && v.length <= 15).sort((a,b) => b.length-a.length)[0];
-    if (phone) $('phone').value = phone;
-    extractCardRatings(text);
-    $('ocrProgressBar').style.width = '100%';
-    const found = [branch, date, phone].filter(Boolean).length;
-    $('ocrStatus').textContent = found
-      ? 'تمت القراءة والعثور على ' + found + ' من 3 بيانات أساسية. راجعها قبل الحفظ.'
-      : 'لم أتعرف بوضوح على البيانات. جرّب صورة أوضح أو أدخلها يدويًا.';
-  } catch (e) {
-    $('ocrStatus').textContent = 'حدثت مشكلة أثناء قراءة الصورة. جرّب صورة أوضح. ' + (e.message || '');
-  } finally {
-    $('scanCardBtn').disabled = false;
-  }
-}
-
-function setRegistrationSection(id,open) {
-  const panel=$(id);
-  const button=document.querySelector('[data-registration-toggle="'+id+'"]');
-  if(!panel||!button)return;
-  panel.classList.toggle('hidden',!open);
-  button.setAttribute('aria-expanded',String(open));
-  const title=button.textContent.replace(/^[＋−]\s*/,'');
-  button.textContent=(open?'− ':'＋ ')+title;
-}
-function closeRegistrationSections() {
-  ['customerFields','ratingFields','notesFields'].forEach(id=>setRegistrationSection(id,false));
-}
-
-function resetForm() {
-  $('editId').value = '';
-  $('customerName').value = '';
-  ['foodRating','atmosphereRating','valueRating','serviceRating','cleanlinessRating'].forEach(id => $(id).value = '');
-  $('cardImage').value = '';
-  $('cameraCard').value = '';
-  $('ocrStatus').textContent = 'يمكنك أيضًا إدخال البيانات يدويًا.';
-  $('ocrProgress').classList.add('hidden');
-  $('phone').value = '';
-  $('branch').value = '';
-  $('visitDate').value = today();
-$('deliveryCashReportFrom').value=today();$('deliveryCashReportTo').value=today();
-  $('comments').value = '';
-  $('audioFile').value = '';
-  $('formTitle').textContent = 'إضافة سجل عميل';
-  $('saveBtn').textContent = 'حفظ السجل';
-  hideMessage('formMsg');
-  closeRegistrationSections();
-  if ($('customerFormDialog').open) $('customerFormDialog').close();
-}
-
-async function saveRecord() {
-  if (!isAdmin) return;
-
-  hideMessage('formMsg');
-
-  const name = $('customerName').value.trim();
-  const phone = $('phone').value.trim();
-  const branch = $('branch').value;
-  const date = $('visitDate').value;
-  const id = $('editId').value;
-
-  if (!name || !phone || !branch || !date) {
-    showMessage('formMsg','أكمل الاسم والهاتف والفرع والتاريخ.',true);
-    return;
-  }
-
-  if (!id) {
-    const normalized=normalizeCustomerPhone(phone);
-    const matches=allRecords.filter(record=>normalizeCustomerPhone(record.phone)===normalized);
-    if(matches.length) {
-      const uniqueVisits=matches.length;
-      const confirmed=confirm('تنبيه: رقم الهاتف مسجل من قبل باسم '+(matches[0].customer_name||'عميل')+'، وله '+uniqueVisits+' سجل سابق. هل تريد إضافة زيارة جديدة لهذا العميل؟');
-      if(!confirmed) return;
-    }
-  }
-
-  let audioPath = null;
-  const file = $('audioFile').files[0];
-
-  if (file) {
-    const safeName = file.name.replace(/[^\w.-]/g,'_');
-    audioPath = currentUser.id + '/' + Date.now() + '_' + safeName;
-
-    const {error} = await db.storage
-      .from('customer-audio')
-      .upload(audioPath,file);
-
-    if (error) {
-      showMessage('formMsg','تعذر رفع التسجيل: '+error.message,true);
-      return;
-    }
-  }
-
-  const payload = {
-    customer_name:name,
-    phone:phone,
-    branch:branch,
-    visit_date:date,
-    comments:$('comments').value.trim() || null,
-    food_rating:$('foodRating').value || null,
-    atmosphere_rating:$('atmosphereRating').value || null,
-    value_rating:$('valueRating').value || null,
-    service_rating:$('serviceRating').value || null,
-    cleanliness_rating:$('cleanlinessRating').value || null
-  };
-
-  if (audioPath) payload.audio_path = audioPath;
-  if (!id) payload.created_by = currentUser.id;
-
-  const result = id
-    ? await db.from('customers').update(payload).eq('id',id)
-    : await db.from('customers').insert(payload);
-
-  if (result.error) {
-    showMessage('formMsg','تعذر حفظ السجل: '+result.error.message,true);
-    return;
-  }
-
-  showMessage('formMsg','تم حفظ السجل بنجاح.');
-  resetForm();
-  await loadRecords();
-}
-
-function editRecord(id) {
-  if (!isAdmin) return;
-
-  const r = allRecords.find(x => String(x.id) === String(id));
-  if (!r) return;
-
-  $('editId').value = r.id;
-  $('customerName').value = r.customer_name || '';
-  $('phone').value = r.phone || '';
-  $('branch').value = r.branch || '';
-  $('visitDate').value = r.visit_date || today();
-  $('comments').value = r.comments || '';
-  $('foodRating').value = r.food_rating || '';
-  $('atmosphereRating').value = r.atmosphere_rating || '';
-  $('valueRating').value = r.value_rating || '';
-  $('serviceRating').value = r.service_rating || '';
-  $('cleanlinessRating').value = r.cleanliness_rating || '';
-  $('formTitle').textContent = 'تعديل سجل عميل';
-  $('saveBtn').textContent = 'حفظ التعديلات';
-  ['customerFields','ratingFields','notesFields'].forEach(section=>setRegistrationSection(section,true));
-  $('customerFormDialog').showModal();
-}
-
-async function deleteRecord(id) {
-  if (!isAdmin) return;
-  if (!confirm('هل أنت متأكد من حذف السجل؟')) return;
-
-  const {error} = await db.from('customers').delete().eq('id',id);
-
-  if (error) {
-    alert('تعذر الحذف: '+error.message);
-    return;
-  }
-
-  await loadRecords();
-}
-
-
 let allBranchStaff = [];
 
 function openInventoryView(){hideOperationsViews();$('inventoryView')?.classList.remove('hidden');$('inventoryNavBtn')?.classList.add('active');}
-function showDirectoryView(view){hideOperationsViews();const staff=view==='staff';$(staff?'staffDirectoryView':'customersView').classList.remove('hidden');$(staff?'staffNavBtn':'customersNavBtn')?.classList.add('active');if(staff&&currentUser)loadBranchStaff();}
+function showDirectoryView(view){if(view!=='staff')return;hideOperationsViews();$('staffDirectoryView').classList.remove('hidden');$('staffNavBtn')?.classList.add('active');if(currentUser)loadBranchStaff();}
 
 function normalizeStaffPhone(value) {
   let digits = normalizeArabicDigits(String(value || '')).replace(/[^0-9]/g,'');
@@ -4697,66 +3915,14 @@ $('attendanceRecords').addEventListener('click',async e=>{
  await loadAdminAttendance();
 });
 $('logoutBtn').addEventListener('click',logout);
-$('refreshBtn').addEventListener('click',async()=>{await loadRecords();await loadBranchStaff();});
-$('scanCardBtn').addEventListener('click',scanCustomerCard);
-$('clearCardBtn').addEventListener('click',()=>{$('cardImage').value='';$('cameraCard').value='';$('ocrStatus').textContent='تم مسح الصورة. يمكنك اختيار صورة أخرى.';$('ocrProgress').classList.add('hidden');});
-$('saveBtn').addEventListener('click',saveRecord);
-$('cancelEdit').addEventListener('click',resetForm);
-$('openCustomerForm').addEventListener('click',()=>{resetForm();$('customerFormDialog').showModal();});
-$('closeCustomerForm').addEventListener('click',resetForm);
-$('customerFormDialog').addEventListener('click',event=>{if(event.target === $('customerFormDialog')) resetForm();});
-$('searchInput').addEventListener('input',renderRecords);
-$('branchFilter').addEventListener('change',renderRecords);
-
+$('refreshBtn').addEventListener('click',()=>location.reload());
 fillBranches();
 branches.forEach(branch => {
   $('managerRequestBranch').add(new Option(branch,branch));
   $('attendanceBranchFilter').add(new Option(branch,branch));
-  $('complaintBranch').add(new Option(branch,branch));
   $('staffBranch').add(new Option(branch,branch));
   $('staffBranchFilter').add(new Option(branch,branch));
 });
-$('addComplaintBtn').addEventListener('click',addComplaint);
-$('visitDate').value = today();
-
-$('openBranchRatings').addEventListener('click',()=> $('branchRatingsDialog').showModal());
-$('closeBranchRatings').addEventListener('click',()=> $('branchRatingsDialog').close());
-$('branchRatingsDialog').addEventListener('click',event=>{
-  if(event.target === $('branchRatingsDialog')) $('branchRatingsDialog').close();
-});
-$('openBranchReport').addEventListener('click',()=> $('branchReportDialog').showModal());
-$('closeBranchReport').addEventListener('click',()=> $('branchReportDialog').close());
-$('branchReportDialog').addEventListener('click',event=>{
-  if(event.target === $('branchReportDialog')) $('branchReportDialog').close();
-});
-
-$('openActivityLog').addEventListener('click',()=> $('activityDialog').showModal());
-$('closeActivityLog').addEventListener('click',()=> $('activityDialog').close());
-$('activityDialog').addEventListener('click',event=>{
-  if(event.target === $('activityDialog')) $('activityDialog').close();
-});
-$('openComplaints').addEventListener('click',()=> $('complaintsDialog').showModal());
-$('closeComplaints').addEventListener('click',()=> $('complaintsDialog').close());
-$('complaintsDialog').addEventListener('click',event=>{
-  if(event.target === $('complaintsDialog')) $('complaintsDialog').close();
-});
-$('openMonthlyReport').addEventListener('click',()=> $('monthlyReportDialog').showModal());
-$('closeMonthlyReport').addEventListener('click',()=> $('monthlyReportDialog').close());
-$('monthlyReportDialog').addEventListener('click',event=>{
-  if(event.target === $('monthlyReportDialog')) $('monthlyReportDialog').close();
-});
-
-$('reportMonth').value = today().slice(0,7);
-$('reportMonth').addEventListener('change',renderMonthlyReport);
-['dateFrom','dateTo'].forEach(id => $(id).addEventListener('change',renderRecords));
-$('clearFilters').addEventListener('click',() => {
-  $('searchInput').value = '';
-  $('branchFilter').value = '';
-  $('dateFrom').value = '';
-  $('dateTo').value = '';
-  renderRecords();
-});
-$('customersNavBtn')?.addEventListener('click',()=>showDirectoryView('customers'));
 $('inventoryNavBtn')?.addEventListener('click',openInventoryView);
 $('staffNavBtn')?.addEventListener('click',()=>showDirectoryView('staff'));
 $('staffSearch').addEventListener('input',renderBranchStaff);
@@ -4770,19 +3936,10 @@ $('addStaffBtn').addEventListener('click',()=>{
 $('saveStaffBtn').addEventListener('click',saveBranchStaff);
 $('cancelStaffBtn').addEventListener('click',resetBranchStaffForm);
 
-$('toggleCompactRecords').addEventListener('click', () => {
-  compactRecordsView = !compactRecordsView;
-  $('records').classList.toggle('compact-view', compactRecordsView);
-  $('toggleCompactRecords').textContent = compactRecordsView ? 'عرض موسع' : 'عرض مضغوط';
-  $('toggleCompactRecords').setAttribute('aria-pressed', String(compactRecordsView));
-});
-$('closeProfile').addEventListener('click',closeCustomerProfile);
+
 $('closeStaffProfile').addEventListener('click',closeStaffProfile);
 $('staffProfileModal').addEventListener('click',event => {
   if(event.target === $('staffProfileModal')) closeStaffProfile();
-});
-$('customerProfileModal').addEventListener('click',event => {
-  if(event.target === $('customerProfileModal')) closeCustomerProfile();
 });
 
 if (window.DELIVERY_APP_MODE) {
