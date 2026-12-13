@@ -3683,8 +3683,8 @@ async function decideDeliveryCashHandover(id,decision){const note=prompt(decisio
 async function loadMyDeliveryOrders(){if(!currentDeliveryRep)return;const host=$('deliveryRepOrdersList'),button=$('deliveryRepOrdersRefresh');if(button){button.disabled=true;button.textContent='جارٍ التحديث...';}try{const q=await db.from('delivery_orders').select('*').eq('assigned_rep_user_id',currentDeliveryRep.user_id).in('status',['assigned','accepted','picked_up']).order('created_at',{ascending:true});if(q.error)throw q.error;const rows=q.data||[];if($('deliveryRepOrdersCount'))$('deliveryRepOrdersCount').textContent='('+rows.length+')';host.innerHTML=rows.length?rows.map(o=>deliveryOrderCard(o,true)).join(''):'<p class="muted">لا توجد طلبات مسندة إليك حاليًا.</p>';if($('deliveryRepOrdersUpdated'))$('deliveryRepOrdersUpdated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});await loadMyDeliveryCash();}catch(e){host.textContent='تعذر تحميل الطلبات: '+e.message;}finally{if(button){button.disabled=false;button.textContent='تحديث الطلبات';}}}
 let pendingRepDeliveryCompletion=null;
 async function updateMyDeliveryOrder(id,status){if(!currentDeliveryRep)return;if(status==='delivered'){try{const q=await db.from('delivery_orders').select('payment_method,total_amount').eq('id',id).eq('assigned_rep_user_id',currentDeliveryRep.user_id).maybeSingle();if(q.error)throw q.error;if(!q.data)throw new Error('الطلب غير موجود أو لم يعد مسندًا إليك.');if(q.data.payment_method==='cash'){pendingRepDeliveryCompletion={id,expected:Number(q.data.total_amount||0)};$('deliveryRepCollectionExpected').textContent=money(q.data.total_amount)+' ج.م';$('deliveryRepCollectionAmount').value=Number(q.data.total_amount||0).toFixed(2);$('deliveryRepCollectionMessage').textContent='';$('deliveryRepCollectionConfirm').disabled=false;$('deliveryRepCollectionConfirm').textContent='تأكيد التحصيل والتسليم';$('deliveryRepCollectionDialog').showModal();return;} }catch(e){alert('تعذر تجهيز تأكيد التسليم: '+e.message);return;}}await completeMyDeliveryOrder(id,status,null);}
-async function completeMyDeliveryOrder(id,status,amount){try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:status,p_collected_amount:amount});if(q.error)throw q.error;await loadMyDeliveryOrders();}catch(e){alert('تعذر تحديث الطلب: '+e.message);}}
-async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)return;const raw=$('deliveryRepCollectionAmount').value.trim(),amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<0){$('deliveryRepCollectionMessage').textContent='اكتب مبلغًا صحيحًا لا يقل عن صفر.';return;}const btn=$('deliveryRepCollectionConfirm');btn.disabled=true;btn.textContent='جارٍ تسجيل التسليم...';const id=pendingRepDeliveryCompletion.id;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'delivered',p_collected_amount:amount});if(q.error)throw q.error;$('deliveryRepCollectionDialog').close();pendingRepDeliveryCompletion=null;await loadMyDeliveryOrders();}catch(e){$('deliveryRepCollectionMessage').textContent='تعذر تسجيل التسليم: '+e.message;btn.disabled=false;btn.textContent='تأكيد التحصيل والتسليم';}}function openDeliveryOrders(){stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','tripsView','inventoryView'].forEach(id=>$(id).classList.add('hidden'));$('deliveryOrdersView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('deliveryOrdersNavBtn')?.classList.add('active');}
+async function completeMyDeliveryOrder(id,status,amount){try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:status,p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();await loadMyDeliveryOrders();}catch(e){alert('تعذر تحديث الطلب: '+e.message);}}
+async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)return;const raw=$('deliveryRepCollectionAmount').value.trim(),amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<0){$('deliveryRepCollectionMessage').textContent='اكتب مبلغًا صحيحًا لا يقل عن صفر.';return;}const btn=$('deliveryRepCollectionConfirm');btn.disabled=true;btn.textContent='جارٍ تسجيل التسليم...';const id=pendingRepDeliveryCompletion.id;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'delivered',p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();$('deliveryRepCollectionDialog').close();pendingRepDeliveryCompletion=null;await loadMyDeliveryOrders();}catch(e){$('deliveryRepCollectionMessage').textContent='تعذر تسجيل التسليم: '+e.message;btn.disabled=false;btn.textContent='تأكيد التحصيل والتسليم';}}function openDeliveryOrders(){stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','tripsView','inventoryView'].forEach(id=>$(id).classList.add('hidden'));$('deliveryOrdersView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('deliveryOrdersNavBtn')?.classList.add('active');}
 function openTrips(){stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','inventoryView'].forEach(id=>$(id).classList.add('hidden'));$('tripsView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('tripsNavBtn')?.classList.add('active');startDeliveryOrdersRealtime();loadDeliveryOrders();}
 
 async function showApp(user,admin,managerProfile=null,operationsManager=false) {
@@ -4563,8 +4563,41 @@ function openDeliveryRepRecovery(){
  $('deliveryRepRecoveryMessage').textContent='تم التحقق من رابط الاستعادة. عيّن كلمة المرور الجديدة.';
  if(!$('deliveryRepRecoveryDialog').open)$('deliveryRepRecoveryDialog').showModal();
 }
+let calvonBusinessSyncChannel=null,calvonBusinessSyncTimer=null,calvonBusinessSyncBusy=false;
+async function syncCalvonBusinessOrders(){
+ if(calvonBusinessSyncBusy)return;calvonBusinessSyncBusy=true;
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return;
+  const response=await fetch('https://mkcxwkpspirazwujlwul.supabase.co/functions/v1/sync-operations-order-metrics',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':'sb_publishable_-W0kJyrPdLMOQW9HCrW1xQ_YKkW1FCY','Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({action:'sync'})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.error)throw new Error(result.error||'Business sync failed');
+  if(result.unlinked_reps>0)console.info('CALVON BUSINESS: يوجد مندوبون لم يتم ربطهم ماليًا بمعرّفهم التشغيلي بعد.',result.unlinked_reps);
+  console.info('CALVON BUSINESS order sync:',result.synced_orders||0,'delivered orders');
+ }catch(error){console.warn('CALVON BUSINESS order sync:',error.message||error);}
+ finally{calvonBusinessSyncBusy=false;}
+}
+function startCalvonBusinessOrderSync(){
+ if(calvonBusinessSyncChannel){db.removeChannel(calvonBusinessSyncChannel);calvonBusinessSyncChannel=null;}
+ if(calvonBusinessSyncTimer)clearInterval(calvonBusinessSyncTimer);
+ syncCalvonBusinessOrders();
+ calvonBusinessSyncChannel=db.channel('calvon-business-order-sync')
+  .on('postgres_changes',{event:'*',schema:'public',table:'delivery_orders'},()=>{
+   clearTimeout(window.calvonBusinessSyncDebounce);
+   window.calvonBusinessSyncDebounce=setTimeout(syncCalvonBusinessOrders,1800);
+  }).subscribe();
+ calvonBusinessSyncTimer=setInterval(syncCalvonBusinessOrders,180000);
+}
+function stopCalvonBusinessOrderSync(){
+ if(calvonBusinessSyncChannel){db.removeChannel(calvonBusinessSyncChannel);calvonBusinessSyncChannel=null;}
+ if(calvonBusinessSyncTimer){clearInterval(calvonBusinessSyncTimer);calvonBusinessSyncTimer=null;}
+}
 db.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'&&session)openDeliveryRepRecovery();
+ if(session)startCalvonBusinessOrderSync();else stopCalvonBusinessOrderSync();
 });
 db.auth.getSession().then(({data})=>{
  if(data?.session&&/type=recovery/i.test(window.location.hash))openDeliveryRepRecovery();
