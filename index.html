@@ -2640,15 +2640,17 @@ async function submitDeliveryRepRegistration(){
 async function loadDeliveryRepRequests(){
  const host=$('deliveryRepRequestsList');
  if(!isAdmin&&!isBranchManager){$('deliveryRepRequestsPanel').classList.add('hidden');return;}
- host.innerHTML='<p class="muted">جارٍ تحميل الطلبات...</p>';
+ host.innerHTML='<p class="muted">جارٍ تحميل الملفات والطلبات...</p>';
  try{
   const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('انتهت جلسة المدير.');
   const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'list'})});
-  const result=await response.json().catch(()=>({}));if(!response.ok||result.error)throw new Error(result.error||'تعذر تحميل الطلبات.');
-  const requests=result.requests||[];
-  if(!requests.length){host.innerHTML='<p class="muted">لا توجد طلبات معلقة حالياً.</p>';return;}
-  host.innerHTML=requests.map(item=>'<article class="complaint-card"><h3>'+escapeHTML(item.full_name)+'</h3><p>اسم المستخدم: <b>'+escapeHTML(item.username)+'</b></p><p>الهاتف: '+escapeHTML(item.phone)+'</p><p>الفرع: <b>'+escapeHTML(item.branch)+'</b></p><p>تاريخ الطلب: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p><div class="row"><button type="button" class="delivery-rep-approve-btn" data-user-id="'+escapeHTML(item.user_id)+'">موافقة وتفعيل</button><button type="button" class="delivery-rep-reject-btn secondary" data-user-id="'+escapeHTML(item.user_id)+'">رفض الطلب</button></div></article>').join('');
- }catch(error){host.innerHTML='<p>'+escapeHTML(error.message||'تعذر تحميل الطلبات.')+'</p>';}
+  const result=await response.json().catch(()=>({}));if(!response.ok||result.error)throw new Error(result.error||'تعذر تحميل الملفات.');
+  const requests=result.requests||[],invites=result.invites||[];
+  if(!requests.length&&!invites.length){host.innerHTML='<p class="muted">لا توجد ملفات أو طلبات معلقة حالياً.</p>';return;}
+  const inviteHtml=invites.map(item=>'<article class="complaint-card"><h3>'+escapeHTML(item.full_name)+'</h3><p>الهاتف: '+escapeHTML(item.phone||'—')+'</p><p>الفرع: <b>'+escapeHTML(item.branch)+'</b></p><p><span class="status-pill">بانتظار تسجيل المندوب</span></p><p>تاريخ إنشاء الملف: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p></article>').join('');
+  const requestHtml=requests.map(item=>'<article class="complaint-card"><h3>'+escapeHTML(item.full_name)+'</h3><p>اسم المستخدم: <b>'+escapeHTML(item.username)+'</b></p><p>الهاتف: '+escapeHTML(item.phone)+'</p><p>الفرع: <b>'+escapeHTML(item.branch)+'</b></p><p><span class="status-pill">بانتظار موافقة الإدارة</span></p><p>تاريخ الطلب: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p><div class="row"><button type="button" class="delivery-rep-approve-btn" data-user-id="'+escapeHTML(item.user_id)+'">موافقة وتفعيل</button><button type="button" class="delivery-rep-reject-btn secondary" data-user-id="'+escapeHTML(item.user_id)+'">رفض الطلب</button></div></article>').join('');
+  host.innerHTML=(invites.length?'<h3>ملفات جديدة — بانتظار التسجيل</h3>':'')+inviteHtml+(requests.length?'<h3>طلبات التسجيل — بانتظار الاعتماد</h3>':'')+requestHtml;
+ }catch(error){host.innerHTML='<p>'+escapeHTML(error.message||'تعذر تحميل الملفات.')+'</p>';}
 }
 async function reviewDeliveryRepRequest(userId,decision){
  if(!userId||(!isAdmin&&!isBranchManager))return;
@@ -4171,7 +4173,9 @@ $('installDeliveryAppBtn').addEventListener('click',()=>{
 });
 $('deliveryRepRegisterBtn').addEventListener('click',()=>{
  $('deliveryRepRegisterMessage').textContent='';
- $('deliveryRepRegisterBranch').innerHTML='<option value="">اختر الفرع</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');
+ $('deliveryRepRegisterCode').value='';
+ $('deliveryRepRegisterUsername').value='';
+ $('deliveryRepRegisterPassword').value='';
  $('deliveryRepRegisterDialog').showModal();
 });
 $('deliveryRepRegisterClose').addEventListener('click',()=>$('deliveryRepRegisterDialog').close());
