@@ -1,11 +1,11 @@
-const CACHE_NAME = 'pkm-app-shell-v4';
+const CACHE_NAME = 'calvon-operations-shell-v5';
 const APP_SHELL = [
   '/',
   '/?app=delivery',
   '/manifest.webmanifest',
   '/manifest-delivery.webmanifest',
-  '/icons/app-icon.svg',
-  '/icons/delivery-icon.svg'
+  '/icons/calvon-app-icon.svg',
+  '/icons/calvon-cv-mark.svg'
 ];
 
 self.addEventListener('install', event => {
@@ -56,12 +56,12 @@ self.addEventListener('fetch', event => {
 
 self.addEventListener('push', event => {
   let payload = {};
-  try { payload = event.data ? event.data.json() : {}; } catch { payload = { title: 'Pizza King & Morin', body: event.data?.text() || 'لديك تحديث جديد في طلبات الدليفري.' }; }
-  event.waitUntil(self.registration.showNotification(payload.title || 'Pizza King & Morin', {
+  try { payload = event.data ? event.data.json() : {}; } catch { payload = { title: 'CALVON OPERATIONS', body: event.data?.text() || 'لديك تحديث جديد في طلبات الدليفري.' }; }
+  event.waitUntil(self.registration.showNotification(payload.title || 'CALVON OPERATIONS', {
     body: payload.body || 'لديك تحديث جديد في طلبات الدليفري.',
-    icon: '/icons/app-icon-192.png',
-    badge: '/icons/app-icon-192.png',
-    tag: payload.tag || 'pkm-delivery-update',
+    icon: '/icons/calvon-app-icon.svg',
+    badge: '/icons/calvon-app-icon.svg',
+    tag: payload.tag || 'calvon-delivery-update',
     renotify: true,
     data: { url: payload.url || '/?view=delivery-orders' },
     dir: 'rtl',
