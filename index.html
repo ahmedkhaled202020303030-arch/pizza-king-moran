@@ -4711,3 +4711,71 @@ button,input,select,textarea{font-family:inherit!important}
   font-family:"Cormorant Garamond",Georgia,serif!important;
 }
 </style>
+
+
+<style id="calvon-operations-expandable-panels">
+/* CALVON BUSINESS-style compact expandable section cards */
+#appPanel .panel:not(#inventoryView):not(.login-card){
+  padding:10px 12px!important;margin-bottom:9px!important;border-radius:14px!important;
+}
+#appPanel .calvon-panel-toggle{
+  width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:9px 11px!important;margin:0!important;text-align:right;
+  color:#f1dfbd!important;background:linear-gradient(110deg,#c9a8751f,#ffffff03)!important;
+  border:1px solid #c9a87545!important;border-radius:10px!important;
+  font-size:13px!important;font-weight:800!important;box-shadow:none!important;
+}
+#appPanel .calvon-panel-toggle:active{transform:scale(.995)}
+#appPanel .calvon-panel-toggle-label{display:flex;align-items:center;gap:9px;min-width:0}
+#appPanel .calvon-panel-toggle-label:before{content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#c9a875;box-shadow:0 0 9px #c9a87588}
+#appPanel .calvon-panel-toggle-icon{color:#c9a875;font-size:18px;line-height:1;transition:transform .2s}
+#appPanel .panel.calvon-is-collapsed>.calvon-panel-content{display:none!important}
+#appPanel .panel.calvon-is-collapsed>.calvon-panel-toggle .calvon-panel-toggle-icon{transform:rotate(0)}
+#appPanel .panel:not(.calvon-is-collapsed)>.calvon-panel-toggle .calvon-panel-toggle-icon{transform:rotate(180deg)}
+#appPanel .calvon-panel-content{padding:12px 2px 2px;min-width:0}
+#appPanel .calvon-panel-content>.calvon-original-heading{display:none!important}
+@media(max-width:560px){
+ #appPanel .panel:not(#inventoryView):not(.login-card){padding:8px 9px!important;margin-bottom:8px!important}
+ #appPanel .calvon-panel-toggle{min-height:42px;padding:8px 10px!important;font-size:12px!important}
+ #appPanel .calvon-panel-content{padding:9px 1px 1px}
+}
+</style>
+<script id="calvon-operations-expandable-panels-script">
+(function(){
+ function prepareExpandablePanels(){
+  document.querySelectorAll('#appPanel .panel:not(#inventoryView):not(.login-card)').forEach(function(panel){
+   if(panel.dataset.calvonExpandableReady==='1')return;
+   if(panel.closest('dialog'))return;
+   if(panel.parentElement && panel.parentElement.closest('.panel'))return;
+   var heading=panel.querySelector(':scope > h2, :scope > .report-heading h2, :scope > .section-title h2, :scope > .inventory-head h2');
+   var title=heading && heading.textContent.trim();
+   if(!title){
+    var view=panel.closest('[id$="View"]');
+    title=(view && view.id.replace(/View$/,'').replace(/([A-Z])/g,' $1').trim())||'تفاصيل القسم';
+   }
+   var toggle=document.createElement('button');
+   toggle.type='button';toggle.className='calvon-panel-toggle';
+   toggle.setAttribute('aria-expanded','false');
+   toggle.innerHTML='<span class="calvon-panel-toggle-label"></span><span class="calvon-panel-toggle-icon" aria-hidden="true">⌄</span>';
+   toggle.querySelector('.calvon-panel-toggle-label').textContent=title;
+   var content=document.createElement('div');content.className='calvon-panel-content';
+   while(panel.firstChild)content.appendChild(panel.firstChild);
+   if(heading)heading.classList.add('calvon-original-heading');
+   panel.append(toggle,content);
+   panel.classList.add('calvon-is-collapsed');
+   panel.dataset.calvonExpandableReady='1';
+   toggle.addEventListener('click',function(){
+    var open=panel.classList.toggle('calvon-is-collapsed')===false;
+    toggle.setAttribute('aria-expanded',String(open));
+   });
+   if(heading && window.MutationObserver){
+    new MutationObserver(function(){var label=toggle.querySelector('.calvon-panel-toggle-label');if(label)label.textContent=heading.textContent.trim()||title;}).observe(heading,{childList:true,subtree:true,characterData:true});
+   }
+  });
+ }
+ prepareExpandablePanels();
+ if(window.MutationObserver){
+  new MutationObserver(function(){prepareExpandablePanels();}).observe(document.getElementById('appPanel')||document.body,{childList:true,subtree:true});
+ }
+})();
+</script>
