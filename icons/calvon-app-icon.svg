@@ -1,19 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CALVON">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CALVON CV gold app icon">
 <defs>
- <linearGradient id="obsidian" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#292a2d"/><stop offset=".48" stop-color="#111215"/><stop offset="1" stop-color="#070809"/></linearGradient>
- <linearGradient id="champagne" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0d1"/><stop offset=".3" stop-color="#d9c092"/><stop offset=".68" stop-color="#a98450"/><stop offset="1" stop-color="#f0dfbd"/></linearGradient>
- <radialGradient id="smoke"><stop offset="0" stop-color="#d9dadd" stop-opacity=".2"/><stop offset="1" stop-color="#d9dadd" stop-opacity="0"/></radialGradient>
- <filter id="soft"><feGaussianBlur stdDeviation="24"/></filter>
- <filter id="depth" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/><feOffset dy="8" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".24" stop-color="#e9b943"/><stop offset=".5" stop-color="#fff0a0"/><stop offset=".76" stop-color="#b87913"/><stop offset="1" stop-color="#f8d66c"/></linearGradient>
+ <radialGradient id="bg"><stop offset="0" stop-color="#24211a"/><stop offset="1" stop-color="#050505"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#obsidian)"/>
-<g filter="url(#soft)" opacity=".85"><ellipse cx="118" cy="155" rx="130" ry="54" fill="url(#smoke)"/><ellipse cx="390" cy="332" rx="150" ry="62" fill="url(#smoke)"/><ellipse cx="235" cy="435" rx="120" ry="35" fill="url(#smoke)"/></g>
-<rect x="42" y="42" width="428" height="428" rx="94" fill="none" stroke="url(#champagne)" stroke-opacity=".55" stroke-width="2"/>
-<rect x="55" y="55" width="402" height="402" rx="82" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1"/>
-<g filter="url(#depth)">
- <path d="M339 151c-26-30-59-45-99-45-88 0-151 64-151 150s63 150 151 150c43 0 79-17 106-50l-43-37c-16 21-37 31-63 31-56 0-95-40-95-94s39-94 95-94c26 0 47 10 64 31z" fill="none" stroke="url(#champagne)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M314 256h88" fill="none" stroke="url(#champagne)" stroke-width="17" stroke-linecap="round"/>
- <path d="M380 228l28 28-28 28" fill="none" stroke="url(#champagne)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="8" width="496" height="496" rx="104" fill="url(#bg)" stroke="#b9892d" stroke-width="3"/>
+<g fill="none" stroke="url(#gold)" stroke-linecap="square" stroke-linejoin="miter" filter="url(#shadow)">
+ <path d="M292 82 A166 166 0 1 0 294 386" stroke-width="25"/>
+ <path d="M226 178 L358 418 L476 150" stroke-width="27"/>
+ <path d="M406 147 L489 72 M390 178 L473 103" stroke-width="16"/>
 </g>
-<circle cx="256" cy="256" r="188" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="1"/>
 </svg>
