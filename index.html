@@ -4442,6 +4442,9 @@ button:disabled{opacity:.55;filter:grayscale(.25)}
 #loginPanel>h2{text-align:center;font-size:24px!important;letter-spacing:.2px}
 #loginPanel>.muted{text-align:center;color:#aaa49b!important}
 .login-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;margin-top:22px!important}
+/* Fix: hide role choices after selecting admin login. */
+#loginChoices.hidden{display:none!important}
+#loginPanel .login-fields.hidden{display:none!important}
 .login-choices button{margin:0!important;min-height:58px!important}
 .login-fields{padding-top:10px}
 .login-fields h3{text-align:center;color:var(--gold-hi)!important;margin-bottom:15px}
