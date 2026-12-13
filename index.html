@@ -1289,8 +1289,8 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 </style>
 <style id="calvon-operations-rep-only">
 /* Keep management modules hidden only inside the dedicated rider PWA (?app=delivery). */
-html.delivery-app-mode #staffNavBtn,html.delivery-app-mode #deliveryOrdersNavBtn,html.delivery-app-mode #tripsNavBtn,html.delivery-app-mode #inventoryNavBtn,
-html.delivery-app-mode #staffDirectoryView,html.delivery-app-mode #deliveryOrdersView,html.delivery-app-mode #tripsView,html.delivery-app-mode #inventoryView,
+html.delivery-app-mode #staffNavBtn,html.delivery-app-mode #deliveryOrdersNavBtn,html.delivery-app-mode #tripsNavBtn,
+html.delivery-app-mode #staffDirectoryView,html.delivery-app-mode #deliveryOrdersView,html.delivery-app-mode #tripsView,
 
 html.delivery-app-mode #deliveryOrderCreatePanel,html.delivery-app-mode #deliveryRepCashBox,html.delivery-app-mode #deliveryRepOrdersList,
 html.delivery-app-mode #deliveryRepPushEnableBtn,html.delivery-app-mode #deliveryPushEnableBtn,html.delivery-app-mode #deliveryRepCollectionDialog,html.delivery-app-mode #deliveryRepCashHistory{display:none!important}
@@ -1643,7 +1643,7 @@ textarea{min-height:88px}
 .ops-nav-group-title{display:block;padding:0 12px 4px;color:#bca36e;font-size:11px;font-weight:900;letter-spacing:.5px}
 .app-nav button{min-height:43px!important;padding:10px 13px!important;font-size:13px!important;border-radius:10px!important}
 .app-nav button:before{display:inline-block;width:22px;margin-left:8px;text-align:center;opacity:.9}
-#deliveryDispatchNavBtn:before{content:"◈"}#tripsNavBtn:before{content:"▤"}#deliveryOrdersNavBtn:before{content:"＋"}#deliveryRepsMapNavBtn:before{content:"⌖"}#deliveryRepsNavBtn:before{content:"♙"}#attendanceNavBtn:before{content:"◷"}#staffNavBtn:before{content:"♧"}#inventoryNavBtn:before{content:"▦"}
+#deliveryDispatchNavBtn:before{content:"◈"}#tripsNavBtn:before{content:"▤"}#deliveryOrdersNavBtn:before{content:"＋"}#deliveryRepsMapNavBtn:before{content:"⌖"}#deliveryRepsNavBtn:before{content:"♙"}#attendanceNavBtn:before{content:"◷"}#staffNavBtn:before{content:"♧"}
 .app-nav button.active{font-weight:900!important}
 </style><style id="calvon-login-logo-and-legacy-screen-cleanup">
 #loginPanel:before{display:none!important;content:none!important}
@@ -1837,101 +1837,8 @@ textarea{min-height:88px}
   <button type="button" id="staffNavBtn" class="secondary">دليل الموظفين</button>
  </div>
  <div class="ops-nav-group"><span class="ops-nav-group-title">إدارة المطعم والرقابة</span>
-  <button type="button" id="inventoryNavBtn" class="secondary hidden" aria-hidden="true" tabindex="-1">المخزون والتوريدات</button>
  </div>
 </nav>
-<section id="inventoryView" class="panel hidden">
- <style>
- #inventoryView{--inv-gold:#d4af37;--inv-gold-soft:rgba(212,175,55,.12);--inv-card:#17191d;--inv-card2:#202329;--inv-border:rgba(212,175,55,.25);color:#f3f4f6;background:linear-gradient(145deg,#111317,#1b1d22);border:1px solid var(--inv-border);border-radius:22px;padding:clamp(14px,2.5vw,26px);box-shadow:0 18px 42px rgba(0,0,0,.22)}
- #inventoryView .inventory-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 2px 18px;border-bottom:1px solid var(--inv-border);margin-bottom:16px}
- #inventoryView .inventory-head h2{color:var(--inv-gold);font-size:clamp(22px,3vw,29px);margin:0 0 4px}
- #inventoryView .inventory-head p,#inventoryView .muted{color:#aeb4bf}
- #inventoryView .inventory-accordion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
- #inventoryView .inventory-section{min-width:0;border:1px solid var(--inv-border);border-radius:17px;background:linear-gradient(155deg,#202329,#17191d);box-shadow:0 10px 24px rgba(0,0,0,.16);overflow:hidden}
- #inventoryView .inventory-section.history-section{grid-column:1/-1}
- #inventoryView .inventory-accordion-trigger{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;margin:0;padding:15px 17px;text-align:right;background:transparent!important;color:#f2d77b!important;border:0!important;border-radius:0!important;box-shadow:none!important}
- #inventoryView .inventory-accordion-trigger:hover{transform:none!important;background:rgba(212,175,55,.07)!important}
- #inventoryView .inventory-section-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:13px;background:var(--inv-gold-soft);color:#f2d77b;font-size:21px}
- #inventoryView .inventory-section-copy{display:block;flex:1;min-width:0}
- #inventoryView .inventory-section-copy strong{display:block;color:#f2d77b;font-size:16px}
- #inventoryView .inventory-section-copy small{display:block;margin-top:3px;color:#aeb4bf;font-size:12px;font-weight:500}
- #inventoryView .inventory-chevron{font-size:18px;transition:transform .2s;color:#d4af37}
- #inventoryView .inventory-section.is-open .inventory-chevron{transform:rotate(180deg)}
- #inventoryView .inventory-accordion-content{display:none;padding:0 17px 18px;border-top:1px solid rgba(212,175,55,.14)}
- #inventoryView .inventory-section.is-open .inventory-accordion-content{display:block;animation:invReveal .18s ease-out}
- @keyframes invReveal{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
- #inventoryView .inventory-accordion-content h3{color:#f2d77b;font-size:16px;margin:15px 0 12px}
- #inventoryView label{display:block;color:#d7dbe2;font-size:13px;font-weight:700;margin:12px 0 6px}
- #inventoryView input,#inventoryView select,#inventoryView textarea{width:100%;min-width:0;box-sizing:border-box;margin:5px 0 10px;background:#111419!important;color:#f5f5f5!important;border:1px solid #3b414b!important;border-radius:11px!important;padding:12px 13px!important;min-height:44px}
- #inventoryView input::placeholder,#inventoryView textarea::placeholder{color:#858d99}
- #inventoryView input:focus,#inventoryView select:focus,#inventoryView textarea:focus{border-color:var(--inv-gold)!important;box-shadow:0 0 0 3px rgba(212,175,55,.12)!important;outline:none}
- #inventoryView select option{background:#17191d;color:#fff}
- #inventoryView button:not(.inventory-accordion-trigger){border-radius:11px;min-height:42px;font-weight:800;transition:transform .16s,filter .16s}
- #inventoryView button:not(.light):not(.secondary):not(.inventory-accordion-trigger){background:linear-gradient(135deg,#e2c45c,#b78d20);color:#171717;border:1px solid #e6ca69;box-shadow:0 5px 14px rgba(212,175,55,.16)}
- #inventoryView button.light,#inventoryView button.secondary{background:#2b3038;color:#f2d77b;border:1px solid rgba(212,175,55,.35)}
- #inventoryView button:not(.inventory-accordion-trigger):hover{filter:brightness(1.08);transform:translateY(-1px)}
- #inventoryView .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
- #inventoryView .row>*{flex:1 1 130px}
- #inventoryView .inventory-line{display:grid;grid-template-columns:minmax(130px,2fr) minmax(80px,1fr) minmax(80px,1fr) auto;gap:9px;align-items:center;padding:10px;margin:9px 0;background:#15181d;border:1px solid rgba(255,255,255,.07);border-radius:12px}
- #inventoryView .inventory-line input{margin:0!important}
- #inventoryView .inventory-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);color:#e7e9ed}
- #inventoryView .inventory-history-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- #inventoryView .inventory-table-wrap{overflow:auto;border:1px solid rgba(212,175,55,.2);border-radius:12px;margin-top:12px}
- #inventoryView table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px;background:#171a20}
- #inventoryView th,#inventoryView td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;color:#e6e8ec;vertical-align:middle}
- #inventoryView th{position:sticky;top:0;background:#29251a;color:#f2d77b;font-weight:800}
- #inventoryView tr:last-child td{border-bottom:0}
- #inventoryView .inventory-analysis-warning{margin:12px 0;padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:12px;background:rgba(212,175,55,.08);color:#f4d987}#inventoryView .inventory-analysis-warning ul{margin:6px 0;padding-right:20px}#inventoryView .inventory-status{display:inline-block;padding:4px 9px;border-radius:30px;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.22);color:#f2d77b;font-size:11px;font-weight:800;white-space:nowrap}
- #inventoryView .inventory-details-btn{width:auto;min-width:90px;padding:7px 12px;margin:0}
- #inventoryView .inventory-detail-row td{background:#111419;text-align:right}
- #inventoryView #inventoryMessage{padding:11px 14px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.17);border-radius:11px}
- #inventoryView #inventoryCompareTable,#inventoryView #inventoryHistory{min-width:0}
- #inventoryView .inventory-supplier-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
- #inventoryView .inventory-supplier-chip{width:auto;margin:0;padding:7px 11px;min-height:34px;border:1px solid rgba(212,175,55,.25);border-radius:30px;background:rgba(212,175,55,.08);color:#f2d77b;font-size:12px;font-weight:700;box-shadow:none}
- #inventoryView .inventory-supplier-chip{padding:7px 11px;border:1px solid rgba(212,175,55,.25);border-radius:30px;background:rgba(212,175,55,.08);color:#f2d77b;font-size:12px;font-weight:700}
- @media(max-width:680px){
-  #inventoryView{padding:13px;border-radius:16px}
-  #inventoryView .inventory-head{align-items:flex-start;flex-direction:column}
-  #inventoryView .inventory-head button{width:100%}
-  #inventoryView .inventory-accordion{grid-template-columns:minmax(0,1fr);gap:11px}
-  #inventoryView .inventory-section.history-section{grid-column:auto}
-  #inventoryView .inventory-accordion-trigger{min-height:70px;padding:13px}
-  #inventoryView .inventory-accordion-content{padding:0 13px 14px}
-  #inventoryView .inventory-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
-  #inventoryView .inventory-line input:first-child{grid-column:1/-1}
-  #inventoryView .inventory-line button{grid-column:1/-1;width:100%}
-  #inventoryView .row{display:grid;grid-template-columns:1fr 1fr}
-  #inventoryView .row input:first-child{grid-column:1/-1}
-  #inventoryView .row button{width:100%}
-  #inventoryView .inventory-history-tools{grid-template-columns:1fr}
- }
- </style>
- <div class="inventory-head"><div><h2>المخازن والتوريدات</h2><p class="muted">إدارة الأصناف وأذون الاستلام ومطابقة التوريدات — كميات فقط دون أسعار.</p></div><button type="button" id="inventoryRefreshBtn" class="light">تحديث البيانات</button></div>
- <p id="inventoryMessage" class="muted" aria-live="polite">جاري تجهيز الوحدة...</p>
- <div class="inventory-accordion">
-  <section class="inventory-section" data-inventory-section="suppliers">
-   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">♧</span><span class="inventory-section-copy"><strong>الموردون</strong><small>إدارة الموردين واختيار المورد للتعامل معه</small></span><span class="inventory-chevron">⌄</span></button>
-   <div class="inventory-accordion-content"><h3>قائمة الموردين</h3><label for="inventorySupplier">المورد / نموذج الورقة</label><select id="inventorySupplier"></select><div id="inventorySupplierChips" class="inventory-supplier-chips"></div><p class="muted">اختر المورد لتصفية أصنافه واستخدامه في أذون الاستلام والمطابقة.</p></div>
-  </section>
-  <section class="inventory-section" data-inventory-section="items">
-   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">▦</span><span class="inventory-section-copy"><strong>الأصناف</strong><small>الأصناف والوحدات الخاصة بالمورد المحدد</small></span><span class="inventory-chevron">⌄</span></button>
-   <div class="inventory-accordion-content"><h3>الأصناف والوحدات</h3><div id="inventoryItemsList"></div><label for="inventoryNewItem">إضافة صنف يدويًا</label><input id="inventoryNewItem" placeholder="اسم الصنف كما هو في الورقة"><div class="row"><input id="inventoryNewUnit" placeholder="الوحدة (كرتونة / كيلو / قطعة)"><button type="button" id="inventoryAddItemBtn">إضافة الصنف</button></div></div>
-  </section>
-  <section class="inventory-section" data-inventory-section="receipts">
-   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">▤</span><span class="inventory-section-copy"><strong>أذون الاستلام</strong><small>تسجيل إذن استلام فعلي أو كشف المحاسب</small></span><span class="inventory-chevron">⌄</span></button>
-   <div class="inventory-accordion-content"><h3>تسجيل ومراجعة المستند</h3><label for="inventoryDocType">نوع المستند</label><select id="inventoryDocType"><option value="receipt">إذن استلام فعلي</option><option value="accountant">كشف المحاسب للمطابقة</option></select><p id="inventoryDocTypeLabel" class="muted">إذن استلام فعلي</p><p class="muted">المورد المحدد من قسم الموردين هو المستخدم في هذا المستند.</p><label for="inventoryBranch">الفرع</label><select id="inventoryBranch"></select><label for="inventoryDate">التاريخ</label><input id="inventoryDate" type="date"><label for="inventoryReference">رقم الإذن / المرجع</label><input id="inventoryReference" placeholder="اختياري"><label>طريقة إدخال الأصناف</label><div class="row inventory-entry-actions"><button type="button" id="inventoryManualEntryBtn" class="light">إدخال يدوي</button><button type="button" id="inventoryUploadAnalyzeBtn" class="light">رفع صورة أو ملف للتحليل</button></div><input id="inventorySourceFileInput" type="file" accept="image/*,application/pdf,.xlsx,.xls,.csv" hidden><p id="inventorySourceFileName" class="muted">لم يتم اختيار ملف</p><div id="inventoryManualEntryPanel" hidden><label>الأصناف والكميات</label><div id="inventoryLineEditor"></div><button type="button" id="inventoryAddLineBtn" class="light">إضافة سطر يدوي</button></div><label for="inventoryOcrText">النص المستخرج للمراجعة</label><textarea id="inventoryOcrText" rows="3" placeholder="النص المستخرج من الملف يظهر هنا للمراجعة" readonly></textarea><label for="inventoryNotes">ملاحظات</label><input id="inventoryNotes" placeholder="ملاحظات اختيارية"><button type="button" id="inventorySaveBtn">حفظ المستند والكميات</button></div>
-  </section>
-  <section class="inventory-section" data-inventory-section="reconciliation">
-   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">✓</span><span class="inventory-section-copy"><strong>المطابقة</strong><small>مراجعة كشوف المحاسب مقابل الاستلام الفعلي</small></span><span class="inventory-chevron">⌄</span></button>
-   <div class="inventory-accordion-content"><h3>مطابقة الاستلام مع كشف المحاسب</h3><div class="inventory-history-tools"><div><label for="inventoryCompareSupplier">المورد</label><select id="inventoryCompareSupplier"></select></div><div><label for="inventoryCompareFrom">من تاريخ</label><input id="inventoryCompareFrom" type="date"></div><div><label for="inventoryCompareTo">إلى تاريخ</label><input id="inventoryCompareTo" type="date"></div></div><button type="button" id="inventoryCompareApplyBtn" class="secondary">حلل المستندات وابدأ المطابقة</button><button type="button" id="inventoryExportExcelBtn" class="light">تصدير تقرير المطابقة Excel</button><p class="muted">سيتم تحليل الملفات المرفقة للأذون وكشوف المحاسب داخل الفترة المحددة، ومقارنة الأصناف والكميات. القراءات الآلية تظل بحاجة إلى مراجعة بشرية.</p><div id="inventoryCompareTable"></div></div>
-  </section>
-  <section class="inventory-section history-section" data-inventory-section="history">
-   <button type="button" class="inventory-accordion-trigger" aria-expanded="false"><span class="inventory-section-icon">◷</span><span class="inventory-section-copy"><strong>سجل التوريدات</strong><small>بحث بالتاريخ أو المورد وفتح تفاصيل كل مستند</small></span><span class="inventory-chevron">⌄</span></button>
-   <div class="inventory-accordion-content"><h3>سجل الأذون والكشوف</h3><div class="inventory-history-tools"><div><label for="inventoryHistorySupplier">المورد</label><select id="inventoryHistorySupplier"></select></div><div><label for="inventoryHistoryFrom">من تاريخ</label><input id="inventoryHistoryFrom" type="date"></div><div><label for="inventoryHistoryTo">إلى تاريخ</label><input id="inventoryHistoryTo" type="date"></div></div><div id="inventoryHistory"></div></div>
-  </section>
- </div>
-</section>
-
 <section id="deliveryRepsMapView" class="panel hidden">
  <div class="report-heading"><div><h2>خريطة المندوبين</h2><p class="muted">متابعة مواقع المندوبين المتاحين والمشغولين أثناء العمل.</p></div><span id="deliveryMapCount" class="tag">0 مندوب</span></div>
  <div class="delivery-map-toolbar"><div><label for="deliveryMapBranchFilter">تصفية حسب الفرع</label><select id="deliveryMapBranchFilter"><option value="">كل الفروع</option></select></div><button type="button" id="deliveryMapRefreshBtn" class="light">تحديث الخريطة</button></div>
@@ -3455,8 +3362,8 @@ async function updateMyDeliveryOrder(id,status){if(!currentDeliveryRep)return;if
 async function completeMyDeliveryOrder(id,status,amount){try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:status,p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();await loadMyDeliveryOrders();}catch(e){alert('تعذر تحديث الطلب: '+e.message);}}
 async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)return;const raw=$('deliveryRepCollectionAmount').value.trim(),amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<0){$('deliveryRepCollectionMessage').textContent='اكتب مبلغًا صحيحًا لا يقل عن صفر.';return;}const btn=$('deliveryRepCollectionConfirm');btn.disabled=true;btn.textContent='جارٍ تسجيل التسليم...';const id=pendingRepDeliveryCompletion.id;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'delivered',p_collected_amount:amount});if(q.error)throw q.error;await syncCalvonBusinessOrders();$('deliveryRepCollectionDialog').close();pendingRepDeliveryCompletion=null;await loadMyDeliveryOrders();}catch(e){$('deliveryRepCollectionMessage').textContent='تعذر تسجيل التسليم: '+e.message;btn.disabled=false;btn.textContent='تأكيد التحصيل والتسليم';}}function hideOperationsViews(){
  stopDeliveryRepsMapRefresh();
- ['staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id)?.classList.add('hidden'));
- ['staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
+ ['staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','deliveryDispatchView'].forEach(id=>$(id)?.classList.add('hidden'));
+ ['staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
 }
 function openDeliveryOrders(){hideOperationsViews();$('deliveryOrdersView').classList.remove('hidden');$('deliveryOrdersNavBtn')?.classList.add('active');}
 
@@ -3472,7 +3379,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('roleText').textContent=admin?'المدير الرئيسي - صلاحية كاملة':operationsManager?'':managerProfile?'مدير فرع: '+managerProfile.branch:'زائر - عرض فقط';
 
 
-   $('staffAdminTools').classList.toggle('hidden',!admin); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager); $('inventoryNavBtn')?.classList.add('hidden');
+   $('staffAdminTools').classList.toggle('hidden',!admin); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager);
 
   $('attendanceNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
@@ -3480,7 +3387,6 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('deliveryOrdersNavBtn')?.classList.toggle('hidden',!admin&&!isBranchManager);
   $('deliveryDispatchNavBtn').classList.toggle('hidden',!admin&&!isBranchManager);
   $('tripsNavBtn')?.classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
-  $('inventoryNavBtn')?.classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryOrderCreatePanel').classList.toggle('hidden',!isBranchManager&&!admin);
   $('deliveryOrderBranchField').classList.toggle('hidden',!admin);
   $('deliveryOrderBranch').innerHTML=(branches||[]).map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');
@@ -3537,7 +3443,6 @@ function selectedReportMonth() {
 
 let allBranchStaff = [];
 
-function openInventoryView(){hideOperationsViews();$('inventoryView')?.classList.remove('hidden');$('inventoryNavBtn')?.classList.add('active');}
 function showDirectoryView(view){if(view!=='staff')return;hideOperationsViews();$('staffDirectoryView').classList.remove('hidden');$('staffNavBtn')?.classList.add('active');if(currentUser)loadBranchStaff();}
 
 function normalizeStaffPhone(value) {
@@ -3857,7 +3762,6 @@ branches.forEach(branch => {
   $('staffBranch').add(new Option(branch,branch));
   $('staffBranchFilter').add(new Option(branch,branch));
 });
-$('inventoryNavBtn')?.addEventListener('click',openInventoryView);
 $('staffNavBtn')?.addEventListener('click',()=>showDirectoryView('staff'));
 $('staffSearch').addEventListener('input',renderBranchStaff);
 $('staffBranchFilter').addEventListener('change',renderBranchStaff);
@@ -3941,7 +3845,6 @@ if (window.DELIVERY_APP_MODE) {
 function setTheme(t){const light=t==='light';root.classList.toggle('light-theme',light);btn.innerHTML=light?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';btn.title=light?'التحويل إلى الوضع الداكن':'التحويل إلى الوضع الفاتح';btn.setAttribute('aria-label',btn.title);try{localStorage.setItem('pkm-theme',t)}catch(e){}}
 setTheme(theme);btn.addEventListener('click',()=>setTheme(root.classList.contains('light-theme')?'dark':'light'));})();
 </script>
-<script src="/inventory-module.js" defer></script>
 <script src="/receipt-scanner.js" defer></script>
 
 </body>
