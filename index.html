@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <meta name="description" content="نظام إدارة ومتابعة خدمة العملاء CALVON OPERATIONS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>
 (() => {
@@ -4690,5 +4693,21 @@ header{
 @media(max-width:760px){
   #appMainNav{width:min(310px,86vw)!important;padding:82px 14px 20px!important;gap:9px!important}
   #appMainNav button,#appMainNav button.secondary{min-height:46px!important;padding:11px 13px!important;font-size:14px!important}
+}
+</style>
+
+
+<style id="calvon-business-typography-sync">
+/* Match CALVON BUSINESS typography across the Operations app */
+html,body,button,input,select,textarea,
+h1,h2,h3,h4,h5,h6,p,span,label,a,small,strong,b,th,td,
+.panel,.stat-card,.record,.complaint-card,.upload-card,
+.app-nav,.app-nav button,#appMainNav,#appMainNav button{
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body{font-size:14px!important;line-height:1.75!important;letter-spacing:0!important}
+button,input,select,textarea{font-family:inherit!important}
+.header-copy h1,.brand-wordmark,.latin-brand{
+  font-family:"Cormorant Garamond",Georgia,serif!important;
 }
 </style>
