@@ -3694,7 +3694,7 @@ async function confirmMyDeliveryCollection(){if(!pendingRepDeliveryCompletion)re
  ['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn','deliveryDispatchNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
 }
 function openDeliveryOrders(){hideOperationsViews();$('deliveryOrdersView').classList.remove('hidden');$('deliveryOrdersNavBtn')?.classList.add('active');}
-stopDeliveryRepsMapRefresh();['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','tripsView','inventoryView','deliveryDispatchView'].forEach(id=>$(id).classList.add('hidden'));$('deliveryOrdersView').classList.remove('hidden');['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));$('deliveryOrdersNavBtn')?.classList.add('active');}
+
 function openTrips(){hideOperationsViews();$('tripsView').classList.remove('hidden');$('tripsNavBtn')?.classList.add('active');startDeliveryOrdersRealtime();loadDeliveryOrders();}
 
 async function showApp(user,admin,managerProfile=null,operationsManager=false) {
