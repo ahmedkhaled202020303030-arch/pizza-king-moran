@@ -3675,8 +3675,7 @@ async function deleteBranchStaff(id) {
   await loadBranchStaff();
 }
 
-document.querySelectorAll('[data-registration-toggle]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.registrationToggle;const panel=$(id);setRegistrationSection(id,panel.classList.contains('hidden'));}));
-closeRegistrationSections();
+// Legacy registration-section handlers removed; no matching UI remains.
 
 function showLoginChoice(panelId) {
   document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.toggle('hidden',panel.id!==panelId));
