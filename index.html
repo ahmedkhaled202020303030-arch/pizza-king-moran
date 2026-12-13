@@ -1299,6 +1299,341 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 #operationsLoginFields{display:none!important}
 @media(max-width:620px){#appMainNav{grid-template-columns:1fr!important}}
 </style>
+
+<style id="calvon-premium-ui">
+/* CALVON OPERATIONS — visual system refresh */
+:root{
+ --bg:#090a0c;--surface:#141518;--surface-2:#1b1c20;--ink:#f4f0e8;--muted:#a9a49b;
+ --line:#37332d;--gold:#cbb184;--gold-hi:#ead9b8;--gold-deep:#8e7046;
+ --green:#68c49a;--red:#e17d83;--shadow:0 18px 48px #0008;
+ --navy:var(--gold-hi);--navy-2:#29282b;--orange:var(--gold);--orange-dark:var(--gold-deep);
+ color-scheme:dark;
+}
+html,body{min-height:100%;background:var(--bg)!important;color:var(--ink)!important}
+body{position:relative;isolation:isolate;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif!important;line-height:1.7!important;background:radial-gradient(ellipse at 12% 0%,#b8b9bd12,transparent 32%),radial-gradient(ellipse at 88% 38%,#9da0a50c,transparent 34%),linear-gradient(145deg,#0b0c0e,#08090b 62%,#101114)!important}
+body:before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;opacity:.52;filter:blur(55px);background:radial-gradient(ellipse at 23% 34%,#bfc1c511 0,transparent 25%),radial-gradient(ellipse at 76% 62%,#aeb1b710 0,transparent 29%),radial-gradient(ellipse at 46% 90%,#d3d4d508 0,transparent 24%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.14;background-image:radial-gradient(#fff 0.45px,transparent .6px);background-size:5px 5px}
+header{position:sticky!important;top:0;z-index:100;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:82px;padding:12px clamp(14px,3vw,42px)!important;text-align:initial!important;overflow:visible!important;color:var(--ink)!important;background:linear-gradient(180deg,#191a1df5,#0d0e10f2)!important;border-bottom:1px solid #cbb18455!important;box-shadow:0 12px 38px #0009!important;backdrop-filter:blur(20px)}
+header:before,header:after{display:none!important}
+.header-branding.calvon-branding{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:15px!important;max-width:none!important;margin:0!important}
+.header-copy{text-align:right;min-width:0}
+header h1,.header-copy h1{margin:0!important;font:700 clamp(20px,3vw,30px)/1.15 "Cormorant Garamond",Georgia,serif!important;letter-spacing:2px!important;color:#f1e5ce!important;text-shadow:0 4px 22px #000!important}
+header p,.header-copy p{margin:6px 0 0!important;color:#b9ad99!important;font-size:11px!important;letter-spacing:.2px}
+.brand-logo.calvon-mark{position:relative;width:55px!important;height:55px!important;flex:0 0 55px!important;display:grid!important;place-items:center!important;padding:0!important;border-radius:17px!important;overflow:hidden!important;background:linear-gradient(145deg,#f1e4ca 0%,#cbb184 52%,#80623d 100%)!important;border:1px solid #f4e6c8!important;box-shadow:0 8px 24px #cbb18435,inset 0 1px #fff!important}
+.brand-logo.calvon-mark:after{content:"";position:absolute;inset:5px;border:1px solid #33271955;border-radius:12px}
+.brand-logo.calvon-mark span{position:relative;z-index:1;font:700 43px/.9 "Cormorant Garamond",Georgia,serif!important;color:#17130e!important;transform:translateY(-2px)}
+#themeToggle,#appMenuToggle{width:44px!important;height:44px!important;flex:0 0 44px!important;display:grid!important;place-items:center!important;margin:0!important;padding:9px!important;border-radius:14px!important;background:linear-gradient(145deg,#292a2e,#17181b)!important;border:1px solid #514735!important;color:var(--gold-hi)!important;box-shadow:0 6px 18px #0007!important}
+#themeToggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appMenuToggle{gap:5px;align-content:center}
+#appMenuToggle span{display:block;width:19px;height:2px;border-radius:4px;background:var(--gold-hi)!important}
+main{width:min(1500px,100%)!important;margin:24px auto!important;padding:0 clamp(12px,2.5vw,34px) 44px!important}
+.panel{position:relative;background:linear-gradient(145deg,#1b1c20f5,#111216f7)!important;border:1px solid #3d3932!important;border-radius:19px!important;padding:clamp(16px,2vw,24px)!important;margin:0 0 16px!important;color:var(--ink)!important;box-shadow:0 16px 42px #0007,inset 0 1px #ffffff09!important}
+h2,h3,.panel h2,.panel h3{color:#efdfc1!important;letter-spacing:.1px}
+h2{font-size:20px!important;margin-bottom:14px!important}
+h3{font-size:16px!important}
+label{color:#c9c0b2!important;font-size:12px!important;font-weight:700!important}
+input,select,textarea{background:#0e0f12!important;color:#f3eee6!important;border:1px solid #45434a!important;border-radius:12px!important;min-height:44px;padding:11px 13px!important;font:inherit!important}
+textarea{min-height:104px}
+input::placeholder,textarea::placeholder{color:#77777d!important}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px #cbb18420!important;background:#111216!important}
+button{min-height:42px;padding:10px 16px!important;border-radius:12px!important;background:linear-gradient(135deg,#ead9b8,#c7a978 65%,#92734a)!important;color:#19150f!important;border:1px solid #f1dfbd!important;font-weight:800!important;box-shadow:0 6px 18px #cbb18420!important;transition:transform .18s,filter .18s,box-shadow .18s!important}
+button:hover{filter:brightness(1.06)!important;transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.secondary,.secondary,button.light,.light{background:linear-gradient(145deg,#2b2c30,#1a1b1f)!important;border:1px solid #4a4640!important;color:#eee7dc!important;box-shadow:none!important}
+button.danger,.danger{background:linear-gradient(145deg,#542d32,#351f23)!important;border:1px solid #7b454b!important;color:#ffd2d2!important}
+button:disabled{opacity:.55;filter:grayscale(.25)}
+#loginPanel{position:relative;max-width:600px!important;margin:clamp(28px,7vh,76px) auto!important;padding:clamp(24px,4vw,40px)!important;border:1px solid #756044!important;border-radius:25px!important;background:radial-gradient(ellipse at 50% 0%,#cbb18418,transparent 48%),linear-gradient(145deg,#1d1d20,#101114)!important;box-shadow:0 30px 90px #000b,inset 0 1px #ffffff12!important}
+#loginPanel:before{content:"C";display:grid;place-items:center;width:66px;height:66px;margin:0 auto 15px;border-radius:20px;background:linear-gradient(145deg,#f1e4ca,#c7a978 65%,#80623d);color:#17130e;font:700 50px/.9 "Cormorant Garamond",Georgia,serif;box-shadow:0 10px 30px #cbb1842b,inset 0 1px #fff}
+#loginPanel>h2{text-align:center;font-size:24px!important;letter-spacing:.2px}
+#loginPanel>.muted{text-align:center;color:#aaa49b!important}
+.login-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;margin-top:22px!important}
+/* Fix: hide role choices after selecting admin login. */
+#loginChoices.hidden{display:none!important}
+#loginPanel .login-fields.hidden{display:none!important}
+.login-choices button{margin:0!important;min-height:58px!important}
+.login-fields{padding-top:10px}
+.login-fields h3{text-align:center;color:var(--gold-hi)!important;margin-bottom:15px}
+.login-fields button{width:100%}
+#appPanel>.panel:first-child{border-radius:17px!important;background:linear-gradient(120deg,#202125,#111216)!important}
+#appPanel>.panel:first-child .row{align-items:center}
+#appPanel>.panel:first-child strong{color:#f1e4cf;font-size:15px}
+#appMainNav{display:flex;flex-wrap:wrap;gap:8px;padding:10px;margin:0 0 17px;border:1px solid #3c3831;border-radius:17px;background:linear-gradient(145deg,#191a1e,#101114);box-shadow:0 12px 28px #0006}
+#appMainNav button{width:auto;flex:0 0 auto;min-height:43px;margin:0!important;padding:9px 15px!important;background:transparent!important;border:1px solid transparent!important;color:#c3bdb3!important;box-shadow:none!important}
+#appMainNav button.active{background:linear-gradient(100deg,#cbb18424,#cbb18408)!important;border-color:#cbb18465!important;color:#f1dfbf!important;box-shadow:inset 0 -2px #cbb184!important}
+#appMenuBackdrop{background:#000b!important;backdrop-filter:blur(6px)}
+#records{gap:14px!important}
+.record,.complaint-card,.repeat-customer-item,.profile-summary{background:linear-gradient(145deg,#1e1f23,#121317)!important;border:1px solid #3b3833!important;border-top:1px solid #6d593b!important;border-radius:16px!important;color:#eee9e1!important;box-shadow:0 12px 30px #0006!important}
+.record{padding:18px!important}
+.record p,.complaint-card p,.repeat-customer-item p{color:#c3beb5}
+.record a{color:#e1c18a}
+.tag,.status-pill{background:#c9a87518!important;border:1px solid #c9a87555!important;color:#ead8b5!important}
+.status-pill.resolved{background:#17382c!important;border-color:#31664e!important;color:#a6e3c2!important}
+.status-pill.in_progress{background:#282b34!important;border-color:#5b5e6a!important;color:#d5d7e0!important}
+.stats-grid{gap:12px!important}
+.stat-card{background:linear-gradient(145deg,#222328,#15161a)!important;border:1px solid #403a31!important;border-radius:17px!important;box-shadow:0 12px 28px #0006!important;padding:17px!important}
+.stat-icon{background:#c9a87518!important;color:#ead8b5!important}
+.stat-card p{color:#b7b0a6!important}
+.stat-card strong{color:#ead8b5!important}
+.ocr-box,.upload-card{background:linear-gradient(145deg,#202125,#15161a)!important;border:1px solid #51432f!important;color:#eee8de!important}
+.upload-copy strong{color:#ead8b5!important}.upload-copy small{color:#aaa49a!important}
+.upload-icon{background:#c9a87519!important;color:#e2c38e!important}
+.table-wrap{border:1px solid #3c3934!important;border-radius:14px!important;overflow:auto}
+table{color:#eee9e1!important;border-collapse:separate!important;border-spacing:0!important}
+th{background:#29282b!important;color:#ead8b5!important;border-color:#514735!important}
+td{color:#ded9d1!important;border-color:#ffffff12!important}
+tbody tr:hover{background:#c9a8750c!important}
+.msg{background:#2a241b!important;border:1px solid #8a7046!important;color:#f0ddb8!important}
+.msg.error{background:#351f22!important;border-color:#8a4a50!important;color:#ffd0d0!important}
+.report-dialog::backdrop,.profile-overlay{background:#000c!important;backdrop-filter:blur(8px)}
+.report-dialog-card,.profile-dialog{background:linear-gradient(145deg,#1d1e22,#111216)!important;color:#eee9e1!important;border:1px solid #6b5738!important;box-shadow:0 25px 70px #000c!important}
+.report-dialog-card h1,.report-dialog-card h2,.report-dialog-card h3,.report-dialog-card h4,.report-dialog-card label,.report-dialog-card strong{color:#ead8b5!important}
+.report-dialog-card .muted,.report-dialog-card p,.report-dialog-card span{color:#c5bdb1!important}
+.report-dialog-card input,.report-dialog-card select,.report-dialog-card textarea{color:#f1ece4!important;background:#0e0f12!important;border-color:#514735!important}
+.report-dialog-card input[type="month"],.report-dialog-card input[type="date"],.report-dialog-card input[type="datetime-local"]{color-scheme:dark;color:#ead8b5!important;background:#151619!important;border-color:#8b7046!important}
+.profile-visit{border-bottom-color:#ffffff15!important}.profile-summary{background:#202126!important}
+.monthly-kpis>div{background:#1a1b1f!important;border-color:#3e3931!important}
+.monthly-kpis span,.month-bar-label{color:#aaa49b!important}
+.monthly-kpis strong,.month-bar-value{color:#ead8b5!important}
+.month-bar-track,.branch-track{background:#34343a!important}
+.branch-line-top strong{color:#ead8b5!important}
+.branch-fill,.month-bar-fill{background:linear-gradient(90deg,#9d7a4c,#ead8b5)!important}
+#pwaInstallBtn{background:linear-gradient(135deg,#ead8b5,#c9a875)!important;color:#17130d!important;border:1px solid #f0dfbd!important}
+.site-footer .creator-credit{color:#89847c!important}
+:focus-visible{outline:2px solid #d7bf94!important;outline-offset:2px}
+@media(max-width:760px){
+ header{min-height:70px!important;padding:10px 12px!important;gap:8px!important}
+ .brand-logo.calvon-mark{width:46px!important;height:46px!important;flex-basis:46px!important;border-radius:14px!important}
+ .brand-logo.calvon-mark span{font-size:36px!important}
+ .header-branding.calvon-branding{gap:10px!important}
+ .header-copy h1{font-size:19px!important;letter-spacing:1px!important}
+ .header-copy p{font-size:9px!important;max-width:220px}
+ main{margin:13px auto!important;padding:0 10px 30px!important}
+ .panel{padding:14px!important;border-radius:15px!important}
+ #appMainNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:9px!important}
+ #appMainNav button{width:100%!important;min-width:0;white-space:normal;font-size:11px!important;padding:8px 7px!important;min-height:42px!important}
+ #loginPanel{margin:18px auto!important;padding:22px 16px!important}
+ .login-choices{grid-template-columns:1fr!important;gap:8px!important}
+ .login-choices button{min-height:49px!important}
+ #records{grid-template-columns:1fr!important}
+ .report-dialog-card{padding:15px!important}
+ .row{gap:9px}
+}
+@media(max-width:390px){
+ .header-copy h1{font-size:16px!important}
+ .header-copy p{max-width:165px}
+ .brand-logo.calvon-mark{width:41px!important;height:41px!important;flex-basis:41px!important}
+ #themeToggle,#appMenuToggle{width:39px!important;height:39px!important;flex-basis:39px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* CALVON OPERATIONS — visual parity with CALVON BUSINESS */
+:root{
+ --bg:#08090b;--surface:#141519;--surface-2:#1b1c21;--ink:#f4f0e8;--muted:#a4a1a0;
+ --line:#343238;--gold:#c9a875;--gold-hi:#ead8b5;--gold-deep:#8e7046;
+ --green:#66c49b;--red:#df8588;--shadow:0 22px 58px #0009;
+}
+html,body{background:#08090b!important;color:var(--ink)!important}
+body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important;-webkit-font-smoothing:antialiased!important;
+ background:radial-gradient(ellipse at 14% 8%,#8d929b16 0,transparent 30%),radial-gradient(ellipse at 84% 23%,#777d8714 0,transparent 34%),radial-gradient(ellipse at 52% 100%,#a5a8ad0b 0,transparent 38%),#08090b!important}
+body:before{opacity:.45!important;filter:blur(42px)!important;background:radial-gradient(ellipse at 22% 28%,#aeb2bb13 0,transparent 25%),radial-gradient(ellipse at 75% 55%,#8e939d12 0,transparent 30%),radial-gradient(ellipse at 48% 82%,#c2c5ca0b 0,transparent 26%)!important}
+body:after{opacity:1!important;background:linear-gradient(115deg,#ffffff03,transparent 35%,#ffffff02 72%,transparent)!important}
+header{background:linear-gradient(180deg,#151619f2,#0d0e11ed)!important;border-bottom:1px solid #c9a8753d!important;box-shadow:0 12px 36px #0008!important}
+.brand-logo.calvon-mark{width:55px!important;height:55px!important;flex:0 0 55px!important;border-radius:16px!important;background:linear-gradient(145deg,#242019,#101113)!important;border:1px solid #c9a875!important;box-shadow:0 8px 24px #c9a87530,inset 0 1px #fff2!important}
+.brand-logo.calvon-mark img{width:100%!important;height:100%!important;object-fit:contain!important;padding:5px!important;border-radius:0!important;transform:none!important}
+header h1,.header-copy h1{color:#f5ead8!important}
+header p,.header-copy p{color:#bca77f!important}
+#themeToggle,#appMenuToggle{background:linear-gradient(145deg,#27282d,#191a1e)!important;border:1px solid #45413a!important;color:#ead8b5!important;box-shadow:0 6px 18px #0007!important}
+main{max-width:1760px!important;padding:clamp(18px,2.5vw,38px) clamp(14px,2.7vw,44px)!important}
+.panel,.stat-card,.record,.complaint-card,.upload-card,.profile-summary,.repeat-customer-item{
+ background:linear-gradient(145deg,#1a1b20ed,#111216f2)!important;border:1px solid #3b3730!important;border-radius:18px!important;
+ box-shadow:0 16px 42px #0006,inset 0 1px #ffffff09!important;color:#f4f0e8!important
+}
+.panel{padding:20px!important}
+h2,h3,.panel h2,.panel h3{color:#f0e8da!important}
+h2{font-size:20px!important}
+h3{font-size:16px!important}
+.page-head h1{color:#f4ecdf!important}
+.page-head p,.muted{color:#aaa7a3!important}
+.stat-card{position:relative;overflow:hidden;padding:19px!important}
+.stat-card:before{content:"";position:absolute;top:0;right:14%;left:14%;height:1px;background:linear-gradient(90deg,transparent,#d9bd8a99,transparent)}
+.stat-card strong,.stat-value{color:#ead8b5!important;font-variant-numeric:tabular-nums}
+.stat-card p,.stat-card span{color:#b8b2a9!important}
+.dashboard-welcome{background:radial-gradient(ellipse at 82% 12%,#c9a87519,transparent 38%),linear-gradient(130deg,#202126,#111216)!important;border:1px solid #6b57364d!important;border-radius:22px!important;box-shadow:0 18px 48px #0007,inset 0 1px #ffffff0b!important}
+.dashboard-welcome h2{color:#f3e6cf!important}.dashboard-welcome p{color:#b8b2a9!important}
+button,.btn{border-radius:12px!important;font-weight:700!important}
+button:not(.secondary):not(.danger):not(.light):not(.active):not(.ghost),.primary{
+ background:linear-gradient(135deg,#f0dfbd,#c5a16b 65%,#9a7749)!important;color:#19150f!important;border:1px solid #f4e5c5!important;
+ box-shadow:0 7px 20px #c9a8752c,inset 0 1px #fff9!important
+}
+button.secondary,.secondary,button.light,.light,button.ghost,.ghost{
+ background:linear-gradient(145deg,#27282d,#191a1e)!important;border:1px solid #45413a!important;color:#eee6d9!important;box-shadow:none!important
+}
+button.danger,.danger{background:linear-gradient(145deg,#552d32,#3a2024)!important;border:1px solid #7b4448!important;color:#ffd2d2!important}
+button:hover{filter:brightness(1.06)!important}
+input,select,textarea{background:#0d0e11!important;border:1px solid #454248!important;color:#f3eee6!important;border-radius:10px!important}
+input::placeholder,textarea::placeholder{color:#77777a!important}
+input:focus,select:focus,textarea:focus{border-color:#c9a875!important;box-shadow:0 0 0 3px #c9a87520!important}
+label{color:#c9c1b5!important}
+.table-wrap{border:1px solid #3a3732!important;border-radius:14px!important;overflow:auto}
+table{border-collapse:separate!important;border-spacing:0!important;color:#eee9e1!important}
+th{background:#242329!important;color:#ead8b5!important;border-bottom:1px solid #6b5838!important}
+td{color:#e3dfd8!important;border-bottom-color:#ffffff10!important}
+tbody tr:hover{background:#c9a8750c!important}
+.tag,.status-pill{background:#c9a87517!important;border:1px solid #c9a87555!important;color:#ead8b5!important}
+.msg,.message{background:#292319!important;border:1px solid #8a7046!important;color:#f0ddb8!important}
+.msg.error,.message.error{background:#351f22!important;border-color:#8a4a50!important;color:#ffd0d0!important}
+#loginPanel{background:radial-gradient(ellipse at 50% 0%,#c9a87518,transparent 48%),linear-gradient(145deg,#1d1c1b,#101114)!important;border:1px solid #7a6442!important;border-radius:24px!important;box-shadow:0 28px 90px #000b,inset 0 1px #ffffff12!important}
+#loginPanel:before{content:""!important;background:linear-gradient(145deg,#242019,#101113) url("/icons/calvon-app-icon.svg") center/contain no-repeat!important;border:1px solid #c9a875!important;box-shadow:0 10px 30px #c9a8752b,inset 0 1px #fff!important}
+#loginPanel>h2{color:#f1e4cc!important}#loginPanel>.muted{color:#aaa49b!important}
+#appMainNav{background:linear-gradient(145deg,#191a1e,#101114)!important;border:1px solid #3c3831!important;border-radius:17px!important;box-shadow:0 12px 28px #0006!important}
+#appMainNav button{background:transparent!important;border:1px solid transparent!important;color:#c3bdb3!important;box-shadow:none!important}
+#appMainNav button.active{background:linear-gradient(100deg,#c9a87522,#c9a87508)!important;border-color:#c9a87565!important;color:#f1dfbf!important;box-shadow:inset 0 -2px #c9a875!important}
+#appMenuBackdrop{background:#000b!important;backdrop-filter:blur(8px)!important}
+.ocr-box,.upload-card{background:linear-gradient(145deg,#202125,#15161a)!important;border:1px solid #51432f!important;color:#eee8de!important}
+.upload-copy strong,.stat-card strong{color:#ead8b5!important}
+.report-dialog-card,.profile-dialog{background:linear-gradient(145deg,#1d1e22,#111216)!important;color:#eee9e1!important;border:1px solid #6b5738!important;box-shadow:0 25px 70px #000c!important}
+.report-dialog-card h1,.report-dialog-card h2,.report-dialog-card h3,.report-dialog-card label,.report-dialog-card strong{color:#ead8b5!important}
+@media(max-width:760px){
+ main{padding:16px 12px calc(24px + env(safe-area-inset-bottom))!important}
+ .panel{padding:14px!important;border-radius:15px!important}
+ .brand-logo.calvon-mark{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .header-copy h1{font-size:19px!important;letter-spacing:1px!important}
+ .header-copy p{font-size:9px!important;max-width:220px}
+ #appMainNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:9px!important}
+ #appMainNav button{width:100%!important;min-width:0;white-space:normal;font-size:11px!important;padding:8px 7px!important;min-height:42px!important}
+ .stat-card{padding:14px!important}
+}
+@media(max-width:390px){.header-copy h1{font-size:16px!important}.header-copy p{max-width:165px}.brand-logo.calvon-mark{width:41px!important;height:41px!important;flex-basis:41px!important}}
+
+</style>
+<style id="calvon-cv-brand-approval">.brand-logo.calvon-mark{background:#1c1c1c!important;border:1px solid #d7a94f!important;overflow:hidden}.brand-logo.calvon-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}.brand-logo.calvon-mark:after{display:none!important}
+/* CALVON premium CV brand correction */
+:root{--navy:#171717;--navy-2:#242321;--orange:#d7ad62;--orange-dark:#a9782e;--ink:#eee8dc;--muted:#aaa39a;--line:#39342b;--surface:#171719;--bg:#090a0c;--shadow:0 16px 42px #0008}
+body{background:radial-gradient(ellipse at 18% 8%,#aeb2bb12 0,transparent 28%),radial-gradient(ellipse at 82% 60%,#8e939d12 0,transparent 32%),var(--bg)!important;color:var(--ink)!important}
+header{background:linear-gradient(180deg,#191a1df5,#0d0e10f2)!important;border-bottom:1px solid #cbb18455!important;box-shadow:0 12px 38px #0009!important}
+.panel,.stat-card,.record,.upload-card,.complaint-card{background:linear-gradient(145deg,#1b1c1f,#111214)!important;border-color:#39342b!important}
+.brand-logo.calvon-mark{width:clamp(58px,9vw,76px)!important;height:clamp(58px,9vw,76px)!important;flex:0 0 auto!important;border-radius:16px!important;border:1px solid #d7ad62!important;background:linear-gradient(145deg,#242019,#101113)!important;box-shadow:0 8px 24px #d7ad6230,inset 0 1px #fff2!important;overflow:hidden!important}
+.brand-logo.calvon-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:5px!important;border-radius:0!important;transform:none!important}
+header h1,.header-copy h1{color:#f1e5ce!important}
+header p,.header-copy p{color:#b9ad99!important}
+button{accent-color:#d7ad62}
+@media(max-width:680px){.brand-logo.calvon-mark{width:54px!important;height:54px!important}.header-branding.calvon-branding{gap:10px!important}}
+
+</style>
+<style id="calvon-header-clearance-fix">
+/* Keep the menu and theme controls clear of the CALVON brand */
+header{
+  position:sticky!important;top:0!important;z-index:100!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;padding:12px 76px!important;min-height:88px!important;
+}
+.header-branding.calvon-branding{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0 auto!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:12px!important;
+}
+.header-copy{min-width:0!important;max-width:100%!important;text-align:center!important}
+.header-copy h1{white-space:nowrap!important;line-height:1.12!important}
+#appMenuToggle{
+  position:absolute!important;top:50%!important;right:14px!important;left:auto!important;
+  z-index:130!important;transform:translateY(-50%)!important;
+}
+#themeToggle{
+  position:absolute!important;top:50%!important;left:14px!important;right:auto!important;
+  z-index:130!important;transform:translateY(-50%)!important;
+}
+#appPanel.menu-open #appMenuToggle{transform:translateY(-50%) rotate(90deg)!important}
+@media(max-width:760px){
+  header{min-height:78px!important;padding:10px 62px!important}
+  .header-branding.calvon-branding{gap:9px!important}
+  .header-copy{text-align:center!important}
+  .header-copy h1{font-size:clamp(14px,4.3vw,19px)!important;letter-spacing:.6px!important}
+  .header-copy p{font-size:clamp(8px,2.2vw,10px)!important;max-width:100%!important}
+  .brand-logo.calvon-mark{width:44px!important;height:44px!important;flex:0 0 44px!important}
+  #appMenuToggle{right:10px!important}
+  #themeToggle{left:10px!important}
+}
+@media(max-width:390px){
+  header{padding-left:54px!important;padding-right:54px!important}
+  .brand-logo.calvon-mark{width:38px!important;height:38px!important;flex-basis:38px!important}
+  .header-branding.calvon-branding{gap:7px!important}
+  .header-copy h1{font-size:14px!important;letter-spacing:.2px!important}
+  .header-copy p{font-size:8px!important}
+  #appMenuToggle,#themeToggle{width:36px!important;height:36px!important}
+}
+</style>
+<style id="calvon-menu-content-layout-fix">
+/* Compact drawer: prevent mobile dashboard grid rules from stretching menu rows */
+#appMainNav{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(320px,86vw)!important;height:100dvh!important;max-height:100dvh!important;
+  box-sizing:border-box!important;margin:0!important;padding:88px 16px 24px!important;
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;align-content:flex-start!important;justify-content:flex-start!important;
+  gap:10px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  border-radius:0!important;transform:translateX(110%);visibility:hidden;
+}
+#appMainNav.open{transform:translateX(0)!important;visibility:visible!important}
+#appMainNav button,#appMainNav button.secondary{
+  display:block!important;position:relative!important;flex:0 0 auto!important;
+  width:100%!important;min-width:0!important;min-height:48px!important;height:auto!important;
+  margin:0!important;padding:12px 15px!important;box-sizing:border-box!important;
+  text-align:right!important;white-space:normal!important;line-height:1.45!important;
+  border:1px solid #514633!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#202126,#141519)!important;
+  color:#eee5d5!important;box-shadow:inset 0 1px #ffffff08!important;
+}
+#appMainNav button.active{
+  background:linear-gradient(135deg,#e7d2aa,#b99157)!important;
+  color:#17130d!important;border-color:#f0ddb9!important;
+  box-shadow:0 5px 16px #c9a87526,inset 0 1px #fff8!important;
+}
+#appMainNav button.hidden{display:none!important}
+#appMainNav:before{top:27px!important;right:20px!important}
+@media(max-width:760px){
+  #appMainNav{width:min(310px,86vw)!important;padding:82px 14px 20px!important;gap:9px!important}
+  #appMainNav button,#appMainNav button.secondary{min-height:46px!important;padding:11px 13px!important;font-size:14px!important}
+}
+</style>
+<style id="calvon-business-typography-sync">
+/* Match CALVON BUSINESS typography across the Operations app */
+html,body,button,input,select,textarea,
+h1,h2,h3,h4,h5,h6,p,span,label,a,small,strong,b,th,td,
+.panel,.stat-card,.record,.complaint-card,.upload-card,
+.app-nav,.app-nav button,#appMainNav,#appMainNav button{
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+body{font-size:14px!important;line-height:1.75!important;letter-spacing:0!important}
+button,input,select,textarea{font-family:inherit!important}
+.header-copy h1,.brand-wordmark,.latin-brand{
+  font-family:"Cormorant Garamond",Georgia,serif!important;
+}
+</style>
+<style id="calvon-accessibility-touch-polish">
+/* CALVON refinement: consistent touch targets, keyboard focus and mobile table handling */
+button,.btn,a[role="button"]{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,filter .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+  outline:2px solid #d9bd8a!important;outline-offset:2px!important;
+}
+input,select,button,.btn{min-height:42px}
+textarea{min-height:88px}
+.table-wrap{
+  max-width:100%;overflow-x:auto!important;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;
+}
+.table-wrap table{min-width:600px}
+@media(max-width:560px){
+  .table-wrap{margin-inline:-2px;border-radius:12px}
+  .table-wrap th,.table-wrap td{white-space:nowrap;padding:9px 10px}
+  button,.btn{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
 </head>
 <body>
 
@@ -2788,6 +3123,8 @@ async function createDeliveryRepAccount(){
 
 
 function setAppMenu(open){const nav=$('appMainNav'),toggle=$('appMenuToggle'),backdrop=$('appMenuBackdrop');if(!nav||!toggle||!backdrop)return;nav.classList.toggle('open',open);backdrop.classList.toggle('open',open);$('appPanel').classList.toggle('menu-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'إغلاق القائمة':'فتح القائمة');document.body.style.overflow=open?'hidden':'';}
+// Bind the navigation immediately, independently of later page initializers.
+(function bindAppMenu(){const toggle=$('appMenuToggle'),backdrop=$('appMenuBackdrop'),nav=$('appMainNav');if(!toggle||!backdrop||!nav)return;toggle.onclick=()=>setAppMenu(!nav.classList.contains('open'));backdrop.onclick=()=>setAppMenu(false);nav.onclick=e=>{if(e.target.closest('button'))setAppMenu(false);};document.addEventListener('keydown',e=>{if(e.key==='Escape')setAppMenu(false);});})();
 function deliveryStatusLabel(s){return ({new:'جديد - بانتظار التوزيع',assigned:'تم إسناده للمندوب',accepted:'المندوب قبل الطلب',picked_up:'تم استلام الطلب من الفرع',delivered:'تم التسليم',cancelled:'ملغي'})[s]||s;}
 function deliveryPaymentLabel(s){return ({cash:'نقدي',card:'بطاقة / مدفوع',wallet:'محفظة إلكترونية'})[s]||s;}
 function distanceKm(a,b,c,d){const r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
@@ -4241,10 +4578,7 @@ $('deliveryOrdersNavBtn').addEventListener('click',openDeliveryOrders);
  $('deliveryDispatchSearch').addEventListener('input',renderBranchDispatchOrders);
  $('deliveryDispatchList').addEventListener('click',e=>{const smart=e.target.closest('[data-auto-assign-order]'),assign=e.target.closest('[data-assign-order]');if(smart)autoAssignDeliveryOrder(smart.dataset.autoAssignOrder);if(assign)assignDeliveryOrder(assign.dataset.assignOrder);const history=e.target.closest('[data-order-history]');if(history)openDeliveryOrderHistory(history.dataset.orderHistory);});
 $('tripsNavBtn').addEventListener('click',openTrips);
-$('appMenuToggle').addEventListener('click',()=>setAppMenu(!$('appMainNav').classList.contains('open')));
-$('appMenuBackdrop').addEventListener('click',()=>setAppMenu(false));
-$('appMainNav').addEventListener('click',e=>{if(e.target.closest('button'))setAppMenu(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setAppMenu(false);});
+// Menu handlers are bound immediately with setAppMenu above.
 $('deliveryPushEnableBtn').addEventListener('click',enableDeliveryPushNotifications);
 $('deliveryRepPushEnableBtn').addEventListener('click',enableDeliveryPushNotifications);
  $('deliveryOrdersRefreshBtn').addEventListener('click',loadDeliveryOrders);
@@ -4447,351 +4781,23 @@ setTheme(theme);btn.addEventListener('click',()=>setTheme(root.classList.contain
 </script>
 <script src="/inventory-module.js" defer></script>
 <script src="/receipt-scanner.js" defer></script>
-<style id="calvon-premium-ui">
-/* CALVON OPERATIONS — visual system refresh */
-:root{
- --bg:#090a0c;--surface:#141518;--surface-2:#1b1c20;--ink:#f4f0e8;--muted:#a9a49b;
- --line:#37332d;--gold:#cbb184;--gold-hi:#ead9b8;--gold-deep:#8e7046;
- --green:#68c49a;--red:#e17d83;--shadow:0 18px 48px #0008;
- --navy:var(--gold-hi);--navy-2:#29282b;--orange:var(--gold);--orange-dark:var(--gold-deep);
- color-scheme:dark;
-}
-html,body{min-height:100%;background:var(--bg)!important;color:var(--ink)!important}
-body{position:relative;isolation:isolate;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif!important;line-height:1.7!important;background:radial-gradient(ellipse at 12% 0%,#b8b9bd12,transparent 32%),radial-gradient(ellipse at 88% 38%,#9da0a50c,transparent 34%),linear-gradient(145deg,#0b0c0e,#08090b 62%,#101114)!important}
-body:before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;opacity:.52;filter:blur(55px);background:radial-gradient(ellipse at 23% 34%,#bfc1c511 0,transparent 25%),radial-gradient(ellipse at 76% 62%,#aeb1b710 0,transparent 29%),radial-gradient(ellipse at 46% 90%,#d3d4d508 0,transparent 24%)}
-body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.14;background-image:radial-gradient(#fff 0.45px,transparent .6px);background-size:5px 5px}
-header{position:sticky!important;top:0;z-index:100;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:82px;padding:12px clamp(14px,3vw,42px)!important;text-align:initial!important;overflow:visible!important;color:var(--ink)!important;background:linear-gradient(180deg,#191a1df5,#0d0e10f2)!important;border-bottom:1px solid #cbb18455!important;box-shadow:0 12px 38px #0009!important;backdrop-filter:blur(20px)}
-header:before,header:after{display:none!important}
-.header-branding.calvon-branding{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:15px!important;max-width:none!important;margin:0!important}
-.header-copy{text-align:right;min-width:0}
-header h1,.header-copy h1{margin:0!important;font:700 clamp(20px,3vw,30px)/1.15 "Cormorant Garamond",Georgia,serif!important;letter-spacing:2px!important;color:#f1e5ce!important;text-shadow:0 4px 22px #000!important}
-header p,.header-copy p{margin:6px 0 0!important;color:#b9ad99!important;font-size:11px!important;letter-spacing:.2px}
-.brand-logo.calvon-mark{position:relative;width:55px!important;height:55px!important;flex:0 0 55px!important;display:grid!important;place-items:center!important;padding:0!important;border-radius:17px!important;overflow:hidden!important;background:linear-gradient(145deg,#f1e4ca 0%,#cbb184 52%,#80623d 100%)!important;border:1px solid #f4e6c8!important;box-shadow:0 8px 24px #cbb18435,inset 0 1px #fff!important}
-.brand-logo.calvon-mark:after{content:"";position:absolute;inset:5px;border:1px solid #33271955;border-radius:12px}
-.brand-logo.calvon-mark span{position:relative;z-index:1;font:700 43px/.9 "Cormorant Garamond",Georgia,serif!important;color:#17130e!important;transform:translateY(-2px)}
-#themeToggle,#appMenuToggle{width:44px!important;height:44px!important;flex:0 0 44px!important;display:grid!important;place-items:center!important;margin:0!important;padding:9px!important;border-radius:14px!important;background:linear-gradient(145deg,#292a2e,#17181b)!important;border:1px solid #514735!important;color:var(--gold-hi)!important;box-shadow:0 6px 18px #0007!important}
-#themeToggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#appMenuToggle{gap:5px;align-content:center}
-#appMenuToggle span{display:block;width:19px;height:2px;border-radius:4px;background:var(--gold-hi)!important}
-main{width:min(1500px,100%)!important;margin:24px auto!important;padding:0 clamp(12px,2.5vw,34px) 44px!important}
-.panel{position:relative;background:linear-gradient(145deg,#1b1c20f5,#111216f7)!important;border:1px solid #3d3932!important;border-radius:19px!important;padding:clamp(16px,2vw,24px)!important;margin:0 0 16px!important;color:var(--ink)!important;box-shadow:0 16px 42px #0007,inset 0 1px #ffffff09!important}
-h2,h3,.panel h2,.panel h3{color:#efdfc1!important;letter-spacing:.1px}
-h2{font-size:20px!important;margin-bottom:14px!important}
-h3{font-size:16px!important}
-label{color:#c9c0b2!important;font-size:12px!important;font-weight:700!important}
-input,select,textarea{background:#0e0f12!important;color:#f3eee6!important;border:1px solid #45434a!important;border-radius:12px!important;min-height:44px;padding:11px 13px!important;font:inherit!important}
-textarea{min-height:104px}
-input::placeholder,textarea::placeholder{color:#77777d!important}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px #cbb18420!important;background:#111216!important}
-button{min-height:42px;padding:10px 16px!important;border-radius:12px!important;background:linear-gradient(135deg,#ead9b8,#c7a978 65%,#92734a)!important;color:#19150f!important;border:1px solid #f1dfbd!important;font-weight:800!important;box-shadow:0 6px 18px #cbb18420!important;transition:transform .18s,filter .18s,box-shadow .18s!important}
-button:hover{filter:brightness(1.06)!important;transform:translateY(-1px)}
-button:active{transform:translateY(0)}
-button.secondary,.secondary,button.light,.light{background:linear-gradient(145deg,#2b2c30,#1a1b1f)!important;border:1px solid #4a4640!important;color:#eee7dc!important;box-shadow:none!important}
-button.danger,.danger{background:linear-gradient(145deg,#542d32,#351f23)!important;border:1px solid #7b454b!important;color:#ffd2d2!important}
-button:disabled{opacity:.55;filter:grayscale(.25)}
-#loginPanel{position:relative;max-width:600px!important;margin:clamp(28px,7vh,76px) auto!important;padding:clamp(24px,4vw,40px)!important;border:1px solid #756044!important;border-radius:25px!important;background:radial-gradient(ellipse at 50% 0%,#cbb18418,transparent 48%),linear-gradient(145deg,#1d1d20,#101114)!important;box-shadow:0 30px 90px #000b,inset 0 1px #ffffff12!important}
-#loginPanel:before{content:"C";display:grid;place-items:center;width:66px;height:66px;margin:0 auto 15px;border-radius:20px;background:linear-gradient(145deg,#f1e4ca,#c7a978 65%,#80623d);color:#17130e;font:700 50px/.9 "Cormorant Garamond",Georgia,serif;box-shadow:0 10px 30px #cbb1842b,inset 0 1px #fff}
-#loginPanel>h2{text-align:center;font-size:24px!important;letter-spacing:.2px}
-#loginPanel>.muted{text-align:center;color:#aaa49b!important}
-.login-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;margin-top:22px!important}
-/* Fix: hide role choices after selecting admin login. */
-#loginChoices.hidden{display:none!important}
-#loginPanel .login-fields.hidden{display:none!important}
-.login-choices button{margin:0!important;min-height:58px!important}
-.login-fields{padding-top:10px}
-.login-fields h3{text-align:center;color:var(--gold-hi)!important;margin-bottom:15px}
-.login-fields button{width:100%}
-#appPanel>.panel:first-child{border-radius:17px!important;background:linear-gradient(120deg,#202125,#111216)!important}
-#appPanel>.panel:first-child .row{align-items:center}
-#appPanel>.panel:first-child strong{color:#f1e4cf;font-size:15px}
-#appMainNav{display:flex;flex-wrap:wrap;gap:8px;padding:10px;margin:0 0 17px;border:1px solid #3c3831;border-radius:17px;background:linear-gradient(145deg,#191a1e,#101114);box-shadow:0 12px 28px #0006}
-#appMainNav button{width:auto;flex:0 0 auto;min-height:43px;margin:0!important;padding:9px 15px!important;background:transparent!important;border:1px solid transparent!important;color:#c3bdb3!important;box-shadow:none!important}
-#appMainNav button.active{background:linear-gradient(100deg,#cbb18424,#cbb18408)!important;border-color:#cbb18465!important;color:#f1dfbf!important;box-shadow:inset 0 -2px #cbb184!important}
-#appMenuBackdrop{background:#000b!important;backdrop-filter:blur(6px)}
-#records{gap:14px!important}
-.record,.complaint-card,.repeat-customer-item,.profile-summary{background:linear-gradient(145deg,#1e1f23,#121317)!important;border:1px solid #3b3833!important;border-top:1px solid #6d593b!important;border-radius:16px!important;color:#eee9e1!important;box-shadow:0 12px 30px #0006!important}
-.record{padding:18px!important}
-.record p,.complaint-card p,.repeat-customer-item p{color:#c3beb5}
-.record a{color:#e1c18a}
-.tag,.status-pill{background:#c9a87518!important;border:1px solid #c9a87555!important;color:#ead8b5!important}
-.status-pill.resolved{background:#17382c!important;border-color:#31664e!important;color:#a6e3c2!important}
-.status-pill.in_progress{background:#282b34!important;border-color:#5b5e6a!important;color:#d5d7e0!important}
-.stats-grid{gap:12px!important}
-.stat-card{background:linear-gradient(145deg,#222328,#15161a)!important;border:1px solid #403a31!important;border-radius:17px!important;box-shadow:0 12px 28px #0006!important;padding:17px!important}
-.stat-icon{background:#c9a87518!important;color:#ead8b5!important}
-.stat-card p{color:#b7b0a6!important}
-.stat-card strong{color:#ead8b5!important}
-.ocr-box,.upload-card{background:linear-gradient(145deg,#202125,#15161a)!important;border:1px solid #51432f!important;color:#eee8de!important}
-.upload-copy strong{color:#ead8b5!important}.upload-copy small{color:#aaa49a!important}
-.upload-icon{background:#c9a87519!important;color:#e2c38e!important}
-.table-wrap{border:1px solid #3c3934!important;border-radius:14px!important;overflow:auto}
-table{color:#eee9e1!important;border-collapse:separate!important;border-spacing:0!important}
-th{background:#29282b!important;color:#ead8b5!important;border-color:#514735!important}
-td{color:#ded9d1!important;border-color:#ffffff12!important}
-tbody tr:hover{background:#c9a8750c!important}
-.msg{background:#2a241b!important;border:1px solid #8a7046!important;color:#f0ddb8!important}
-.msg.error{background:#351f22!important;border-color:#8a4a50!important;color:#ffd0d0!important}
-.report-dialog::backdrop,.profile-overlay{background:#000c!important;backdrop-filter:blur(8px)}
-.report-dialog-card,.profile-dialog{background:linear-gradient(145deg,#1d1e22,#111216)!important;color:#eee9e1!important;border:1px solid #6b5738!important;box-shadow:0 25px 70px #000c!important}
-.report-dialog-card h1,.report-dialog-card h2,.report-dialog-card h3,.report-dialog-card h4,.report-dialog-card label,.report-dialog-card strong{color:#ead8b5!important}
-.report-dialog-card .muted,.report-dialog-card p,.report-dialog-card span{color:#c5bdb1!important}
-.report-dialog-card input,.report-dialog-card select,.report-dialog-card textarea{color:#f1ece4!important;background:#0e0f12!important;border-color:#514735!important}
-.report-dialog-card input[type="month"],.report-dialog-card input[type="date"],.report-dialog-card input[type="datetime-local"]{color-scheme:dark;color:#ead8b5!important;background:#151619!important;border-color:#8b7046!important}
-.profile-visit{border-bottom-color:#ffffff15!important}.profile-summary{background:#202126!important}
-.monthly-kpis>div{background:#1a1b1f!important;border-color:#3e3931!important}
-.monthly-kpis span,.month-bar-label{color:#aaa49b!important}
-.monthly-kpis strong,.month-bar-value{color:#ead8b5!important}
-.month-bar-track,.branch-track{background:#34343a!important}
-.branch-line-top strong{color:#ead8b5!important}
-.branch-fill,.month-bar-fill{background:linear-gradient(90deg,#9d7a4c,#ead8b5)!important}
-#pwaInstallBtn{background:linear-gradient(135deg,#ead8b5,#c9a875)!important;color:#17130d!important;border:1px solid #f0dfbd!important}
-.site-footer .creator-credit{color:#89847c!important}
-:focus-visible{outline:2px solid #d7bf94!important;outline-offset:2px}
-@media(max-width:760px){
- header{min-height:70px!important;padding:10px 12px!important;gap:8px!important}
- .brand-logo.calvon-mark{width:46px!important;height:46px!important;flex-basis:46px!important;border-radius:14px!important}
- .brand-logo.calvon-mark span{font-size:36px!important}
- .header-branding.calvon-branding{gap:10px!important}
- .header-copy h1{font-size:19px!important;letter-spacing:1px!important}
- .header-copy p{font-size:9px!important;max-width:220px}
- main{margin:13px auto!important;padding:0 10px 30px!important}
- .panel{padding:14px!important;border-radius:15px!important}
- #appMainNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:9px!important}
- #appMainNav button{width:100%!important;min-width:0;white-space:normal;font-size:11px!important;padding:8px 7px!important;min-height:42px!important}
- #loginPanel{margin:18px auto!important;padding:22px 16px!important}
- .login-choices{grid-template-columns:1fr!important;gap:8px!important}
- .login-choices button{min-height:49px!important}
- #records{grid-template-columns:1fr!important}
- .report-dialog-card{padding:15px!important}
- .row{gap:9px}
-}
-@media(max-width:390px){
- .header-copy h1{font-size:16px!important}
- .header-copy p{max-width:165px}
- .brand-logo.calvon-mark{width:41px!important;height:41px!important;flex-basis:41px!important}
- #themeToggle,#appMenuToggle{width:39px!important;height:39px!important;flex-basis:39px!important}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-/* CALVON OPERATIONS — visual parity with CALVON BUSINESS */
-:root{
- --bg:#08090b;--surface:#141519;--surface-2:#1b1c21;--ink:#f4f0e8;--muted:#a4a1a0;
- --line:#343238;--gold:#c9a875;--gold-hi:#ead8b5;--gold-deep:#8e7046;
- --green:#66c49b;--red:#df8588;--shadow:0 22px 58px #0009;
-}
-html,body{background:#08090b!important;color:var(--ink)!important}
-body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important;-webkit-font-smoothing:antialiased!important;
- background:radial-gradient(ellipse at 14% 8%,#8d929b16 0,transparent 30%),radial-gradient(ellipse at 84% 23%,#777d8714 0,transparent 34%),radial-gradient(ellipse at 52% 100%,#a5a8ad0b 0,transparent 38%),#08090b!important}
-body:before{opacity:.45!important;filter:blur(42px)!important;background:radial-gradient(ellipse at 22% 28%,#aeb2bb13 0,transparent 25%),radial-gradient(ellipse at 75% 55%,#8e939d12 0,transparent 30%),radial-gradient(ellipse at 48% 82%,#c2c5ca0b 0,transparent 26%)!important}
-body:after{opacity:1!important;background:linear-gradient(115deg,#ffffff03,transparent 35%,#ffffff02 72%,transparent)!important}
-header{background:linear-gradient(180deg,#151619f2,#0d0e11ed)!important;border-bottom:1px solid #c9a8753d!important;box-shadow:0 12px 36px #0008!important}
-.brand-logo.calvon-mark{width:55px!important;height:55px!important;flex:0 0 55px!important;border-radius:16px!important;background:linear-gradient(145deg,#242019,#101113)!important;border:1px solid #c9a875!important;box-shadow:0 8px 24px #c9a87530,inset 0 1px #fff2!important}
-.brand-logo.calvon-mark img{width:100%!important;height:100%!important;object-fit:contain!important;padding:5px!important;border-radius:0!important;transform:none!important}
-header h1,.header-copy h1{color:#f5ead8!important}
-header p,.header-copy p{color:#bca77f!important}
-#themeToggle,#appMenuToggle{background:linear-gradient(145deg,#27282d,#191a1e)!important;border:1px solid #45413a!important;color:#ead8b5!important;box-shadow:0 6px 18px #0007!important}
-main{max-width:1760px!important;padding:clamp(18px,2.5vw,38px) clamp(14px,2.7vw,44px)!important}
-.panel,.stat-card,.record,.complaint-card,.upload-card,.profile-summary,.repeat-customer-item{
- background:linear-gradient(145deg,#1a1b20ed,#111216f2)!important;border:1px solid #3b3730!important;border-radius:18px!important;
- box-shadow:0 16px 42px #0006,inset 0 1px #ffffff09!important;color:#f4f0e8!important
-}
-.panel{padding:20px!important}
-h2,h3,.panel h2,.panel h3{color:#f0e8da!important}
-h2{font-size:20px!important}
-h3{font-size:16px!important}
-.page-head h1{color:#f4ecdf!important}
-.page-head p,.muted{color:#aaa7a3!important}
-.stat-card{position:relative;overflow:hidden;padding:19px!important}
-.stat-card:before{content:"";position:absolute;top:0;right:14%;left:14%;height:1px;background:linear-gradient(90deg,transparent,#d9bd8a99,transparent)}
-.stat-card strong,.stat-value{color:#ead8b5!important;font-variant-numeric:tabular-nums}
-.stat-card p,.stat-card span{color:#b8b2a9!important}
-.dashboard-welcome{background:radial-gradient(ellipse at 82% 12%,#c9a87519,transparent 38%),linear-gradient(130deg,#202126,#111216)!important;border:1px solid #6b57364d!important;border-radius:22px!important;box-shadow:0 18px 48px #0007,inset 0 1px #ffffff0b!important}
-.dashboard-welcome h2{color:#f3e6cf!important}.dashboard-welcome p{color:#b8b2a9!important}
-button,.btn{border-radius:12px!important;font-weight:700!important}
-button:not(.secondary):not(.danger):not(.light):not(.active):not(.ghost),.primary{
- background:linear-gradient(135deg,#f0dfbd,#c5a16b 65%,#9a7749)!important;color:#19150f!important;border:1px solid #f4e5c5!important;
- box-shadow:0 7px 20px #c9a8752c,inset 0 1px #fff9!important
-}
-button.secondary,.secondary,button.light,.light,button.ghost,.ghost{
- background:linear-gradient(145deg,#27282d,#191a1e)!important;border:1px solid #45413a!important;color:#eee6d9!important;box-shadow:none!important
-}
-button.danger,.danger{background:linear-gradient(145deg,#552d32,#3a2024)!important;border:1px solid #7b4448!important;color:#ffd2d2!important}
-button:hover{filter:brightness(1.06)!important}
-input,select,textarea{background:#0d0e11!important;border:1px solid #454248!important;color:#f3eee6!important;border-radius:10px!important}
-input::placeholder,textarea::placeholder{color:#77777a!important}
-input:focus,select:focus,textarea:focus{border-color:#c9a875!important;box-shadow:0 0 0 3px #c9a87520!important}
-label{color:#c9c1b5!important}
-.table-wrap{border:1px solid #3a3732!important;border-radius:14px!important;overflow:auto}
-table{border-collapse:separate!important;border-spacing:0!important;color:#eee9e1!important}
-th{background:#242329!important;color:#ead8b5!important;border-bottom:1px solid #6b5838!important}
-td{color:#e3dfd8!important;border-bottom-color:#ffffff10!important}
-tbody tr:hover{background:#c9a8750c!important}
-.tag,.status-pill{background:#c9a87517!important;border:1px solid #c9a87555!important;color:#ead8b5!important}
-.msg,.message{background:#292319!important;border:1px solid #8a7046!important;color:#f0ddb8!important}
-.msg.error,.message.error{background:#351f22!important;border-color:#8a4a50!important;color:#ffd0d0!important}
-#loginPanel{background:radial-gradient(ellipse at 50% 0%,#c9a87518,transparent 48%),linear-gradient(145deg,#1d1c1b,#101114)!important;border:1px solid #7a6442!important;border-radius:24px!important;box-shadow:0 28px 90px #000b,inset 0 1px #ffffff12!important}
-#loginPanel:before{content:""!important;background:linear-gradient(145deg,#242019,#101113) url("/icons/calvon-app-icon.svg") center/contain no-repeat!important;border:1px solid #c9a875!important;box-shadow:0 10px 30px #c9a8752b,inset 0 1px #fff!important}
-#loginPanel>h2{color:#f1e4cc!important}#loginPanel>.muted{color:#aaa49b!important}
-#appMainNav{background:linear-gradient(145deg,#191a1e,#101114)!important;border:1px solid #3c3831!important;border-radius:17px!important;box-shadow:0 12px 28px #0006!important}
-#appMainNav button{background:transparent!important;border:1px solid transparent!important;color:#c3bdb3!important;box-shadow:none!important}
-#appMainNav button.active{background:linear-gradient(100deg,#c9a87522,#c9a87508)!important;border-color:#c9a87565!important;color:#f1dfbf!important;box-shadow:inset 0 -2px #c9a875!important}
-#appMenuBackdrop{background:#000b!important;backdrop-filter:blur(8px)!important}
-.ocr-box,.upload-card{background:linear-gradient(145deg,#202125,#15161a)!important;border:1px solid #51432f!important;color:#eee8de!important}
-.upload-copy strong,.stat-card strong{color:#ead8b5!important}
-.report-dialog-card,.profile-dialog{background:linear-gradient(145deg,#1d1e22,#111216)!important;color:#eee9e1!important;border:1px solid #6b5738!important;box-shadow:0 25px 70px #000c!important}
-.report-dialog-card h1,.report-dialog-card h2,.report-dialog-card h3,.report-dialog-card label,.report-dialog-card strong{color:#ead8b5!important}
-@media(max-width:760px){
- main{padding:16px 12px calc(24px + env(safe-area-inset-bottom))!important}
- .panel{padding:14px!important;border-radius:15px!important}
- .brand-logo.calvon-mark{width:46px!important;height:46px!important;flex-basis:46px!important}
- .header-copy h1{font-size:19px!important;letter-spacing:1px!important}
- .header-copy p{font-size:9px!important;max-width:220px}
- #appMainNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:9px!important}
- #appMainNav button{width:100%!important;min-width:0;white-space:normal;font-size:11px!important;padding:8px 7px!important;min-height:42px!important}
- .stat-card{padding:14px!important}
-}
-@media(max-width:390px){.header-copy h1{font-size:16px!important}.header-copy p{max-width:165px}.brand-logo.calvon-mark{width:41px!important;height:41px!important;flex-basis:41px!important}}
-
-</style>
 </body>
   </html>
   
 
-<style id="calvon-cv-brand-approval">.brand-logo.calvon-mark{background:#1c1c1c!important;border:1px solid #d7a94f!important;overflow:hidden}.brand-logo.calvon-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}.brand-logo.calvon-mark:after{display:none!important}
-/* CALVON premium CV brand correction */
-:root{--navy:#171717;--navy-2:#242321;--orange:#d7ad62;--orange-dark:#a9782e;--ink:#eee8dc;--muted:#aaa39a;--line:#39342b;--surface:#171719;--bg:#090a0c;--shadow:0 16px 42px #0008}
-body{background:radial-gradient(ellipse at 18% 8%,#aeb2bb12 0,transparent 28%),radial-gradient(ellipse at 82% 60%,#8e939d12 0,transparent 32%),var(--bg)!important;color:var(--ink)!important}
-header{background:linear-gradient(180deg,#191a1df5,#0d0e10f2)!important;border-bottom:1px solid #cbb18455!important;box-shadow:0 12px 38px #0009!important}
-.panel,.stat-card,.record,.upload-card,.complaint-card{background:linear-gradient(145deg,#1b1c1f,#111214)!important;border-color:#39342b!important}
-.brand-logo.calvon-mark{width:clamp(58px,9vw,76px)!important;height:clamp(58px,9vw,76px)!important;flex:0 0 auto!important;border-radius:16px!important;border:1px solid #d7ad62!important;background:linear-gradient(145deg,#242019,#101113)!important;box-shadow:0 8px 24px #d7ad6230,inset 0 1px #fff2!important;overflow:hidden!important}
-.brand-logo.calvon-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:5px!important;border-radius:0!important;transform:none!important}
-header h1,.header-copy h1{color:#f1e5ce!important}
-header p,.header-copy p{color:#b9ad99!important}
-button{accent-color:#d7ad62}
-@media(max-width:680px){.brand-logo.calvon-mark{width:54px!important;height:54px!important}.header-branding.calvon-branding{gap:10px!important}}
-
-</style>
-
-
-<style id="calvon-header-clearance-fix">
-/* Keep the menu and theme controls clear of the CALVON brand */
-header{
-  position:sticky!important;top:0!important;z-index:100!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;padding:12px 76px!important;min-height:88px!important;
-}
-.header-branding.calvon-branding{
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  margin:0 auto!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;gap:12px!important;
-}
-.header-copy{min-width:0!important;max-width:100%!important;text-align:center!important}
-.header-copy h1{white-space:nowrap!important;line-height:1.12!important}
-#appMenuToggle{
-  position:absolute!important;top:50%!important;right:14px!important;left:auto!important;
-  z-index:130!important;transform:translateY(-50%)!important;
-}
-#themeToggle{
-  position:absolute!important;top:50%!important;left:14px!important;right:auto!important;
-  z-index:130!important;transform:translateY(-50%)!important;
-}
-#appPanel.menu-open #appMenuToggle{transform:translateY(-50%) rotate(90deg)!important}
-@media(max-width:760px){
-  header{min-height:78px!important;padding:10px 62px!important}
-  .header-branding.calvon-branding{gap:9px!important}
-  .header-copy{text-align:center!important}
-  .header-copy h1{font-size:clamp(14px,4.3vw,19px)!important;letter-spacing:.6px!important}
-  .header-copy p{font-size:clamp(8px,2.2vw,10px)!important;max-width:100%!important}
-  .brand-logo.calvon-mark{width:44px!important;height:44px!important;flex:0 0 44px!important}
-  #appMenuToggle{right:10px!important}
-  #themeToggle{left:10px!important}
-}
-@media(max-width:390px){
-  header{padding-left:54px!important;padding-right:54px!important}
-  .brand-logo.calvon-mark{width:38px!important;height:38px!important;flex-basis:38px!important}
-  .header-branding.calvon-branding{gap:7px!important}
-  .header-copy h1{font-size:14px!important;letter-spacing:.2px!important}
-  .header-copy p{font-size:8px!important}
-  #appMenuToggle,#themeToggle{width:36px!important;height:36px!important}
-}
-</style>
-
-
-<style id="calvon-menu-content-layout-fix">
-/* Compact drawer: prevent mobile dashboard grid rules from stretching menu rows */
-#appMainNav{
-  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
-  width:min(320px,86vw)!important;height:100dvh!important;max-height:100dvh!important;
-  box-sizing:border-box!important;margin:0!important;padding:88px 16px 24px!important;
-  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
-  align-items:stretch!important;align-content:flex-start!important;justify-content:flex-start!important;
-  gap:10px!important;overflow-x:hidden!important;overflow-y:auto!important;
-  border-radius:0!important;transform:translateX(110%);visibility:hidden;
-}
-#appMainNav.open{transform:translateX(0)!important;visibility:visible!important}
-#appMainNav button,#appMainNav button.secondary{
-  display:block!important;position:relative!important;flex:0 0 auto!important;
-  width:100%!important;min-width:0!important;min-height:48px!important;height:auto!important;
-  margin:0!important;padding:12px 15px!important;box-sizing:border-box!important;
-  text-align:right!important;white-space:normal!important;line-height:1.45!important;
-  border:1px solid #514633!important;border-radius:12px!important;
-  background:linear-gradient(145deg,#202126,#141519)!important;
-  color:#eee5d5!important;box-shadow:inset 0 1px #ffffff08!important;
-}
-#appMainNav button.active{
-  background:linear-gradient(135deg,#e7d2aa,#b99157)!important;
-  color:#17130d!important;border-color:#f0ddb9!important;
-  box-shadow:0 5px 16px #c9a87526,inset 0 1px #fff8!important;
-}
-#appMainNav button.hidden{display:none!important}
-#appMainNav:before{top:27px!important;right:20px!important}
-@media(max-width:760px){
-  #appMainNav{width:min(310px,86vw)!important;padding:82px 14px 20px!important;gap:9px!important}
-  #appMainNav button,#appMainNav button.secondary{min-height:46px!important;padding:11px 13px!important;font-size:14px!important}
-}
-</style>
-
-
-<style id="calvon-business-typography-sync">
-/* Match CALVON BUSINESS typography across the Operations app */
-html,body,button,input,select,textarea,
-h1,h2,h3,h4,h5,h6,p,span,label,a,small,strong,b,th,td,
-.panel,.stat-card,.record,.complaint-card,.upload-card,
-.app-nav,.app-nav button,#appMainNav,#appMainNav button{
-  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif!important;
-}
-body{font-size:14px!important;line-height:1.75!important;letter-spacing:0!important}
-button,input,select,textarea{font-family:inherit!important}
-.header-copy h1,.brand-wordmark,.latin-brand{
-  font-family:"Cormorant Garamond",Georgia,serif!important;
-}
-</style>
 
 
 
 
-<style id="calvon-accessibility-touch-polish">
-/* CALVON refinement: consistent touch targets, keyboard focus and mobile table handling */
-button,.btn,a[role="button"]{
-  -webkit-tap-highlight-color:transparent;
-  transition:transform .16s ease,filter .16s ease,border-color .16s ease,box-shadow .16s ease;
-}
-button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
-  outline:2px solid #d9bd8a!important;outline-offset:2px!important;
-}
-input,select,button,.btn{min-height:42px}
-textarea{min-height:88px}
-.table-wrap{
-  max-width:100%;overflow-x:auto!important;overflow-y:hidden;
-  -webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;
-}
-.table-wrap table{min-width:600px}
-@media(max-width:560px){
-  .table-wrap{margin-inline:-2px;border-radius:12px}
-  .table-wrap th,.table-wrap td{white-space:nowrap;padding:9px 10px}
-  button,.btn{touch-action:manipulation}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
-}
-</style>
+
+
+
+
+
+
+
+
+
+
+
