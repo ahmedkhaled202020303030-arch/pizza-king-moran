@@ -1037,6 +1037,9 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 .delivery-performance-leaders{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:680px){.delivery-performance-leaders{grid-template-columns:1fr}}
 
+
+.delivery-dispatch-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.delivery-dispatch-toolbar button{min-height:40px}@media(max-width:620px){.delivery-dispatch-toolbar{width:100%;display:grid;grid-template-columns:1fr 1fr}.delivery-dispatch-toolbar button{width:100%;font-size:11px;padding:9px 7px}}
+
 /* Order lifecycle progress strip */
 .delivery-order-progress{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;margin:14px 0 12px;padding:11px 8px 9px;border:1px solid rgba(212,175,55,.17);border-radius:12px;background:rgba(212,175,55,.035);direction:rtl}
 .delivery-progress-step{position:relative;display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#777064}
@@ -1564,7 +1567,7 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
  <div id="deliveryRepsMap" role="application" aria-label="خريطة مواقع المندوبين وطلبات التوصيل"></div>
 </section>
 <section id="deliveryDispatchView" class="panel hidden">
- <div class="report-heading"><div><h2>توزيع الأوردرات</h2><p class="muted">طلبات الفرع فقط — اسند كل طلب إلى مندوب من نفس الفرع.</p></div><button type="button" id="deliveryDispatchRefresh" class="light">تحديث الطلبات</button></div>
+ <div class="report-heading"><div><h2>توزيع الأوردرات</h2><p class="muted">توزيع ذكي حسب الفرع وموقع المندوب وحِمله الحالي، مع إمكانية الإسناد اليدوي.</p></div><div class="delivery-dispatch-toolbar"><button type="button" id="deliveryDispatchAutoAssignBtn" class="delivery-auto-assign-btn">توزيع ذكي للطلبات الجديدة</button><button type="button" id="deliveryDispatchRefresh" class="light">تحديث الطلبات</button></div></div>
  <div id="deliveryDispatchSummary" class="delivery-orders-summary"></div>
  <div class="delivery-orders-toolbar"><div class="delivery-filter-field"><label for="deliveryDispatchStatus">حالة الطلب</label><select id="deliveryDispatchStatus"><option value="">كل الطلبات النشطة</option><option value="new">جديدة</option><option value="assigned">تم إسنادها</option><option value="accepted">قبلها المندوب</option><option value="picked_up">قيد التوصيل</option></select></div><div class="delivery-filter-field delivery-search-field"><label for="deliveryDispatchSearch">بحث</label><input id="deliveryDispatchSearch" type="search" placeholder="رقم الطلب أو اسم العميل أو الهاتف"></div></div>
  <div id="deliveryDispatchMessage" class="msg hidden" aria-live="polite"></div><div id="deliveryDispatchList" class="delivery-order-grid"><p class="muted">جارٍ تحميل الطلبات...</p></div>
@@ -2801,7 +2804,7 @@ function deliveryOrderCard(o,repView=false){
  if(repView){if(o.status==='assigned')actions='<button data-rep-order-action="accepted" data-order-id="'+o.id+'">قبول الطلب</button>';else if(o.status==='accepted')actions='<button data-rep-order-action="picked_up" data-order-id="'+o.id+'">تأكيد استلام الطلب</button>';else if(o.status==='picked_up')actions='<button data-rep-order-action="delivered" data-order-id="'+o.id+'">تأكيد التسليم والتحصيل</button>';}
  else if((isAdmin||isOperationsManager||isBranchManager)&&['new','assigned'].includes(o.status)){
   const list=deliveryOrderRepChoices.filter(x=>x.branch===o.branch).map(x=>({...x,km:x.loc&&coords?distanceKm(+o.latitude,+o.longitude,+x.loc.latitude,+x.loc.longitude):null})).sort((a,b)=>a.km==null?(b.km==null?0:1):b.km==null?-1:a.km-b.km);
-  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+(isAdmin||isOperationsManager?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع تلقائي ذكي</button><button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button>':'')+'</div>';
+  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+((isAdmin||isOperationsManager||isBranchManager)?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع ذكي</button>':'')+((isAdmin||isOperationsManager)?'<button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button>':'')+'</div>';
  }
  const amount=Number(o.total_amount||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
  const collection=o.collection_status==='collected'?'تم التحصيل':o.collection_status==='not_applicable'?'مدفوع إلكترونيًا':'بانتظار التحصيل';
@@ -2970,7 +2973,7 @@ function startDeliveryOrdersRealtime(){
  deliveryOrdersRealtimeChannel=db.channel('delivery-orders-live')
   .on('postgres_changes',{event:'*',schema:'public',table:'delivery_orders'},()=>{
    if(deliveryOrdersRealtimeTimer)clearTimeout(deliveryOrdersRealtimeTimer);
-   deliveryOrdersRealtimeTimer=setTimeout(()=>{if(!$('tripsView').classList.contains('hidden'))loadDeliveryOrders(true);},850);
+   deliveryOrdersRealtimeTimer=setTimeout(()=>{if(!$('tripsView').classList.contains('hidden'))loadDeliveryOrders(true);if(!$('deliveryDispatchView').classList.contains('hidden'))loadBranchDispatchOrders();},850);
   })
   .subscribe(status=>{
    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
@@ -3183,10 +3186,10 @@ async function createDeliveryOrder(){
 }
 async function assignDeliveryOrder(id){if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;const rep=$('assignRep_'+id)?.value;if(!rep){showMessage('deliveryOrdersMessage','اختر المندوب أولاً.',true);return;}try{const q=await db.rpc('assign_delivery_order',{p_order_id:id,p_rep_user_id:rep});if(q.error)throw q.error;const notice=await sendDeliveryAssignmentPush(id);if(isBranchManager){await loadBranchDispatchOrders();showMessage('deliveryDispatchMessage',notice.sent?'تم إسناد الطلب وإرسال إشعار للمندوب.':'تم إسناد الطلب بنجاح.');}else{await loadDeliveryOrders();showMessage('deliveryOrdersMessage',notice.sent?'تم إسناد الطلب وإرسال إشعار للمندوب.':'تم إسناد الطلب بنجاح. إشعار المندوب لم يصل؛ تأكد من تفعيل الإشعارات ونشر تحديث خادم الإشعارات.',!notice.sent);}}catch(e){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','تعذر إسناد الطلب: '+e.message,true);}}
 async function autoAssignDeliveryOrdersBatch(){
- if(!isAdmin&&!isOperationsManager)return;
- const button=$('deliveryBulkAutoAssignBtn');
+ if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;
+ const button=$(isBranchManager?'deliveryDispatchAutoAssignBtn':'deliveryBulkAutoAssignBtn');
  const pending=deliveryOrderRows.filter(order=>order.status==='new').sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
- if(!pending.length){showMessage('deliveryOrdersMessage','لا توجد طلبات جديدة غير مسندة حاليًا.');return;}
+ if(!pending.length){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','لا توجد طلبات جديدة غير مسندة حاليًا.');return;}
  const now=Date.now(),activeCounts=new Map();
  deliveryOrderRows.filter(order=>['assigned','accepted','picked_up'].includes(order.status)&&order.assigned_rep_user_id).forEach(order=>activeCounts.set(order.assigned_rep_user_id,(activeCounts.get(order.assigned_rep_user_id)||0)+1));
  const candidates=deliveryOrderRepChoices.filter(rep=>['available','busy'].includes(rep.availability_status)&&rep.loc).map(rep=>{
@@ -3207,15 +3210,16 @@ async function autoAssignDeliveryOrdersBatch(){
     chosen.load++;chosen.availability_status='busy';activeCounts.set(chosen.user_id,chosen.load);assigned++;const push=await sendDeliveryAssignmentPush(order.id);if(push.sent>0)notified++;
    }catch(error){failed++;}
   }
-  await loadDeliveryOrders();
-  showMessage('deliveryOrdersMessage','انتهى التوزيع الذكي: تم إسناد '+assigned+' طلب، ووصل إشعار إلى '+notified+' مندوب. تعذر توزيع '+(skippedNoCustomerLocation+skippedNoRep+failed)+' طلب. بدون موقع العميل: '+skippedNoCustomerLocation+'، بدون مندوب مناسب: '+skippedNoRep+'، أخطاء إسناد: '+failed+'.'+(notified<assigned?' تأكد من تفعيل إشعارات المندوبين ونشر تحديث الخادم.':''),notified<assigned&&assigned>0);
- }finally{if(button){button.disabled=false;button.textContent='توزيع الطلبات الجديدة تلقائيًا';}}
+  if(isBranchManager)await loadBranchDispatchOrders();else await loadDeliveryOrders();
+  showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','انتهى التوزيع الذكي: تم إسناد '+assigned+' طلب، ووصل إشعار إلى '+notified+' مندوب. تعذر توزيع '+(skippedNoCustomerLocation+skippedNoRep+failed)+' طلب. بدون موقع العميل: '+skippedNoCustomerLocation+'، بدون مندوب مناسب: '+skippedNoRep+'، أخطاء إسناد: '+failed+'.'+(notified<assigned?' بعض إشعارات المندوبين لم تصل.':''),notified<assigned&&assigned>0);
+ }finally{if(button){button.disabled=false;button.textContent=isBranchManager?'توزيع ذكي للطلبات الجديدة':'توزيع الطلبات الجديدة تلقائيًا';}}
 }
 async function autoAssignDeliveryOrder(id){
- if(!isAdmin&&!isOperationsManager)return;
+ if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;
  const order=deliveryOrderRows.find(x=>String(x.id)===String(id));
- if(!order||!['new','assigned'].includes(order.status)){showMessage('deliveryOrdersMessage','هذا الطلب لم يعد متاحًا للتوزيع.',true);return;}
- if(order.latitude==null||order.longitude==null){showMessage('deliveryOrdersMessage','لا يمكن التوزيع الذكي قبل تسجيل موقع العميل. استخدم الإسناد اليدوي أو أضف موقع العميل.',true);return;}
+ const target=isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage';
+ if(!order||!['new','assigned'].includes(order.status)){showMessage(target,'هذا الطلب لم يعد متاحًا للتوزيع.',true);return;}
+ if(order.latitude==null||order.longitude==null){showMessage(target,'لا يمكن التوزيع الذكي قبل تسجيل موقع العميل. استخدم الإسناد اليدوي أو أضف موقع العميل.',true);return;}
  const now=Date.now(),activeCounts=new Map();
  deliveryOrderRows.filter(x=>['assigned','accepted','picked_up'].includes(x.status)&&x.assigned_rep_user_id&&String(x.id)!==String(id)).forEach(x=>activeCounts.set(x.assigned_rep_user_id,(activeCounts.get(x.assigned_rep_user_id)||0)+1));
  const candidates=deliveryOrderRepChoices.filter(rep=>{
@@ -3226,16 +3230,17 @@ async function autoAssignDeliveryOrder(id){
   const load=activeCounts.get(rep.user_id)||0,km=distanceKm(Number(order.latitude),Number(order.longitude),Number(rep.loc.latitude),Number(rep.loc.longitude));
   return {...rep,load,km,score:km+(load*3.5)};
  }).sort((a,b)=>a.score-b.score);
- if(!candidates.length){showMessage('deliveryOrdersMessage','لا يوجد مندوب مناسب حاليًا في نفس الفرع: تأكد من تحديث موقعه، أو أن لديه أقل من 3 طلبات نشطة.',true);return;}
+ if(!candidates.length){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','لا يوجد مندوب مناسب حاليًا في نفس الفرع: تأكد من تحديث موقعه، أو أن لديه أقل من 3 طلبات نشطة.',true);return;}
  const chosen=candidates[0],button=document.querySelector('[data-auto-assign-order="'+id+'"]');
  if(button){button.disabled=true;button.textContent='جارٍ اختيار الأنسب...';}
  try{
   const result=await db.rpc('assign_delivery_order',{p_order_id:id,p_rep_user_id:chosen.user_id});
   if(result.error)throw result.error;
   const notice=await sendDeliveryAssignmentPush(id);
-  showMessage('deliveryOrdersMessage','تم إسناد الطلب إلى '+(chosen.full_name||'المندوب')+' — '+chosen.km.toFixed(1)+' كم تقريبًا، ولديه '+chosen.load+' طلب نشط قبل الإسناد.'+(notice.sent?' وتم إرسال إشعار للمندوب.':' لكن إشعار المندوب لم يصل؛ تأكد من تفعيل الإشعارات ونشر تحديث الخادم.'),!notice.sent);
-  await loadDeliveryOrders();
- }catch(error){showMessage('deliveryOrdersMessage','تعذر التوزيع التلقائي: '+(error.message||'خطأ غير معروف'),true);if(button){button.disabled=false;button.textContent='توزيع تلقائي ذكي';}}
+  if(isBranchManager)await loadBranchDispatchOrders();else await loadDeliveryOrders();
+  const target=isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage';
+  showMessage(target,'تم إسناد الطلب إلى '+(chosen.full_name||'المندوب')+' — '+chosen.km.toFixed(1)+' كم تقريبًا، ولديه '+chosen.load+' طلب نشط قبل الإسناد.'+(notice.sent?' وتم إرسال إشعار للمندوب.':' تم الإسناد، لكن إشعار المندوب لم يصل.'),!notice.sent);
+ }catch(error){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','تعذر التوزيع التلقائي: '+(error.message||'خطأ غير معروف'),true);if(button){button.disabled=false;button.textContent='توزيع ذكي';}}
 }
 async function cancelDeliveryOrder(id){if((!isAdmin&&!isOperationsManager)||!confirm('هل تريد إلغاء هذا الطلب؟'))return;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'cancelled',p_collected_amount:null});if(q.error)throw q.error;await loadDeliveryOrders();}catch(e){showMessage('deliveryOrdersMessage','تعذر إلغاء الطلب: '+e.message,true);}}
 async function loadMyDeliveryCash(){if(!currentDeliveryRep)return;const summary=$('deliveryRepCashSummary'),history=$('deliveryRepCashHistory'),message=$('deliveryRepCashMessage'),button=$('deliveryRepSubmitCashBtn');try{const q=await db.from('delivery_orders').select('id,collected_amount,collection_status').eq('assigned_rep_user_id',currentDeliveryRep.user_id).eq('status','delivered').eq('payment_method','cash').in('collection_status',['collected','handed_over']);if(q.error)throw q.error;const rows=q.data||[],due=rows.filter(x=>x.collection_status==='collected'),pending=rows.filter(x=>x.collection_status==='handed_over'),dueTotal=due.reduce((n,x)=>n+(Number(x.collected_amount)||0),0),pendingTotal=pending.reduce((n,x)=>n+(Number(x.collected_amount)||0),0);summary.innerHTML='<div class="delivery-summary-card"><small>عهدة جاهزة للتسليم</small><strong>'+money(dueTotal)+'</strong><small>'+due.length+' طلب</small></div><div class="delivery-summary-card"><small>بانتظار اعتماد الإدارة</small><strong>'+money(pendingTotal)+'</strong><small>'+pending.length+' طلب</small></div>';button.disabled=!due.length;button.textContent=due.length?'تسجيل تسليم '+money(dueTotal):'لا توجد عهدة جديدة للتسليم';history.innerHTML=pending.length?'<p class="muted">عهدة بانتظار اعتماد الإدارة: '+money(pendingTotal)+' ج.م</p>':'<p class="muted">لا توجد مبالغ بانتظار اعتماد الإدارة.</p>';message.textContent='';}catch(e){summary.textContent='تعذر تحميل الخزنة: '+e.message;button.disabled=true;}}
@@ -4229,9 +4234,10 @@ $('deliveryRepsMapNavBtn').addEventListener('click',openDeliveryRepsMap);
 $('deliveryOrdersNavBtn').addEventListener('click',openDeliveryOrders);
  $('deliveryDispatchNavBtn').addEventListener('click',openDeliveryDispatch);
  $('deliveryDispatchRefresh').addEventListener('click',loadBranchDispatchOrders);
+ $('deliveryDispatchAutoAssignBtn').addEventListener('click',autoAssignDeliveryOrdersBatch);
  $('deliveryDispatchStatus').addEventListener('change',renderBranchDispatchOrders);
  $('deliveryDispatchSearch').addEventListener('input',renderBranchDispatchOrders);
- $('deliveryDispatchList').addEventListener('click',e=>{const assign=e.target.closest('[data-assign-order]');if(assign)assignDeliveryOrder(assign.dataset.assignOrder);const history=e.target.closest('[data-order-history]');if(history)openDeliveryOrderHistory(history.dataset.orderHistory);});
+ $('deliveryDispatchList').addEventListener('click',e=>{const smart=e.target.closest('[data-auto-assign-order]'),assign=e.target.closest('[data-assign-order]');if(smart)autoAssignDeliveryOrder(smart.dataset.autoAssignOrder);if(assign)assignDeliveryOrder(assign.dataset.assignOrder);const history=e.target.closest('[data-order-history]');if(history)openDeliveryOrderHistory(history.dataset.orderHistory);});
 $('tripsNavBtn').addEventListener('click',openTrips);
 $('appMenuToggle').addEventListener('click',()=>setAppMenu(!$('appMainNav').classList.contains('open')));
 $('appMenuBackdrop').addEventListener('click',()=>setAppMenu(false));
