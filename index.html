@@ -4717,3 +4717,29 @@ button,input,select,textarea{font-family:inherit!important}
 
 
 
+
+<style id="calvon-accessibility-touch-polish">
+/* CALVON refinement: consistent touch targets, keyboard focus and mobile table handling */
+button,.btn,a[role="button"]{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,filter .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+  outline:2px solid #d9bd8a!important;outline-offset:2px!important;
+}
+input,select,button,.btn{min-height:42px}
+textarea{min-height:88px}
+.table-wrap{
+  max-width:100%;overflow-x:auto!important;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;
+}
+.table-wrap table{min-width:600px}
+@media(max-width:560px){
+  .table-wrap{margin-inline:-2px;border-radius:12px}
+  .table-wrap th,.table-wrap td{white-space:nowrap;padding:9px 10px}
+  button,.btn{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
