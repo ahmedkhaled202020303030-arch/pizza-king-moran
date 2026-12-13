@@ -2973,7 +2973,7 @@ function startDeliveryOrdersRealtime(){
  deliveryOrdersRealtimeChannel=db.channel('delivery-orders-live')
   .on('postgres_changes',{event:'*',schema:'public',table:'delivery_orders'},()=>{
    if(deliveryOrdersRealtimeTimer)clearTimeout(deliveryOrdersRealtimeTimer);
-   deliveryOrdersRealtimeTimer=setTimeout(()=>{if(!$('tripsView').classList.contains('hidden'))loadDeliveryOrders(true);},850);
+   deliveryOrdersRealtimeTimer=setTimeout(()=>{if(!$('tripsView').classList.contains('hidden'))loadDeliveryOrders(true);if(!$('deliveryDispatchView').classList.contains('hidden'))loadBranchDispatchOrders();},850);
   })
   .subscribe(status=>{
    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
@@ -3236,9 +3236,9 @@ async function autoAssignDeliveryOrder(id){
   const result=await db.rpc('assign_delivery_order',{p_order_id:id,p_rep_user_id:chosen.user_id});
   if(result.error)throw result.error;
   const notice=await sendDeliveryAssignmentPush(id);
+  if(isBranchManager)await loadBranchDispatchOrders();else await loadDeliveryOrders();
   const target=isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage';
   showMessage(target,'تم إسناد الطلب إلى '+(chosen.full_name||'المندوب')+' — '+chosen.km.toFixed(1)+' كم تقريبًا، ولديه '+chosen.load+' طلب نشط قبل الإسناد.'+(notice.sent?' وتم إرسال إشعار للمندوب.':' تم الإسناد، لكن إشعار المندوب لم يصل.'),!notice.sent);
-  if(isBranchManager)await loadBranchDispatchOrders();else await loadDeliveryOrders();
  }catch(error){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','تعذر التوزيع التلقائي: '+(error.message||'خطأ غير معروف'),true);if(button){button.disabled=false;button.textContent='توزيع ذكي';}}
 }
 async function cancelDeliveryOrder(id){if((!isAdmin&&!isOperationsManager)||!confirm('هل تريد إلغاء هذا الطلب؟'))return;try{const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'cancelled',p_collected_amount:null});if(q.error)throw q.error;await loadDeliveryOrders();}catch(e){showMessage('deliveryOrdersMessage','تعذر إلغاء الطلب: '+e.message,true);}}
