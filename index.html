@@ -4613,3 +4613,47 @@ button{accent-color:#d7ad62}
 @media(max-width:680px){.brand-logo.calvon-mark{width:54px!important;height:54px!important}.header-branding.calvon-branding{gap:10px!important}}
 
 </style>
+
+
+<style id="calvon-header-clearance-fix">
+/* Keep the menu and theme controls clear of the CALVON brand */
+header{
+  position:sticky!important;top:0!important;z-index:100!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;padding:12px 76px!important;min-height:88px!important;
+}
+.header-branding.calvon-branding{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0 auto!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:12px!important;
+}
+.header-copy{min-width:0!important;max-width:100%!important;text-align:center!important}
+.header-copy h1{white-space:nowrap!important;line-height:1.12!important}
+#appMenuToggle{
+  position:absolute!important;top:50%!important;right:14px!important;left:auto!important;
+  z-index:130!important;transform:translateY(-50%)!important;
+}
+#themeToggle{
+  position:absolute!important;top:50%!important;left:14px!important;right:auto!important;
+  z-index:130!important;transform:translateY(-50%)!important;
+}
+#appPanel.menu-open #appMenuToggle{transform:translateY(-50%) rotate(90deg)!important}
+@media(max-width:760px){
+  header{min-height:78px!important;padding:10px 62px!important}
+  .header-branding.calvon-branding{gap:9px!important}
+  .header-copy{text-align:center!important}
+  .header-copy h1{font-size:clamp(14px,4.3vw,19px)!important;letter-spacing:.6px!important}
+  .header-copy p{font-size:clamp(8px,2.2vw,10px)!important;max-width:100%!important}
+  .brand-logo.calvon-mark{width:44px!important;height:44px!important;flex:0 0 44px!important}
+  #appMenuToggle{right:10px!important}
+  #themeToggle{left:10px!important}
+}
+@media(max-width:390px){
+  header{padding-left:54px!important;padding-right:54px!important}
+  .brand-logo.calvon-mark{width:38px!important;height:38px!important;flex-basis:38px!important}
+  .header-branding.calvon-branding{gap:7px!important}
+  .header-copy h1{font-size:14px!important;letter-spacing:.2px!important}
+  .header-copy p{font-size:8px!important}
+  #appMenuToggle,#themeToggle{width:36px!important;height:36px!important}
+}
+</style>
