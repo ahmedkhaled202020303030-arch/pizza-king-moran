@@ -3680,8 +3680,7 @@ $('addStaffBtn').addEventListener('click',()=>{
  $('newDeliveryRepBranch').innerHTML='<option value="">اختر الفرع</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'">'+escapeHTML(branch)+'</option>').join('');
  $('deliveryRepCreateDialog').showModal();
 });
-$('saveStaffBtn').addEventListener('click',saveBranchStaff);
-$('cancelStaffBtn').addEventListener('click',resetBranchStaffForm);
+// Legacy branch-staff form handlers removed: staff management now uses delivery-rep account dialog.
 
 
 $('closeStaffProfile').addEventListener('click',closeStaffProfile);
