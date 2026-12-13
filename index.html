@@ -3189,7 +3189,7 @@ async function autoAssignDeliveryOrdersBatch(){
  if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;
  const button=$(isBranchManager?'deliveryDispatchAutoAssignBtn':'deliveryBulkAutoAssignBtn');
  const pending=deliveryOrderRows.filter(order=>order.status==='new').sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
- if(!pending.length){showMessage('deliveryOrdersMessage','لا توجد طلبات جديدة غير مسندة حاليًا.');return;}
+ if(!pending.length){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','لا توجد طلبات جديدة غير مسندة حاليًا.');return;}
  const now=Date.now(),activeCounts=new Map();
  deliveryOrderRows.filter(order=>['assigned','accepted','picked_up'].includes(order.status)&&order.assigned_rep_user_id).forEach(order=>activeCounts.set(order.assigned_rep_user_id,(activeCounts.get(order.assigned_rep_user_id)||0)+1));
  const candidates=deliveryOrderRepChoices.filter(rep=>['available','busy'].includes(rep.availability_status)&&rep.loc).map(rep=>{
@@ -3217,8 +3217,9 @@ async function autoAssignDeliveryOrdersBatch(){
 async function autoAssignDeliveryOrder(id){
  if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;
  const order=deliveryOrderRows.find(x=>String(x.id)===String(id));
- if(!order||!['new','assigned'].includes(order.status)){showMessage('deliveryOrdersMessage','هذا الطلب لم يعد متاحًا للتوزيع.',true);return;}
- if(order.latitude==null||order.longitude==null){showMessage('deliveryOrdersMessage','لا يمكن التوزيع الذكي قبل تسجيل موقع العميل. استخدم الإسناد اليدوي أو أضف موقع العميل.',true);return;}
+ const target=isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage';
+ if(!order||!['new','assigned'].includes(order.status)){showMessage(target,'هذا الطلب لم يعد متاحًا للتوزيع.',true);return;}
+ if(order.latitude==null||order.longitude==null){showMessage(target,'لا يمكن التوزيع الذكي قبل تسجيل موقع العميل. استخدم الإسناد اليدوي أو أضف موقع العميل.',true);return;}
  const now=Date.now(),activeCounts=new Map();
  deliveryOrderRows.filter(x=>['assigned','accepted','picked_up'].includes(x.status)&&x.assigned_rep_user_id&&String(x.id)!==String(id)).forEach(x=>activeCounts.set(x.assigned_rep_user_id,(activeCounts.get(x.assigned_rep_user_id)||0)+1));
  const candidates=deliveryOrderRepChoices.filter(rep=>{
@@ -3229,7 +3230,7 @@ async function autoAssignDeliveryOrder(id){
   const load=activeCounts.get(rep.user_id)||0,km=distanceKm(Number(order.latitude),Number(order.longitude),Number(rep.loc.latitude),Number(rep.loc.longitude));
   return {...rep,load,km,score:km+(load*3.5)};
  }).sort((a,b)=>a.score-b.score);
- if(!candidates.length){showMessage('deliveryOrdersMessage','لا يوجد مندوب مناسب حاليًا في نفس الفرع: تأكد من تحديث موقعه، أو أن لديه أقل من 3 طلبات نشطة.',true);return;}
+ if(!candidates.length){showMessage(isBranchManager?'deliveryDispatchMessage':'deliveryOrdersMessage','لا يوجد مندوب مناسب حاليًا في نفس الفرع: تأكد من تحديث موقعه، أو أن لديه أقل من 3 طلبات نشطة.',true);return;}
  const chosen=candidates[0],button=document.querySelector('[data-auto-assign-order="'+id+'"]');
  if(button){button.disabled=true;button.textContent='جارٍ اختيار الأنسب...';}
  try{
