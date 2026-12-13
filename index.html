@@ -1286,7 +1286,7 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 #deliveryOrderCreatePanel,#deliveryRepCashBox,#deliveryRepOrdersList,
 #deliveryRepPushEnableBtn,#deliveryPushEnableBtn,#deliveryRepCollectionDialog,
 #deliveryRepCashHistory{display:none!important}
-#appMainNav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#appMainNav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #deliveryRepsView{display:block}
 #deliveryRepsView .delivery-rep-performance,
 #deliveryRepsView #deliveryRepPerformance{display:none!important}
@@ -1459,6 +1459,7 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 <div id="appMenuBackdrop" aria-hidden="true"></div>
 <nav id="appMainNav" class="app-nav" aria-label="أقسام تشغيل المندوبين">
   <button type="button" id="deliveryRepsNavBtn" class="active">المندوبون</button>
+  <button type="button" id="deliveryDispatchNavBtn" class="secondary hidden">توزيع الأوردرات</button>
   <button type="button" id="deliveryRepsMapNavBtn" class="secondary">التتبع المباشر</button>
   <button type="button" id="attendanceNavBtn" class="secondary hidden">الحضور والانصراف والبصمة</button>
 </nav>
@@ -1561,6 +1562,12 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
  <div id="deliveryMapStats" class="delivery-map-stats"></div><div id="deliveryBranchWorkload" class="delivery-branch-workload"></div>
  <div id="deliveryMapMessage" class="msg">الخريطة تعرض مواقع المندوبين والطلبات المسجلة بإحداثيات.</div>
  <div id="deliveryRepsMap" role="application" aria-label="خريطة مواقع المندوبين وطلبات التوصيل"></div>
+</section>
+<section id="deliveryDispatchView" class="panel hidden">
+ <div class="report-heading"><div><h2>توزيع الأوردرات</h2><p class="muted">طلبات الفرع فقط — اسند كل طلب إلى مندوب من نفس الفرع.</p></div><button type="button" id="deliveryDispatchRefresh" class="light">تحديث الطلبات</button></div>
+ <div id="deliveryDispatchSummary" class="delivery-orders-summary"></div>
+ <div class="delivery-orders-toolbar"><div class="delivery-filter-field"><label for="deliveryDispatchStatus">حالة الطلب</label><select id="deliveryDispatchStatus"><option value="">كل الطلبات النشطة</option><option value="new">جديدة</option><option value="assigned">تم إسنادها</option><option value="accepted">قبلها المندوب</option><option value="picked_up">قيد التوصيل</option></select></div><div class="delivery-filter-field delivery-search-field"><label for="deliveryDispatchSearch">بحث</label><input id="deliveryDispatchSearch" type="search" placeholder="رقم الطلب أو اسم العميل أو الهاتف"></div></div>
+ <div id="deliveryDispatchMessage" class="msg hidden" aria-live="polite"></div><div id="deliveryDispatchList" class="delivery-order-grid"><p class="muted">جارٍ تحميل الطلبات...</p></div>
 </section>
 <section id="deliveryOrdersView" class="panel hidden">
  <div class="report-heading"><div><h2>أوردرات الدليفري</h2><p class="muted">إدخال أوردرات التوصيل يدويًا بواسطة مدير الفرع.</p></div></div>
@@ -2792,9 +2799,9 @@ function deliveryOrderCard(o,repView=false){
  const isWaitingAcceptance=o.status==='assigned'&&o.assigned_at&&Number.isFinite(acceptanceMinutes)&&acceptanceMinutes>10;
  let actions='';
  if(repView){if(o.status==='assigned')actions='<button data-rep-order-action="accepted" data-order-id="'+o.id+'">قبول الطلب</button>';else if(o.status==='accepted')actions='<button data-rep-order-action="picked_up" data-order-id="'+o.id+'">تأكيد استلام الطلب</button>';else if(o.status==='picked_up')actions='<button data-rep-order-action="delivered" data-order-id="'+o.id+'">تأكيد التسليم والتحصيل</button>';}
- else if((isAdmin||isOperationsManager)&&['new','assigned'].includes(o.status)){
+ else if((isAdmin||isOperationsManager||isBranchManager)&&['new','assigned'].includes(o.status)){
   const list=deliveryOrderRepChoices.filter(x=>x.branch===o.branch).map(x=>({...x,km:x.loc&&coords?distanceKm(+o.latitude,+o.longitude,+x.loc.latitude,+x.loc.longitude):null})).sort((a,b)=>a.km==null?(b.km==null?0:1):b.km==null?-1:a.km-b.km);
-  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب يدويًا</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد يدوي</button><button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع تلقائي ذكي</button><button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button></div>';
+  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+(isAdmin||isOperationsManager?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع تلقائي ذكي</button><button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button>':'')+'</div>';
  }
  const amount=Number(o.total_amount||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
  const collection=o.collection_status==='collected'?'تم التحصيل':o.collection_status==='not_applicable'?'مدفوع إلكترونيًا':'بانتظار التحصيل';
@@ -2920,6 +2927,36 @@ async function sendDeliveryAssignmentPush(orderId){
   if(!response.ok)throw new Error(result.error||'تعذر إرسال إشعار المندوب.');
   return {ok:true,sent:Number(result.sent)||0,reason:result.reason||null};
  }catch(e){console.warn('Delivery representative push failed:',e);return {ok:false,reason:e.message||'push_failed'};}
+}
+async function loadBranchDispatchOrders(){
+ if(!currentUser||(!isAdmin&&!isBranchManager))return;
+ const host=$('deliveryDispatchList'),message=$('deliveryDispatchMessage');
+ host.innerHTML='<p class="muted">جارٍ تحميل أوردرات الفرع...</p>';message.classList.add('hidden');
+ try{
+  const branch=isBranchManager?currentManagerProfile?.branch:null;
+  if(isBranchManager&&!branch)throw new Error('الفرع غير محدد في حساب المشرف.');
+  let query=db.from('delivery_orders').select('*').in('status',['new','assigned','accepted','picked_up']).order('created_at',{ascending:false});
+  if(branch)query=query.eq('branch',branch);
+  const results=await Promise.all([query,loadDeliveryOrderRepChoices()]);
+  if(results[0].error)throw results[0].error;
+  deliveryOrderRows=results[0].data||[];
+  if(branch)deliveryOrderRepChoices=deliveryOrderRepChoices.filter(rep=>rep.branch===branch);
+  renderBranchDispatchOrders();
+ }catch(error){host.innerHTML='';message.textContent='تعذر تحميل أوردرات الفرع: '+(error.message||'خطأ غير معروف');message.classList.remove('hidden');}
+}
+function renderBranchDispatchOrders(){
+ const status=$('deliveryDispatchStatus').value,term=$('deliveryDispatchSearch').value.trim().toLocaleLowerCase();
+ const active=deliveryOrderRows.filter(o=>['new','assigned','accepted','picked_up'].includes(o.status)),count=s=>active.filter(o=>o.status===s).length;
+ $('deliveryDispatchSummary').innerHTML='<div class="delivery-summary-card"><small>إجمالي الطلبات النشطة</small><strong>'+active.length+'</strong></div><div class="delivery-summary-card"><small>جديدة بانتظار التوزيع</small><strong>'+count('new')+'</strong></div><div class="delivery-summary-card"><small>تم إسنادها</small><strong>'+count('assigned')+'</strong></div><div class="delivery-summary-card"><small>قيد التنفيذ</small><strong>'+active.filter(o=>['accepted','picked_up'].includes(o.status)).length+'</strong></div>';
+ const rows=active.filter(o=>(!status||o.status===status)&&(!term||[o.order_no,o.customer_name,o.customer_phone,o.delivery_address,o.items].some(v=>String(v||'').toLocaleLowerCase().includes(term))));
+ $('deliveryDispatchList').innerHTML=rows.length?rows.map(o=>deliveryOrderCard(o)).join(''):'<div class="delivery-orders-empty"><strong>لا توجد أوردرات مطابقة</strong><span>الأوردرات الجديدة أو الجاري تنفيذها ستظهر هنا.</span></div>';
+}
+async function openDeliveryDispatch(){
+ stopDeliveryRepsMapRefresh();
+ ['customersView','staffDirectoryView','attendanceView','deliveryRepsView','deliveryRepsMapView','deliveryOrdersView','tripsView','inventoryView'].forEach(id=>$(id)?.classList.add('hidden'));
+ $('deliveryDispatchView').classList.remove('hidden');
+ ['customersNavBtn','staffNavBtn','attendanceNavBtn','deliveryRepsNavBtn','deliveryRepsMapNavBtn','deliveryOrdersNavBtn','tripsNavBtn','inventoryNavBtn'].forEach(id=>$(id)?.classList.remove('active'));
+ $('deliveryDispatchNavBtn').classList.add('active');await loadBranchDispatchOrders();
 }
 async function loadDeliveryOrders(silent=false){
  if(!currentUser||(!isAdmin&&!isOperationsManager&&!isBranchManager))return;
@@ -3144,7 +3181,7 @@ async function createDeliveryOrder(){
  catch(e){$('deliveryOrderCreateMessage').textContent='تعذر حفظ الطلب: '+(e.message||'راجع قاعدة البيانات.');}
  finally{b.disabled=false;b.textContent='حفظ وإرسال الطلب للتشغيل';}
 }
-async function assignDeliveryOrder(id){if(!isAdmin&&!isOperationsManager)return;const rep=$('assignRep_'+id)?.value;if(!rep){showMessage('deliveryOrdersMessage','اختر المندوب أولاً.',true);return;}try{const q=await db.rpc('assign_delivery_order',{p_order_id:id,p_rep_user_id:rep});if(q.error)throw q.error;const notice=await sendDeliveryAssignmentPush(id);await loadDeliveryOrders();showMessage('deliveryOrdersMessage',notice.sent?'تم إسناد الطلب وإرسال إشعار للمندوب.':'تم إسناد الطلب بنجاح. إشعار المندوب لم يصل؛ تأكد من تفعيل الإشعارات ونشر تحديث خادم الإشعارات.',!notice.sent);}catch(e){showMessage('deliveryOrdersMessage','تعذر إسناد الطلب: '+e.message,true);}}
+async function assignDeliveryOrder(id){if(!isAdmin&&!isOperationsManager&&!isBranchManager)return;const rep=$('assignRep_'+id)?.value;if(!rep){showMessage('deliveryOrdersMessage','اختر المندوب أولاً.',true);return;}try{const q=await db.rpc('assign_delivery_order',{p_order_id:id,p_rep_user_id:rep});if(q.error)throw q.error;const notice=await sendDeliveryAssignmentPush(id);if(isBranchManager){await loadBranchDispatchOrders();showMessage('deliveryDispatchMessage',notice.sent?'تم إسناد الطلب وإرسال إشعار للمندوب.':'تم إسناد الطلب بنجاح.');}else{await loadDeliveryOrders();showMessage('deliveryOrdersMessage',notice.sent?'تم إسناد الطلب وإرسال إشعار للمندوب.':'تم إسناد الطلب بنجاح. إشعار المندوب لم يصل؛ تأكد من تفعيل الإشعارات ونشر تحديث خادم الإشعارات.',!notice.sent);}}catch(e){showMessage('deliveryOrdersMessage','تعذر إسناد الطلب: '+e.message,true);}}
 async function autoAssignDeliveryOrdersBatch(){
  if(!isAdmin&&!isOperationsManager)return;
  const button=$('deliveryBulkAutoAssignBtn');
@@ -3283,6 +3320,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('deliveryRepsNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsMapNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryOrdersNavBtn').classList.toggle('hidden',!admin&&!isBranchManager);
+  $('deliveryDispatchNavBtn').classList.toggle('hidden',!admin&&!isBranchManager);
   $('tripsNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('inventoryNavBtn')?.classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryOrderCreatePanel').classList.toggle('hidden',!isBranchManager&&!admin);
@@ -3298,7 +3336,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   if(isBranchManager){$('newDeliveryRepBranch').innerHTML='<option value="'+escapeHTML(managerProfile.branch)+'">'+escapeHTML(managerProfile.branch)+'</option>';}
   $('customersView').classList.toggle('hidden',isBranchManager); $('staffDirectoryView').classList.toggle('hidden',isBranchManager);
   $('attendanceView').classList.toggle('hidden',!isBranchManager);
-  $('deliveryRepsView').classList.add('hidden'); $('deliveryRepsMapView').classList.add('hidden'); $('deliveryOrdersView').classList.add('hidden'); $('tripsView').classList.add('hidden'); $('managerAttendanceControls').classList.toggle('hidden',!isBranchManager);
+  $('deliveryRepsView').classList.add('hidden'); $('deliveryRepsMapView').classList.add('hidden'); $('deliveryDispatchView').classList.add('hidden'); $('deliveryOrdersView').classList.add('hidden'); $('tripsView').classList.add('hidden'); $('managerAttendanceControls').classList.toggle('hidden',!isBranchManager);
   $('adminAttendanceControls').classList.toggle('hidden',!admin&&!operationsManager);
   $('attendanceBranchLabel').textContent=managerProfile?'الفرع: '+managerProfile.branch:'متابعة سجلات حضور وانصراف جميع الفروع';
   if(isBranchManager){await loadBiometricStatus();}
@@ -4189,6 +4227,11 @@ $('deliveryRepRequestsList').addEventListener('click',e=>{
 });
 $('deliveryRepsMapNavBtn').addEventListener('click',openDeliveryRepsMap);
 $('deliveryOrdersNavBtn').addEventListener('click',openDeliveryOrders);
+ $('deliveryDispatchNavBtn').addEventListener('click',openDeliveryDispatch);
+ $('deliveryDispatchRefresh').addEventListener('click',loadBranchDispatchOrders);
+ $('deliveryDispatchStatus').addEventListener('change',renderBranchDispatchOrders);
+ $('deliveryDispatchSearch').addEventListener('input',renderBranchDispatchOrders);
+ $('deliveryDispatchList').addEventListener('click',e=>{const assign=e.target.closest('[data-assign-order]');if(assign)assignDeliveryOrder(assign.dataset.assignOrder);const history=e.target.closest('[data-order-history]');if(history)openDeliveryOrderHistory(history.dataset.orderHistory);});
 $('tripsNavBtn').addEventListener('click',openTrips);
 $('appMenuToggle').addEventListener('click',()=>setAppMenu(!$('appMainNav').classList.contains('open')));
 $('appMenuBackdrop').addEventListener('click',()=>setAppMenu(false));
