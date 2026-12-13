@@ -2185,7 +2185,7 @@ async function loginAdmin() {
   }catch(error){
     await Promise.allSettled([db.auth.signOut(),businessAuth.auth.signOut()]);
     showMessage('loginMsg','تعذر تسجيل الدخول الموحد: '+(error.message||'خطأ غير معروف'),true);
-  }finally{if(button){button.disabled=false;button.textContent='تسجيل دخول المدير';}}
+  }finally{if(button){button.disabled=false;button.textContent='تسجيل الدخول';}}
 }
 
 
