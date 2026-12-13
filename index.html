@@ -2066,6 +2066,9 @@ const SUPABASE_URL = 'https://mrbdigdeawtoetqdpoye.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_6-QrCruaBq6WvA47-iJ6Mw_xxYSg6cy';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BUSINESS_SUPABASE_URL='https://mkcxwkpspirazwujlwul.supabase.co';
+const BUSINESS_SUPABASE_ANON_KEY='sb_publishable_-W0kJyrPdLMOQW9HCrW1xQ_YKkW1FCY';
+const businessAuth=window.supabase.createClient(BUSINESS_SUPABASE_URL,BUSINESS_SUPABASE_ANON_KEY,{auth:{storageKey:'calvon-business-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 
 async function purgeLegacyCustomerAudio(){
   try{
@@ -2167,32 +2170,22 @@ async function loginAdmin() {
   hideMessage('loginMsg');
   const email = $('email').value.trim();
   const password = $('password').value;
-
-  if (!email || !password) {
-    showMessage('loginMsg','اكتب البريد الإلكتروني وكلمة المرور.',true);
-    return;
-  }
-
-  const {data,error} = await db.auth.signInWithPassword({email,password});
-
-  if (error) {
-    showMessage('loginMsg','تعذر تسجيل الدخول: '+error.message,true);
-    return;
-  }
-
-  const {data:profile,error:profileError} = await db
-    .from('profiles')
-    .select('role')
-    .eq('user_id',data.user.id)
-    .maybeSingle();
-
-  if (profileError || !profile || profile.role !== 'admin') {
-    await db.auth.signOut();
-    showMessage('loginMsg','الحساب ليس لديه صلاحية مدير.',true);
-    return;
-  }
-
-  await showApp(data.user,true);
+  if (!email || !password) { showMessage('loginMsg','اكتب البريد الإلكتروني وكلمة المرور.',true); return; }
+  const button=$('adminLogin');if(button){button.disabled=true;button.textContent='جارٍ التحقق من التطبيقين...';}
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('user_id',data.user.id).maybeSingle();
+    if(profileError||!profile||profile.role!=='admin')throw new Error('الحساب ليس لديه صلاحية مدير في OPERATIONS.');
+    const {data:businessData,error:businessError}=await businessAuth.auth.signInWithPassword({email,password});
+    if(businessError)throw new Error('تم التحقق من OPERATIONS لكن تعذر التحقق من BUSINESS: '+businessError.message);
+    const {data:businessProfile,error:businessProfileError}=await businessAuth.from('profiles').select('role').eq('user_id',businessData.user.id).maybeSingle();
+    if(businessProfileError||businessProfile?.role!=='admin')throw new Error('الحساب ليس لديه صلاحية المدير الرئيسي في BUSINESS.');
+    await showApp(data.user,true);
+  }catch(error){
+    await Promise.allSettled([db.auth.signOut(),businessAuth.auth.signOut()]);
+    showMessage('loginMsg','تعذر تسجيل الدخول الموحد: '+(error.message||'خطأ غير معروف'),true);
+  }finally{if(button){button.disabled=false;button.textContent='تسجيل دخول المدير';}}
 }
 
 
@@ -3433,6 +3426,7 @@ async function logout() {
   $('deliveryRepPanel').classList.add('hidden');
   $('deliveryRepUsername').value='';$('deliveryRepPassword').value='';
   await db.auth.signOut();
+  if(isAdmin)await businessAuth.auth.signOut();
   currentUser = null;
   isAdmin = false;
   isOperationsManager = false;
