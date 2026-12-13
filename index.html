@@ -4657,3 +4657,38 @@ header{
   #appMenuToggle,#themeToggle{width:36px!important;height:36px!important}
 }
 </style>
+
+
+<style id="calvon-menu-content-layout-fix">
+/* Compact drawer: prevent mobile dashboard grid rules from stretching menu rows */
+#appMainNav{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+  width:min(320px,86vw)!important;height:100dvh!important;max-height:100dvh!important;
+  box-sizing:border-box!important;margin:0!important;padding:88px 16px 24px!important;
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;align-content:flex-start!important;justify-content:flex-start!important;
+  gap:10px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  border-radius:0!important;transform:translateX(110%);visibility:hidden;
+}
+#appMainNav.open{transform:translateX(0)!important;visibility:visible!important}
+#appMainNav button,#appMainNav button.secondary{
+  display:block!important;position:relative!important;flex:0 0 auto!important;
+  width:100%!important;min-width:0!important;min-height:48px!important;height:auto!important;
+  margin:0!important;padding:12px 15px!important;box-sizing:border-box!important;
+  text-align:right!important;white-space:normal!important;line-height:1.45!important;
+  border:1px solid #514633!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#202126,#141519)!important;
+  color:#eee5d5!important;box-shadow:inset 0 1px #ffffff08!important;
+}
+#appMainNav button.active{
+  background:linear-gradient(135deg,#e7d2aa,#b99157)!important;
+  color:#17130d!important;border-color:#f0ddb9!important;
+  box-shadow:0 5px 16px #c9a87526,inset 0 1px #fff8!important;
+}
+#appMainNav button.hidden{display:none!important}
+#appMainNav:before{top:27px!important;right:20px!important}
+@media(max-width:760px){
+  #appMainNav{width:min(310px,86vw)!important;padding:82px 14px 20px!important;gap:9px!important}
+  #appMainNav button,#appMainNav button.secondary{min-height:46px!important;padding:11px 13px!important;font-size:14px!important}
+}
+</style>
