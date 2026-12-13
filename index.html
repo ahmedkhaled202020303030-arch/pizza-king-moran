@@ -1653,6 +1653,12 @@ textarea{min-height:88px}
 #adminLoginFields h3{text-align:center!important;color:#f1d17f!important}
 #loginPanel{isolation:isolate}
 </style>
+<style id="calvon-delivery-directory">
+.staff-delivery-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.staff-delivery-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.staff-delivery-actions button{width:auto;min-width:125px;padding:8px 12px;font-size:12px}
+.staff-delivery-card .muted{font-size:12px;margin-top:4px}
+</style>
 </head>
 <body>
 
@@ -2922,6 +2928,7 @@ async function createDeliveryRepAccount(){
   $('deliveryRepCreateMessage').textContent='تم إنشاء حساب المندوب بنجاح.';
   $('newDeliveryRepName').value='';$('newDeliveryRepPhone').value='';$('newDeliveryRepUsername').value='';$('newDeliveryRepPassword').value='';
   await loadDeliveryReps();
+  if(!$('staffDirectoryView').classList.contains('hidden'))await loadBranchStaff();
  }catch(error){$('deliveryRepCreateMessage').textContent=error.message||'حدث خطأ أثناء إنشاء الحساب.';}
  finally{button.disabled=false;button.textContent='إنشاء الحساب';}
 }
@@ -3671,6 +3678,7 @@ branches.forEach(branch => {
 });
 $('staffNavBtn')?.addEventListener('click',()=>showDirectoryView('staff'));
 $('staffSearch').addEventListener('input',renderBranchStaff);
+$('staffList').addEventListener('click',e=>{const btn=e.target.closest('[data-delivery-rep-remove]');if(btn)deactivateDeliveryRepFromDirectory(btn.dataset.deliveryRepRemove);});
 $('staffBranchFilter').addEventListener('change',renderBranchStaff);
 $('addStaffBtn').addEventListener('click',()=>{
  if(!isAdmin&&!isOperationsManager)return;
