@@ -2157,11 +2157,19 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 async function purgeLegacyCustomerAudio(){
   try{
-    const listed=await db.storage.from('customer-audio').list('',{limit:100});
-    if(listed.error)throw listed.error;
-    const paths=(listed.data||[]).filter(item=>item.id).map(item=>item.name);
-    if(paths.length){
-      const removed=await db.storage.from('customer-audio').remove(paths);
+    const paths=[];
+    async function collect(folder=''){
+      const listed=await db.storage.from('customer-audio').list(folder,{limit:100});
+      if(listed.error)throw listed.error;
+      for(const item of listed.data||[]){
+        const path=folder?folder+'/'+item.name:item.name;
+        if(item.id)paths.push(path);
+        else await collect(path);
+      }
+    }
+    await collect('');
+    for(let i=0;i<paths.length;i+=100){
+      const removed=await db.storage.from('customer-audio').remove(paths.slice(i,i+100));
       if(removed.error)throw removed.error;
     }
     const bucket=await db.storage.deleteBucket('customer-audio');
