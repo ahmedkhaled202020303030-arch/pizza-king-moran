@@ -1278,6 +1278,24 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 .delivery-rep-circle-item em{font-style:normal;font-size:9px;color:#c8c0af}
 @media(max-width:420px){.delivery-rep-circle-panel{padding:10px}.delivery-rep-circles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}.delivery-rep-circle{width:48px;height:48px}.delivery-rep-circle b{font-size:14px}.delivery-rep-circle-item strong{font-size:9px}.delivery-rep-circle-item small,.delivery-rep-circle-item em{font-size:8px}.delivery-rep-circle-legend{gap:6px;font-size:9px}}
 </style>
+<style id="calvon-operations-rep-only">
+/* CALVON OPERATIONS: focused delivery-representative workspace */
+#customersNavBtn,#staffNavBtn,#deliveryOrdersNavBtn,#tripsNavBtn,#inventoryNavBtn,
+#customersView,#staffDirectoryView,#deliveryOrdersView,#tripsView,#inventoryView,
+#formPanel,#complaintsPanel,#activityPanel,#repeatCustomersPanel,#staffAdminTools,
+#deliveryOrderCreatePanel,#deliveryRepCashBox,#deliveryRepOrdersList,
+#deliveryRepPushEnableBtn,#deliveryPushEnableBtn,#deliveryRepCollectionDialog,
+#deliveryRepCashHistory{display:none!important}
+#appMainNav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#deliveryRepsView{display:block}
+#deliveryRepsView .delivery-rep-performance,
+#deliveryRepsView #deliveryRepPerformance{display:none!important}
+#deliveryRepPanel .panel>div>div[style*="border-top"]{display:none!important}
+#deliveryRepPanel .panel>div>div[style*="border:1px solid rgba(212,175,55"]{display:none!important}
+#loginChoices [data-login-choice="operationsLoginFields"]{display:none!important}
+#operationsLoginFields{display:none!important}
+@media(max-width:620px){#appMainNav{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 
@@ -1285,7 +1303,7 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 <header>
 <div class="header-branding calvon-branding">
   <div class="brand-logo calvon-mark" aria-label="CALVON"><img src="/icons/calvon-cv-mark.svg" alt="CALVON C+V"></div>
-  <div class="header-copy"><h1>CALVON OPERATIONS</h1><p>منصة إدارة التشغيل والفروع والعملاء والتوصيل</p></div>
+  <div class="header-copy"><h1>CALVON OPERATIONS</h1><p>منصة تشغيل المندوبين والفروع</p></div>
 </div>
   <button id="themeToggle" type="button" aria-label="التحويل إلى الوضع الفاتح" title="التحويل إلى الوضع الفاتح"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
   <button type="button" id="appMenuToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="appMainNav"><span></span><span></span><span></span></button>
@@ -1439,9 +1457,10 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 
 
 <div id="appMenuBackdrop" aria-hidden="true"></div>
-<nav id="appMainNav" class="app-nav" aria-label="أقسام النظام">
-  <button type="button" id="customersNavBtn" class="active">إدارة العملاء</button>
-  <button type="button" id="staffNavBtn" class="secondary">دليل عمالة الفروع</button><button type="button" id="attendanceNavBtn" class="secondary hidden">الحضور والانصراف</button><button type="button" id="deliveryRepsNavBtn" class="secondary hidden">مندوبي المطاعم</button><button type="button" id="deliveryRepsMapNavBtn" class="secondary hidden">خريطة المندوبين</button><button type="button" id="deliveryOrdersNavBtn" class="secondary hidden">أوردرات الدليفري</button><button type="button" id="tripsNavBtn" class="secondary hidden">الرحلات</button><button type="button" id="inventoryNavBtn" class="secondary hidden">المخازن والتوريدات</button>
+<nav id="appMainNav" class="app-nav" aria-label="أقسام تشغيل المندوبين">
+  <button type="button" id="deliveryRepsNavBtn" class="active">المندوبون</button>
+  <button type="button" id="deliveryRepsMapNavBtn" class="secondary">التتبع المباشر</button>
+  <button type="button" id="attendanceNavBtn" class="secondary hidden">الحضور والانصراف والبصمة</button>
 </nav>
 <section id="inventoryView" class="panel hidden">
  <style>
@@ -2560,45 +2579,28 @@ async function loadDeliveryRepsMap(){
  try{
   initDeliveryRepsMap();if(!deliveryRepsLeafletMap)return;
   const branch=$('deliveryMapBranchFilter').value;
-  const rq=await db.from('delivery_rep_profiles').select('user_id,full_name,branch,availability_status,is_active').eq('is_active',true).in('availability_status',['available','busy']);if(rq.error)throw rq.error;
+  const rq=await db.from('delivery_rep_profiles').select('user_id,full_name,branch,availability_status,is_active').eq('is_active',true);
+  if(rq.error)throw rq.error;
   let reps=rq.data||[];if(branch)reps=reps.filter(x=>x.branch===branch);
   const ids=reps.map(x=>x.user_id);let locs=[];
   if(ids.length){const q=await db.from('delivery_rep_locations').select('user_id,latitude,longitude,recorded_at').in('user_id',ids);if(q.error)throw q.error;locs=q.data||[];}
-  const oq=await db.from('delivery_orders').select('id,order_no,customer_name,branch,latitude,longitude,status,total_amount,assigned_rep_user_id,created_at').in('status',['new','assigned','accepted','picked_up']).order('created_at',{ascending:false});if(oq.error)throw oq.error;
-  let orders=oq.data||[];if(branch)orders=orders.filter(x=>x.branch===branch);
-  const byUser=new Map(locs.map(x=>[x.user_id,x]));clearDeliveryRepsMapMarkers();const bounds=[];let repPins=0,orderPins=0,lateOrders=0,routes=0;
+  const byUser=new Map(locs.map(x=>[x.user_id,x]));clearDeliveryRepsMapMarkers();const bounds=[];let repPins=0;
   reps.forEach(rep=>{const loc=byUser.get(rep.user_id);if(!loc)return;const lat=Number(loc.latitude),lng=Number(loc.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
-   const status=rep.availability_status==='busy'?'busy':'available',marker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+'"></div>',iconSize:[30,30],iconAnchor:[15,30]})});
-   marker.bindPopup('<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':'متاح')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleString('ar-EG'):'غير معروف')).addTo(deliveryRepsLeafletMap);
+   const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';
+   const marker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+'"></div>',iconSize:[30,30],iconAnchor:[15,30]})});
+   marker.bindPopup('<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':status==='available'?'متاح':'غير متاح')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleString('ar-EG'):'غير معروف')).addTo(deliveryRepsLeafletMap);
    deliveryRepsMapMarkers.push(marker);bounds.push([lat,lng]);repPins++;
   });
-  orders.forEach(order=>{if(order.latitude==null||order.longitude==null)return;const lat=Number(order.latitude),lng=Number(order.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
-   const ageMinutes=order.created_at?Math.max(0,(Date.now()-new Date(order.created_at).getTime())/60000):0,isLate=Number.isFinite(ageMinutes)&&ageMinutes>=DELIVERY_LATE_MINUTES;
-   if(isLate)lateOrders++;
-   const fresh=order.status==='new',kind=isLate?'overdue':fresh?'new':'active',symbol=isLate?'!':fresh?'N':'↗';
-   const marker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div class="delivery-order-map-marker '+kind+'">'+symbol+'</div>',iconSize:[27,27],iconAnchor:[13,13]})});
-   const originLoc=byUser.get(order.assigned_rep_user_id),repLat=originLoc?Number(originLoc.latitude):NaN,repLng=originLoc?Number(originLoc.longitude):NaN;
-   let routeLink='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng);
-   if(Number.isFinite(repLat)&&Number.isFinite(repLng)){
-    const line=L.polyline([[repLat,repLng],[lat,lng]],{color:isLate?'#e54848':'#d4af37',weight:3,opacity:.85,dashArray:'7 7'}).addTo(deliveryRepsLeafletMap);
-    deliveryRepsMapMarkers.push(line);bounds.push([repLat,repLng]);routes++;
-    routeLink='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(repLat+','+repLng)+'&destination='+encodeURIComponent(lat+','+lng)+'&travelmode=driving';
-   }
-   const ageText=order.created_at?Math.floor(ageMinutes)+' دقيقة منذ التسجيل':'غير معروف';
-   marker.bindPopup('<b>طلب #'+escapeHTML(order.order_no||String(order.id).slice(0,8))+'</b><br>العميل: '+escapeHTML(order.customer_name||'—')+'<br>الفرع: '+escapeHTML(order.branch||'—')+'<br>الحالة: '+escapeHTML(deliveryStatusLabel(order.status))+(isLate?'<br><b style="color:#e54848">متأخر عن 45 دقيقة</b>':'')+'<br>العمر: '+escapeHTML(ageText)+'<br><a target="_blank" rel="noopener" href="'+routeLink+'">فتح مسار التوصيل على خرائط جوجل</a>').addTo(deliveryRepsLeafletMap);
-   deliveryRepsMapMarkers.push(marker);bounds.push([lat,lng]);orderPins++;
-  });
-  const available=reps.filter(x=>x.availability_status==='available').length,busy=reps.filter(x=>x.availability_status==='busy').length,fresh=orders.filter(x=>x.status==='new').length,active=orders.length-fresh;
-  $('deliveryMapCount').textContent=(repPins+orderPins).toLocaleString('ar-EG')+' عناصر على الخريطة';
-  $('deliveryMapStats').innerHTML='<div class="delivery-map-stat"><small>المندوبون على الخريطة</small><strong>'+repPins+'</strong></div><div class="delivery-map-stat"><small>متاح / مشغول</small><strong>'+available+' / '+busy+'</strong></div><div class="delivery-map-stat"><small>طلبات جديدة</small><strong>'+fresh+'</strong></div><div class="delivery-map-stat"><small>طلبات قيد التوصيل</small><strong>'+active+'</strong></div><div class="delivery-map-stat"><small>طلبات متأخرة (+45 دقيقة)</small><strong style="color:#e54848">'+lateOrders+'</strong></div><div class="delivery-map-stat"><small>مسارات مندوبين مرسومة</small><strong>'+routes+'</strong></div>';
-  const groups=new Map();orders.forEach(o=>{const key=o.branch||'فرع غير محدد',v=groups.get(key)||{new:0,active:0,total:0,late:0};v.total++;if(o.status==='new')v.new++;else v.active++;const age=o.created_at?(Date.now()-new Date(o.created_at).getTime())/60000:0;if(Number.isFinite(age)&&age>=DELIVERY_LATE_MINUTES)v.late++;groups.set(key,v);});
-  $('deliveryBranchWorkload').innerHTML=[...groups.entries()].sort((a,b)=>b[1].total-a[1].total).map(([name,v])=>'<div class="delivery-branch-card"><strong>'+escapeHTML(name)+'</strong><span>الإجمالي: '+v.total+' | جديد: '+v.new+' | جارٍ: '+v.active+' | متأخر: <b style="color:#e54848">'+v.late+'</b></span></div>').join('')||'<div class="delivery-branch-card"><strong>لا توجد طلبات نشطة</strong></div>';
+  const available=reps.filter(x=>x.availability_status==='available').length,busy=reps.filter(x=>x.availability_status==='busy').length,off=reps.length-available-busy;
+  $('deliveryMapCount').textContent=repPins.toLocaleString('ar-EG')+' مندوب على الخريطة';
+  $('deliveryMapStats').innerHTML='<div class="delivery-map-stat"><small>المندوبون على الخريطة</small><strong>'+repPins+'</strong></div><div class="delivery-map-stat"><small>متاح</small><strong>'+available+'</strong></div><div class="delivery-map-stat"><small>مشغول</small><strong>'+busy+'</strong></div><div class="delivery-map-stat"><small>غير متاح</small><strong>'+off+'</strong></div>';
+  $('deliveryBranchWorkload').innerHTML=[...new Set(reps.map(x=>x.branch).filter(Boolean))].sort().map(name=>'<div class="delivery-branch-card"><strong>'+escapeHTML(name)+'</strong><span>'+reps.filter(x=>x.branch===name).length+' مندوب</span></div>').join('')||'<div class="delivery-branch-card"><strong>لا توجد فروع مرتبطة بالمندوبين</strong></div>';
   $('deliveryMapUpdatedAt').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
-  if(!repPins&&!orderPins)showMessage('deliveryMapMessage','لا توجد مواقع مسجلة للمندوبين أو الطلبات النشطة حاليًا.');else hideMessage('deliveryMapMessage');
+  if(!repPins)showMessage('deliveryMapMessage','لا توجد مواقع حديثة مسجلة للمندوبين حاليًا.');else hideMessage('deliveryMapMessage');
   if(bounds.length&&!deliveryMapHasInitialFit){if(bounds.length===1)deliveryRepsLeafletMap.setView(bounds[0],15);else deliveryRepsLeafletMap.fitBounds(bounds,{padding:[35,35],maxZoom:15});deliveryMapHasInitialFit=true;}
   if(!bounds.length&&!deliveryMapHasInitialFit)deliveryRepsLeafletMap.setView([30.0444,31.2357],10);
   setTimeout(()=>deliveryRepsLeafletMap&&deliveryRepsLeafletMap.invalidateSize(),120);
- }catch(error){showMessage('deliveryMapMessage','تعذر تحميل بيانات الخريطة: '+(error.message||'خطأ غير معروف'),true);}
+ }catch(error){showMessage('deliveryMapMessage','تعذر تحميل مواقع المندوبين: '+(error.message||'خطأ غير معروف'),true);}
  finally{deliveryRepsMapLoading=false;}
 }
 function openDeliveryRepsMap(){
@@ -3299,10 +3301,9 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('deliveryRepsView').classList.add('hidden'); $('deliveryRepsMapView').classList.add('hidden'); $('deliveryOrdersView').classList.add('hidden'); $('tripsView').classList.add('hidden'); $('managerAttendanceControls').classList.toggle('hidden',!isBranchManager);
   $('adminAttendanceControls').classList.toggle('hidden',!admin&&!operationsManager);
   $('attendanceBranchLabel').textContent=managerProfile?'الفرع: '+managerProfile.branch:'متابعة سجلات حضور وانصراف جميع الفروع';
-  await loadDeliveryOrders();
-  if(isBranchManager){$('attendanceNavBtn').classList.add('active');await loadBiometricStatus();await loadMyAttendance();return;}
-   if(admin||operationsManager){await loadActiveBranchManagerTimers();if(branchManagersTimerInterval)clearInterval(branchManagersTimerInterval);if(branchManagersRefreshInterval)clearInterval(branchManagersRefreshInterval);branchManagersTimerInterval=setInterval(tickBranchManagersTimers,1000);branchManagersRefreshInterval=setInterval(loadActiveBranchManagerTimers,60000);}
-  $('attendanceNavBtn').classList.remove('active'); $('deliveryRepsNavBtn').classList.remove('active'); await loadRecords(); await loadBranchStaff(); showDirectoryView('customers');
+  if(isBranchManager){$('attendanceNavBtn').classList.add('active');$('deliveryRepsNavBtn').classList.remove('active');await loadBiometricStatus();await loadMyAttendance();return;}
+  if(admin||operationsManager){await loadActiveBranchManagerTimers();if(branchManagersTimerInterval)clearInterval(branchManagersTimerInterval);if(branchManagersRefreshInterval)clearInterval(branchManagersRefreshInterval);branchManagersTimerInterval=setInterval(tickBranchManagersTimers,1000);branchManagersRefreshInterval=setInterval(loadActiveBranchManagerTimers,60000);}
+  $('attendanceView').classList.add('hidden');$('deliveryRepsMapView').classList.add('hidden');$('deliveryRepsView').classList.remove('hidden');$('deliveryRepsNavBtn').classList.add('active');$('attendanceNavBtn').classList.remove('active');$('deliveryRepsMapNavBtn').classList.remove('active');await loadDeliveryReps();await loadDeliveryRepRequests();
 }
 
 async function logout() {
