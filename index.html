@@ -1827,8 +1827,8 @@ textarea{min-height:88px}
   <button type="button" id="staffNavBtn" class="secondary">دليل الموظفين</button>
  </div>
  <div class="ops-nav-group"><span class="ops-nav-group-title">إدارة المطعم والرقابة</span>
-  <button type="button" id="customersNavBtn" class="secondary">العملاء والمتابعة</button>
-  <button type="button" id="inventoryNavBtn" class="secondary">المخزون والتوريدات</button>
+  <button type="button" id="customersNavBtn" class="secondary hidden" aria-hidden="true" tabindex="-1">العملاء والمتابعة</button>
+  <button type="button" id="inventoryNavBtn" class="secondary hidden" aria-hidden="true" tabindex="-1">المخزون والتوريدات</button>
  </div>
 </nav>
 <section id="inventoryView" class="panel hidden">
@@ -2037,7 +2037,7 @@ textarea{min-height:88px}
 <button id="branchManagersTimerBubble" class="hidden" type="button" aria-label="متابعة عدادات مديري الفروع"><span class="timer-bubble-icon">⏱️</span><span class="timer-bubble-copy"><small>مديرو الفروع الحاضرون</small><strong id="branchManagersTimerBubbleValue">0 مدير</strong></span></button>
 <dialog id="branchManagersTimerDialog"><div class="attendance-timer-dialog-card"><h2>متابعة حضور مديري الفروع</h2><p class="muted">عدادات مباشرة من وقت تسجيل الحضور حتى تسجيل الانصراف.</p><div id="branchManagersTimerList"><p class="muted">جارٍ تحميل البيانات...</p></div><button id="closeBranchManagersTimerDialog" type="button" class="secondary">إغلاق</button></div></dialog>
 <dialog id="attendanceTimerDialog"><div class="attendance-timer-dialog-card"><h2>عداد وقت العمل</h2><p id="attendanceTimerDialogState" class="muted">الوقت منذ تسجيل الحضور</p><div id="attendanceTimerDialogValue" class="attendance-timer-large">00:00:00</div><div class="attendance-timer-detail"><span>الفرع</span><strong id="attendanceTimerBranch">—</strong></div><div class="attendance-timer-detail"><span>وقت الحضور</span><strong id="attendanceTimerCheckIn">—</strong></div><div class="attendance-timer-detail"><span>وقت الانصراف</span><strong id="attendanceTimerCheckOut">لم يتم التسجيل</strong></div><div class="attendance-timer-detail"><span>إجمالي مدة العمل</span><strong id="attendanceTimerTotal">—</strong></div><button id="closeAttendanceTimerDialog" type="button" class="secondary">إغلاق</button></div></dialog>
-<div id="customersView">
+<div id="customersView" class="hidden" aria-hidden="true">
 
 <section id="repeatCustomersPanel" class="panel repeat-customers-panel hidden">
   <div class="report-heading"><div><h2>كشف العملاء المتكررين</h2><p class="muted">تجميع تلقائي حسب رقم الهاتف مع توحيد صيغ الأرقام المصرية</p></div><span class="report-total" id="repeatCustomersTotal">0 عميل متكرر</span></div>
@@ -3707,7 +3707,7 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('formPanel').classList.toggle('hidden',!admin); $('complaintsPanel').classList.toggle('hidden',!admin&&!operationsManager);
   $('complaintMsg').classList.toggle('hidden',!admin); $('complaintsDialog').querySelector('.complaint-form').classList.toggle('hidden',!admin);
   $('activityPanel').classList.toggle('hidden',!admin); $('repeatCustomersPanel').classList.toggle('hidden',!admin&&!operationsManager); $('staffAdminTools').classList.toggle('hidden',!admin);
-  $('customersNavBtn')?.classList.toggle('hidden',isBranchManager); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager);
+  $('customersNavBtn')?.classList.add('hidden'); $('inventoryNavBtn')?.classList.add('hidden'); $('customersView')?.classList.add('hidden'); $('staffNavBtn')?.classList.toggle('hidden',isBranchManager);
   $('attendanceNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
   $('deliveryRepsMapNavBtn').classList.toggle('hidden',!admin&&!operationsManager&&!isBranchManager);
