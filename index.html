@@ -1413,13 +1413,11 @@ html.delivery-app-mode #pwaInstallBtn svg{width:22px!important;height:22px!impor
 </section>
 
 <dialog id="deliveryRepRegisterDialog" class="report-dialog"><div class="report-dialog-card">
-<h2>طلب إنشاء حساب مندوب مطاعم</h2><p class="muted">لن تتمكن من الدخول قبل الموافقة على طلبك.</p>
-<label for="deliveryRepRegisterName">الاسم بالكامل</label><input id="deliveryRepRegisterName" maxlength="100">
-<label for="deliveryRepRegisterPhone">رقم الهاتف</label><input id="deliveryRepRegisterPhone" type="tel" maxlength="20">
-<label for="deliveryRepRegisterUsername">اسم المستخدم</label><input id="deliveryRepRegisterUsername" maxlength="40" placeholder="إنجليزي وأرقام">
-<label for="deliveryRepRegisterBranch">الفرع المطلوب</label><select id="deliveryRepRegisterBranch"><option value="">اختر الفرع</option></select>
-<label for="deliveryRepRegisterPassword">كلمة المرور</label><input id="deliveryRepRegisterPassword" type="password" minlength="8" maxlength="128" placeholder="8 أحرف على الأقل">
-<button id="deliveryRepRegisterSubmit" type="button">إرسال طلب التسجيل</button><button id="deliveryRepRegisterClose" type="button" class="light">إغلاق</button><p id="deliveryRepRegisterMessage" class="muted"></p>
+<h2>إنشاء حساب مندوب CALVON</h2><p class="muted">استخدم كود التسجيل الذي استلمته من الإدارة. بيانات الاسم والفرع مرتبطة مسبقًا بملفك في BUSINESS.</p>
+<label for="deliveryRepRegisterCode">كود التسجيل لمرة واحدة</label><input id="deliveryRepRegisterCode" maxlength="22" autocomplete="one-time-code" placeholder="CV-XXXXXXXX-XXXXXXXX" style="direction:ltr;text-align:center;text-transform:uppercase">
+<label for="deliveryRepRegisterUsername">اسم المستخدم</label><input id="deliveryRepRegisterUsername" maxlength="40" autocomplete="username" placeholder="إنجليزي وأرقام" style="direction:ltr">
+<label for="deliveryRepRegisterPassword">كلمة المرور</label><input id="deliveryRepRegisterPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل">
+<button id="deliveryRepRegisterSubmit" type="button">إنشاء الحساب وإرسال طلب الاعتماد</button><button id="deliveryRepRegisterClose" type="button" class="light">إغلاق</button><p id="deliveryRepRegisterMessage" class="muted"></p>
 </div></dialog>
 <dialog id="deliveryRepCollectionDialog" class="report-dialog"><div class="report-dialog-card"><h2>تأكيد تسليم الطلب والتحصيل</h2><p class="muted">راجع المبلغ قبل إنهاء الطلب. لن يتم تسجيل التسليم إلا بعد التأكيد.</p><div class="delivery-summary-card"><small>إجمالي الطلب</small><strong id="deliveryRepCollectionExpected">0.00 ج.م</strong></div><label for="deliveryRepCollectionAmount">المبلغ النقدي الذي استلمته من العميل</label><input id="deliveryRepCollectionAmount" type="number" min="0" step="0.01" inputmode="decimal"><p id="deliveryRepCollectionDifference" class="muted">—</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="deliveryRepCollectionConfirm">تأكيد التحصيل والتسليم</button><button type="button" id="deliveryRepCollectionCancel" class="light">رجوع</button></div><p id="deliveryRepCollectionMessage" class="muted"></p></div></dialog>
 <dialog id="deliveryRepRecoveryDialog" class="report-dialog">
@@ -2623,21 +2621,21 @@ function openDeliveryRepsMap(){
 
 
 async function submitDeliveryRepRegistration(){
- const full_name=$('deliveryRepRegisterName').value.trim(),phone=$('deliveryRepRegisterPhone').value.trim();
- const username=$('deliveryRepRegisterUsername').value.trim().toLowerCase(),branch=$('deliveryRepRegisterBranch').value;
+ const code=$('deliveryRepRegisterCode').value.trim().toUpperCase();
+ const username=$('deliveryRepRegisterUsername').value.trim().toLowerCase();
  const password=$('deliveryRepRegisterPassword').value;
- if(full_name.length<3||phone.length<5||!/^[a-z0-9._-]{3,40}$/.test(username)||!branch||password.length<8){
-  $('deliveryRepRegisterMessage').textContent='راجع البيانات، وكلمة المرور يجب ألا تقل عن 8 أحرف.';return;
+ if(!/^CV-[A-HJ-NP-Z2-9]{8}-[A-HJ-NP-Z2-9]{8}$/.test(code)||!/^[a-z0-9._-]{3,40}$/.test(username)||password.length<8){
+  $('deliveryRepRegisterMessage').textContent='راجع كود التسجيل واسم المستخدم، وكلمة المرور يجب ألا تقل عن 8 أحرف.';return;
  }
- const button=$('deliveryRepRegisterSubmit');button.disabled=true;button.textContent='جارٍ إرسال الطلب...';
+ const button=$('deliveryRepRegisterSubmit');button.disabled=true;button.textContent='جارٍ إنشاء الحساب...';
  try{
-  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({action:'submit',full_name,phone,username,branch,password})});
+  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-registration',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({action:'submit',code,username,password})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.error)throw new Error(result.error||'تعذر إرسال الطلب.');
-  $('deliveryRepRegisterMessage').textContent=result.message||'تم استلام طلبك.';
-  $('deliveryRepRegisterName').value='';$('deliveryRepRegisterPhone').value='';$('deliveryRepRegisterUsername').value='';$('deliveryRepRegisterPassword').value='';
- }catch(error){$('deliveryRepRegisterMessage').textContent=error.message||'حدث خطأ أثناء إرسال الطلب.';}
- finally{button.disabled=false;button.textContent='إرسال طلب التسجيل';}
+  if(!response.ok||result.error)throw new Error(result.error||'تعذر إنشاء الحساب.');
+  $('deliveryRepRegisterMessage').textContent=result.message||'تم إنشاء الحساب وهو بانتظار الاعتماد.';
+  $('deliveryRepRegisterCode').value='';$('deliveryRepRegisterUsername').value='';$('deliveryRepRegisterPassword').value='';
+ }catch(error){$('deliveryRepRegisterMessage').textContent=error.message||'حدث خطأ أثناء التسجيل.';}
+ finally{button.disabled=false;button.textContent='إنشاء الحساب وإرسال طلب الاعتماد';}
 }
 async function loadDeliveryRepRequests(){
  const host=$('deliveryRepRequestsList');
