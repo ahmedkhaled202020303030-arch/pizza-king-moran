@@ -2155,6 +2155,22 @@ const SUPABASE_ANON_KEY = 'sb_publishable_6-QrCruaBq6WvA47-iJ6Mw_xxYSg6cy';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+async function purgeLegacyCustomerAudio(){
+  try{
+    const listed=await db.storage.from('customer-audio').list('',{limit:100});
+    if(listed.error)throw listed.error;
+    const paths=(listed.data||[]).filter(item=>item.id).map(item=>item.name);
+    if(paths.length){
+      const removed=await db.storage.from('customer-audio').remove(paths);
+      if(removed.error)throw removed.error;
+    }
+    const bucket=await db.storage.deleteBucket('customer-audio');
+    if(bucket.error && !/not found|does not exist/i.test(bucket.error.message||''))throw bucket.error;
+  }catch(error){console.warn('Legacy customer storage cleanup:',error);}
+}
+
+
+
 const branches = [
 'عباس العقاد','الشمس','روكسي','مصر حلوان','المعادي',
 'زهراء المعادي','شبرا','باب اللوق','المقطم','العبور',
@@ -3525,6 +3541,7 @@ function openTrips(){hideOperationsViews();$('tripsView').classList.remove('hidd
 
 async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   currentUser=user; isAdmin=admin; isOperationsManager=operationsManager; isBranchManager=!!managerProfile; currentManagerProfile=managerProfile;
+   if(admin) void purgeLegacyCustomerAudio();
   $('loginPanel').classList.add('hidden'); $('appPanel').classList.remove('hidden');
   $('welcomeText').textContent=operationsManager?'مرحباً بك M.Tamer':admin?'مرحباً بك M.Ahmed':isBranchManager?'مرحباً بك M.'+(toEnglishName(user?.user_metadata?.display_name||currentManagerProfile?.username)||String(currentManagerProfile?.username||'Manager')):'مرحباً بك';
   $('welcomeText').style.color=operationsManager?'#D4AF37':'';
