@@ -716,7 +716,7 @@ html.light-theme #themeToggle{background:linear-gradient(145deg,#fff,#e9edf2);co
 .delivery-order-map-marker{width:27px;height:27px;border:2px solid #fff;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#17130a;font:bold 15px Tahoma;box-shadow:0 2px 9px rgba(0,0,0,.45)}
 .delivery-order-map-marker.new{background:#e0b52f}.delivery-order-map-marker.active{background:#d96b35;color:#fff}
 .delivery-map-dot.overdue{background:#e54848}.delivery-order-map-marker.overdue{background:#e54848;color:#fff;animation:deliveryLatePulse 1.8s infinite}@keyframes deliveryLatePulse{50%{box-shadow:0 0 0 6px rgba(229,72,72,.18)}}
-.delivery-map-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.delivery-map-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.delivery-branch-card .delivery-branch-alert{color:#ff7777;font-weight:700}
 .delivery-map-stat,.delivery-branch-card{background:linear-gradient(145deg,#191919,#101010);border:1px solid #39352a;border-radius:12px;padding:12px}
 .delivery-map-stat small,.delivery-branch-card small{display:block;color:var(--muted);font-size:12px}
 .delivery-map-stat strong,.delivery-branch-card strong{display:block;color:#e2c15d;font-size:20px;margin-top:4px}
@@ -2752,6 +2752,10 @@ async function loadDeliveryRepsMap(){
   let reps=rq.data||[];if(branch)reps=reps.filter(x=>x.branch===branch);
   const ids=reps.map(x=>x.user_id);let locs=[];
   if(ids.length){const q=await db.from('delivery_rep_locations').select('user_id,latitude,longitude,recorded_at').in('user_id',ids);if(q.error)throw q.error;locs=q.data||[];}
+  const ordersQuery=await db.from('delivery_orders').select('branch,status,assigned_at,picked_up_at').in('status',['new','assigned','accepted','picked_up']);
+  if(ordersQuery.error)throw ordersQuery.error;
+  let activeOrders=ordersQuery.data||[];if(branch)activeOrders=activeOrders.filter(x=>x.branch===branch);
+  const now=Date.now();
   const byUser=new Map(locs.map(x=>[x.user_id,x]));clearDeliveryRepsMapMarkers();const bounds=[];let repPins=0;
   reps.forEach(rep=>{const loc=byUser.get(rep.user_id);if(!loc)return;const lat=Number(loc.latitude),lng=Number(loc.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
    const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';
@@ -2761,8 +2765,20 @@ async function loadDeliveryRepsMap(){
   });
   const available=reps.filter(x=>x.availability_status==='available').length,busy=reps.filter(x=>x.availability_status==='busy').length,off=reps.length-available-busy;
   $('deliveryMapCount').textContent=repPins.toLocaleString('ar-EG')+' مندوب على الخريطة';
-  $('deliveryMapStats').innerHTML='<div class="delivery-map-stat"><small>المندوبون على الخريطة</small><strong>'+repPins+'</strong></div><div class="delivery-map-stat"><small>متاح</small><strong>'+available+'</strong></div><div class="delivery-map-stat"><small>مشغول</small><strong>'+busy+'</strong></div><div class="delivery-map-stat"><small>غير متاح</small><strong>'+off+'</strong></div>';
-  $('deliveryBranchWorkload').innerHTML=[...new Set(reps.map(x=>x.branch).filter(Boolean))].sort().map(name=>'<div class="delivery-branch-card"><strong>'+escapeHTML(name)+'</strong><span>'+reps.filter(x=>x.branch===name).length+' مندوب</span></div>').join('')||'<div class="delivery-branch-card"><strong>لا توجد فروع مرتبطة بالمندوبين</strong></div>';
+  const newCount=activeOrders.filter(o=>o.status==='new').length;
+  const activeCount=activeOrders.filter(o=>['assigned','accepted','picked_up'].includes(o.status)).length;
+  const lateAssign=activeOrders.filter(o=>o.status==='assigned'&&o.assigned_at&&now-new Date(o.assigned_at).getTime()>10*60000).length;
+  const lateDelivery=activeOrders.filter(o=>o.status==='picked_up'&&o.picked_up_at&&now-new Date(o.picked_up_at).getTime()>DELIVERY_LATE_MINUTES*60000).length;
+  $('deliveryMapStats').innerHTML='<div class="delivery-map-stat"><small>المندوبون على الخريطة</small><strong>'+repPins+'</strong></div><div class="delivery-map-stat"><small>متاح</small><strong>'+available+'</strong></div><div class="delivery-map-stat"><small>مشغول</small><strong>'+busy+'</strong></div><div class="delivery-map-stat"><small>غير متاح</small><strong>'+off+'</strong></div><div class="delivery-map-stat"><small>طلبات جديدة</small><strong>'+newCount+'</strong></div><div class="delivery-map-stat"><small>طلبات نشطة</small><strong>'+activeCount+'</strong></div>';
+  const branchNames=[...new Set([...reps.map(x=>x.branch),...activeOrders.map(x=>x.branch)].filter(Boolean))].sort();
+  $('deliveryBranchWorkload').innerHTML=branchNames.map(name=>{
+   const branchReps=reps.filter(x=>x.branch===name),branchOrders=activeOrders.filter(x=>x.branch===name);
+   const free=branchReps.filter(x=>x.availability_status==='available').length,busyCount=branchReps.filter(x=>x.availability_status==='busy').length;
+   const freshAssigned=branchOrders.filter(o=>o.status==='assigned'&&o.assigned_at&&now-new Date(o.assigned_at).getTime()>10*60000).length;
+   const overdue=branchOrders.filter(o=>o.status==='picked_up'&&o.picked_up_at&&now-new Date(o.picked_up_at).getTime()>DELIVERY_LATE_MINUTES*60000).length;
+   const freshNew=branchOrders.filter(o=>o.status==='new').length,working=branchOrders.filter(o=>['assigned','accepted','picked_up'].includes(o.status)).length;
+   return '<div class="delivery-branch-card"><strong>'+escapeHTML(name)+'</strong><span>المندوبون: '+branchReps.length+' · متاح '+free+' · مشغول '+busyCount+'</span><span>طلبات جديدة: '+freshNew+' · نشطة: '+working+'</span><span class="'+(freshAssigned+overdue?'delivery-branch-alert':'')+'">متأخر قبول: '+freshAssigned+' · متأخر توصيل: '+overdue+'</span></div>';
+  }).join('')||'<div class="delivery-branch-card"><strong>لا توجد بيانات تشغيل للفروع</strong></div>';
   $('deliveryMapUpdatedAt').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
   if(!repPins)showMessage('deliveryMapMessage','لا توجد مواقع حديثة مسجلة للمندوبين حاليًا.');else hideMessage('deliveryMapMessage');
   if(bounds.length&&!deliveryMapHasInitialFit){if(bounds.length===1)deliveryRepsLeafletMap.setView(bounds[0],15);else deliveryRepsLeafletMap.fitBounds(bounds,{padding:[35,35],maxZoom:15});deliveryMapHasInitialFit=true;}
