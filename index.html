@@ -1918,7 +1918,111 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 .delivery-rep-photo-upload{display:inline-flex;align-items:center;justify-content:center;margin:6px 8px 6px 0;padding:8px 13px;border:1px solid #b9975b;border-radius:9px;color:#e6d1a7;background:#211d16;font-size:11px;cursor:pointer}
 .delivery-rep-photo-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:520px){.delivery-rep-profile-avatar{width:56px;height:56px}}
-</style></head>
+</style>
+<style id="calvon-mobile-dashboard-layout-fix-v1">
+/* CALVON mobile dashboard: restore a deliberate, balanced layout */
+@media(max-width:680px){
+  #appPanel>.panel:first-child{padding:16px!important}
+  #appPanel>.panel:first-child .row{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;gap:12px!important
+  }
+  #appPanel>.panel:first-child .row>div:first-child{min-width:0}
+  #appPanel>.panel:first-child .row>div:last-child{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;width:100%!important
+  }
+  #appPanel>.panel:first-child .row>div:last-child button{
+    width:100%!important;min-width:0!important;margin:0!important;padding:11px 8px!important;
+    font-size:12px!important;white-space:normal!important
+  }
+  #appPanel>.panel:first-child .row>div:last-child button:last-child{grid-column:1/-1}
+  #deliveryDispatchView{padding:14px!important}
+  #deliveryDispatchView>.report-heading{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;gap:12px!important;margin-bottom:15px!important
+  }
+  #deliveryDispatchView>.report-heading>div:first-child{min-width:0}
+  #deliveryDispatchView>.report-heading h2{font-size:20px!important;margin:0 0 5px!important}
+  #deliveryDispatchView>.report-heading .delivery-dispatch-toolbar{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;width:100%!important
+  }
+  #deliveryDispatchView>.report-heading .delivery-dispatch-toolbar button{
+    width:100%!important;min-width:0!important;margin:0!important;padding:11px 7px!important;
+    font-size:11px!important;line-height:1.45!important
+  }
+  #deliveryDispatchView .dispatch-rep-status-panel{
+    padding:14px!important;margin:0 0 14px!important;min-height:0!important
+  }
+  #deliveryDispatchView .dispatch-rep-status-panel>.report-heading{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:9px!important;margin-bottom:8px!important
+  }
+  #deliveryDispatchView .dispatch-rep-status-panel .delivery-rep-circle-legend{
+    display:flex!important;flex-wrap:wrap!important;gap:12px!important;
+    justify-content:flex-start!important
+  }
+  #deliveryDispatchView .delivery-rep-circle-tools{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    flex-wrap:wrap!important;gap:8px!important;margin:8px 0!important
+  }
+  #deliveryDispatchView .delivery-rep-circle-tools span{font-size:11px!important;line-height:1.5!important}
+  #deliveryDispatchView .delivery-rep-circle-tools button{
+    width:auto!important;min-width:88px!important;margin:0!important;padding:7px 11px!important
+  }
+  #deliveryDispatchView .delivery-rep-circle-grid{
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:14px 5px!important;width:100%!important;padding:10px 0 4px!important
+  }
+  #deliveryDispatchView .delivery-rep-circle-item{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:flex-start!important;gap:5px!important;width:100%!important;min-width:0!important;
+    margin:0!important;padding:4px 2px!important;text-align:center!important;
+    white-space:normal!important;overflow-wrap:anywhere!important
+  }
+  #deliveryDispatchView .delivery-rep-circle{
+    width:52px!important;height:52px!important;min-width:52px!important;flex:0 0 52px!important;
+    margin:0 auto 2px!important;overflow:hidden!important;border-radius:50%!important
+  }
+  #deliveryDispatchView .delivery-rep-circle img{
+    display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+    border-radius:50%!important
+  }
+  #deliveryDispatchView .delivery-rep-circle-item strong{
+    display:block!important;width:100%!important;font-size:10px!important;line-height:1.4!important;
+    overflow-wrap:anywhere!important
+  }
+  #deliveryDispatchView .delivery-rep-circle-item small,
+  #deliveryDispatchView .delivery-rep-circle-item em{
+    display:block!important;width:100%!important;font-size:9px!important;line-height:1.4!important;
+    font-style:normal!important;overflow-wrap:anywhere!important
+  }
+  #deliveryDispatchView .delivery-orders-summary{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;margin:12px 0!important
+  }
+  #deliveryDispatchView .delivery-summary-card{
+    min-width:0!important;padding:13px 10px!important;border-radius:13px!important
+  }
+  #deliveryDispatchView .delivery-summary-card small{font-size:11px!important;line-height:1.5!important}
+  #deliveryDispatchView .delivery-summary-card strong{font-size:23px!important}
+  #deliveryDispatchView .delivery-summary-card:last-child:nth-child(odd){grid-column:1/-1}
+  #deliveryDispatchView .delivery-orders-toolbar{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    margin:12px 0!important
+  }
+  #deliveryDispatchView .delivery-filter-field{min-width:0!important;width:100%!important}
+  #deliveryDispatchView .delivery-filter-field input,
+  #deliveryDispatchView .delivery-filter-field select{width:100%!important;min-width:0!important}
+}
+@media(max-width:380px){
+  #deliveryDispatchView .delivery-rep-circle-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #deliveryDispatchView .delivery-rep-circle{width:48px!important;height:48px!important;min-width:48px!important;flex-basis:48px!important}
+}
+</style>
+
+</head>
 <body>
 
 
