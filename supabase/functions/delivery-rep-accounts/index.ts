@@ -121,6 +121,31 @@ const corsHeaders = {
                                                                                                                                                                                                                                                                     }
 
                                                                                                                                                                                                                                                                       // مدير التشغيل والمدير الرئيسي يملكان إدارة مندوبي جميع الفروع؛ مدير الفرع يظل مقيدًا بفرعه فقط.
+// تحديث صورة الملف الشخصي للمندوب بعد رفعها إلى Storage
+if (action === "set-avatar") {
+  const userId = String(body.user_id ?? "");
+  const avatarUrl = String(body.avatar_url ?? "");
+  const expectedPrefix = `${supabaseUrl}/storage/v1/object/public/delivery-rep-avatars/${userId}/`;
+  if (!userId || !avatarUrl.startsWith(expectedPrefix) || avatarUrl.length > 2048) {
+    return json({ error: "رابط صورة الملف الشخصي غير صالح." }, 400);
+  }
+  const { data: rep, error: repError } = await admin
+    .from("delivery_rep_profiles")
+    .select("user_id,branch")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (repError || !rep) return json({ error: "المندوب غير موجود." }, 404);
+  if (isBranchManager && rep.branch !== managerBranch) {
+    return json({ error: "لا يمكنك تعديل صورة مندوب خارج فرعك." }, 403);
+  }
+  const { error: updateError } = await admin
+    .from("delivery_rep_profiles")
+    .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+    .eq("user_id", userId);
+  if (updateError) return json({ error: "تعذر حفظ صورة المندوب." }, 500);
+  return json({ success: true, avatar_url: avatarUrl });
+}
+
 // إنشاء حساب مندوب
                                                                                                                                                                                                                                                                                             if (action === "create") {
                                                                                                                                                                                                                                                                                                 const fullName = String(body.full_name ?? "").trim();
