@@ -1890,6 +1890,24 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 #deliveryDispatchView .delivery-rep-circle-item em{font-size:10px;font-weight:800;color:#dfc27e}
 @media(max-width:480px){#deliveryDispatchView .dispatch-rep-status-panel{padding:11px}#deliveryDispatchView .dispatch-rep-status-panel .delivery-rep-circles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 3px}#deliveryDispatchView .delivery-rep-circle{width:48px;height:48px}#deliveryDispatchView .delivery-rep-circle-item strong{font-size:9px}}
 </style>
+<style id="calvon-roboost-dispatch-circles-v2">
+.delivery-rep-circle-panel.dispatch-rep-status-panel{padding:16px 18px;background:linear-gradient(145deg,rgba(28,28,29,.98),rgba(12,12,13,.98));border:1px solid rgba(218,184,103,.3);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.24)}
+.delivery-rep-circle-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;color:#aaa49a;font-size:11px}
+.delivery-rep-circle-tools button{padding:6px 12px;font-size:10px}
+.delivery-rep-circle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.delivery-rep-circle-item{appearance:none;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:inherit!important;cursor:pointer;padding:9px 5px!important;border-radius:13px!important;min-width:0;display:flex;align-items:center;flex-direction:column;gap:4px;text-align:center;transition:background .16s,border-color .16s}
+.delivery-rep-circle-item:hover,.delivery-rep-circle-item.is-filtered{background:rgba(215,181,103,.09)!important;border-color:rgba(215,181,103,.42)!important;filter:none!important}
+.delivery-rep-circle-item .delivery-rep-circle{width:60px;height:60px;border:2px solid rgba(231,211,164,.75);box-shadow:0 0 0 5px rgba(214,177,96,.07),0 6px 15px #0008}
+.delivery-rep-circle-item .delivery-rep-circle i{position:absolute;width:13px;height:13px;bottom:0;right:0;border:2px solid #141414;border-radius:50%}
+.delivery-rep-circle-item .delivery-rep-circle.available{background:linear-gradient(145deg,#24bd78,#086b43)}.delivery-rep-circle-item .delivery-rep-circle.available i{background:#43e69b}
+.delivery-rep-circle-item .delivery-rep-circle.busy{background:linear-gradient(145deg,#e7ad43,#90500e)}.delivery-rep-circle-item .delivery-rep-circle.busy i{background:#ffd16a}
+.delivery-rep-circle-item .delivery-rep-circle.unavailable{background:linear-gradient(145deg,#777,#343434)}.delivery-rep-circle-item .delivery-rep-circle.unavailable i{background:#aaa}
+.delivery-rep-circle-item strong{font-size:11px;color:#f1dfad;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delivery-rep-circle-item small{font-size:9px;color:#aaa;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delivery-rep-circle-item em{font-style:normal;font-size:9px;color:#d6bd82}
+.delivery-rep-circle-item .delivery-rep-active-load{color:#aaa18e;font-size:9px}
+@media(max-width:520px){.delivery-rep-circle-panel.dispatch-rep-status-panel{padding:12px 10px}.delivery-rep-circle-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 3px}.delivery-rep-circle-item{padding:7px 2px!important}.delivery-rep-circle-item .delivery-rep-circle{width:48px;height:48px}.delivery-rep-circle-tools{font-size:10px}.delivery-rep-circle-item strong{font-size:9px}.delivery-rep-circle-item small,.delivery-rep-circle-item em{font-size:8px}}
+</style>
 </head>
 <body>
 
@@ -3134,23 +3152,41 @@ async function loadDispatchRepCircles(){
  if(!host||!currentUser)return;
  host.innerHTML='<p class="muted">جارٍ تحميل حالات المندوبين...</p>';
  try{
-  // Keep this query independent from the management screen's cached rows.
-  const {data,error}=await db.from('delivery_rep_profiles')
-   .select('user_id,full_name,branch,is_active,availability_status')
-   .order('full_name',{ascending:true});
-  if(error)throw error;
-  const rows=data||[];
-  if(!rows.length){host.innerHTML='<p class="muted">لا يوجد مندوبون مسجلون أو لا توجد صلاحية لعرضهم.</p>';return;}
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token)throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-accounts',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({action:'list'})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.error)throw new Error(result.error||'تعذر تحميل قائمة المندوبين.');
+  const rows=result.representatives||[];
+  if(!rows.length){
+   host.innerHTML='<p class="muted">لا يوجد مندوبون مسجلون حتى الآن. أضف أول مندوب ليظهر هنا.</p>';
+   return;
+  }
+  const activeStatuses=['assigned','accepted','picked_up'];
   const statusInfo={available:{label:'متاح',cls:'available'},busy:{label:'مشغول',cls:'busy'},unavailable:{label:'غير متاح',cls:'unavailable'}};
-  host.innerHTML=rows.map(rep=>{
+  const cards=rows.map(rep=>{
    const active=rep.is_active!==false;
-   const info=active?(statusInfo[rep.availability_status]||statusInfo.unavailable):{label:'الحساب موقوف',cls:'unavailable'};
-   const initials=(rep.full_name||'م').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('');
-   return '<div class="delivery-rep-circle-item" title="'+escapeHTML((rep.full_name||'مندوب')+' — '+info.label)+'"><div class="delivery-rep-circle '+info.cls+'"><b>'+escapeHTML(initials)+'</b><span></span></div><strong>'+escapeHTML(rep.full_name||'مندوب')+'</strong><small>'+escapeHTML(rep.branch||'بدون فرع')+'</small><em>'+info.label+'</em></div>';
+   const activeOrders=deliveryOrderRows.filter(order=>order.assigned_rep_user_id===rep.user_id&&activeStatuses.includes(order.status)).length;
+   const info=!active?{label:'الحساب موقوف',cls:'unavailable'}:(statusInfo[rep.availability_status]||statusInfo.unavailable);
+   const initials=(rep.full_name||'م').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('');
+   const selected=window.calvonDispatchRepFilter===rep.user_id;
+   return '<button type="button" class="delivery-rep-circle-item'+(selected?' is-filtered':'')+'" data-dispatch-rep-filter="'+escapeHTML(rep.user_id)+'" aria-pressed="'+selected+'" title="'+escapeHTML((rep.full_name||'مندوب')+' — '+info.label)+'"><span class="delivery-rep-circle '+info.cls+'"><b>'+escapeHTML(initials)+'</b><i></i></span><strong>'+escapeHTML(rep.full_name||'مندوب')+'</strong><small>'+escapeHTML(rep.branch||'بدون فرع')+'</small><em>'+info.label+'</em><small class="delivery-rep-active-load">'+activeOrders+' طلب نشط</small></button>';
   }).join('');
+  host.innerHTML='<div class="delivery-rep-circle-tools"><span>اضغط على المندوب لعرض طلباته فقط</span><button type="button" class="secondary" data-dispatch-rep-filter="">عرض الكل</button></div><div class="delivery-rep-circle-grid">'+cards+'</div>';
+  host.onclick=event=>{
+   const button=event.target.closest('[data-dispatch-rep-filter]');
+   if(!button)return;
+   window.calvonDispatchRepFilter=button.dataset.dispatchRepFilter||'';
+   renderBranchDispatchOrders();
+   loadDispatchRepCircles();
+  };
  }catch(e){
   console.error('CALVON dispatch reps:',e);
-  host.innerHTML='<p class="muted">تعذر تحميل المندوبين: '+escapeHTML(e.message||'تحقق من صلاحيات عرض المندوبين')+'</p>';
+  host.innerHTML='<p class="muted">تعذر تحميل المندوبين: '+escapeHTML(e.message||'تحقق من اتصال الإنترنت وصلاحيات الحساب')+'</p>';
  }
 }
 async function loadDeliveryReps(){
@@ -3367,7 +3403,7 @@ async function sendDeliveryAssignmentPush(orderId){
  }catch(e){console.warn('Delivery representative push failed:',e);return {ok:false,reason:e.message||'push_failed'};}
 }
 async function loadBranchDispatchOrders(){
- if(!currentUser||(!isAdmin&&!isBranchManager))return;
+ if(!currentUser||(!isAdmin&&!isOperationsManager&&!isBranchManager))return;
  const host=$('deliveryDispatchList'),message=$('deliveryDispatchMessage');
  host.innerHTML='<p class="muted">جارٍ تحميل أوردرات الفرع...</p>';message.classList.add('hidden');
  try{
@@ -3391,7 +3427,8 @@ function renderBranchDispatchOrders(){
  const intervention=waitingAcceptance.length+overdueDelivery.length;
  $('deliveryDispatchSummary').innerHTML='<div class="delivery-summary-card"><small>إجمالي الطلبات النشطة</small><strong>'+active.length+'</strong></div><div class="delivery-summary-card"><small>جديدة بانتظار التوزيع</small><strong>'+count('new')+'</strong></div><div class="delivery-summary-card"><small>تم إسنادها</small><strong>'+count('assigned')+'</strong></div><div class="delivery-summary-card"><small>قيد التنفيذ</small><strong>'+active.filter(o=>['accepted','picked_up'].includes(o.status)).length+'</strong></div><div class="delivery-summary-card '+(intervention?'delivery-overdue-summary':'')+'"><small>تحتاج تدخل المشرف</small><strong>'+intervention+'</strong></div>';
  const updated=$('deliveryDispatchUpdatedAt');if(updated)updated.textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
- const rows=active.filter(o=>(!status||o.status===status)&&(!term||[o.order_no,o.customer_name,o.customer_phone,o.delivery_address,o.items].some(v=>String(v||'').toLocaleLowerCase().includes(term))));
+ const repFilter=window.calvonDispatchRepFilter||'';
+ const rows=active.filter(o=>(!status||o.status===status)&&(!repFilter||o.assigned_rep_user_id===repFilter)&&(!term||[o.order_no,o.customer_name,o.customer_phone,o.delivery_address,o.items].some(v=>String(v||'').toLocaleLowerCase().includes(term))));
  const lanes=[{key:'new',title:'طلبات جديدة',hint:'الأقدم يظهر أولًا',icon:'✦'},{key:'assigned',title:'تم الإسناد',hint:'المتأخر عن القبول يظهر أولًا',icon:'↗'},{key:'accepted',title:'قبلها المندوب',hint:'الأقدم انتظارًا للاستلام أولًا',icon:'✓'},{key:'picked_up',title:'قيد التوصيل',hint:'المتجاوز 45 دقيقة يظهر أولًا',icon:'⌖'}].filter(l=>!status||l.key===status);
  $('deliveryDispatchList').innerHTML=rows.length?'<div class="dispatch-kanban">'+lanes.map(l=>{const items=rows.filter(o=>o.status===l.key).sort((a,b)=>{const overdue=o=>l.key==='assigned'&&o.assigned_at&&ageMinutes(o.assigned_at)>10?1:l.key==='picked_up'&&o.picked_up_at&&ageMinutes(o.picked_up_at)>45?1:0;const urgent=overdue(b)-overdue(a);if(urgent)return urgent;const stamp=o=>new Date((l.key==='assigned'?o.assigned_at:l.key==='accepted'?o.accepted_at:l.key==='picked_up'?o.picked_up_at:o.created_at)||o.created_at||0).getTime();return stamp(a)-stamp(b);});return '<section class="dispatch-lane dispatch-lane-'+l.key+'"><header class="dispatch-lane-head"><div><strong>'+l.icon+' '+l.title+'</strong><small>'+l.hint+'</small></div><b>'+items.length+'</b></header><div class="dispatch-lane-cards">'+(items.length?items.map(o=>deliveryOrderCard(o)).join(''):'<div class="dispatch-lane-empty">لا توجد طلبات في هذه المرحلة</div>')+'</div></section>';}).join('')+'</div>':'<div class="delivery-orders-empty"><strong>لا توجد أوردرات مطابقة</strong><span>الأوردرات الجديدة أو الجاري تنفيذها ستظهر هنا.</span></div>';
 }
