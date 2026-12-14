@@ -2022,6 +2022,28 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 }
 </style>
 
+<style id="calvon-rep-click-profile-v1">
+@media(max-width:680px){
+ #deliveryDispatchView .delivery-rep-circle-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 5px!important}
+ #deliveryDispatchView .delivery-rep-circle-item{gap:6px!important;padding:5px 2px!important}
+ #deliveryDispatchView .delivery-rep-circle-item .delivery-rep-circle{width:56px!important;height:56px!important;min-width:56px!important;flex-basis:56px!important}
+ #deliveryDispatchView .delivery-rep-circle-item strong{font-size:11px!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #deliveryDispatchView .delivery-rep-circle-item small,#deliveryDispatchView .delivery-rep-circle-item em{display:none!important}
+}
+.calvon-rep-info-modal{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+.calvon-rep-info-modal.hidden{display:none!important}
+.calvon-rep-info-card{position:relative;width:min(100%,360px);padding:24px 20px 20px;border:1px solid rgba(218,184,103,.55);border-radius:22px;background:linear-gradient(145deg,#252321,#101011 75%);box-shadow:0 22px 70px #000b;text-align:center;color:#f5ecd8}
+.calvon-rep-info-close{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;border:1px solid #c9a85b55;background:#ffffff0b;color:#f4dfaa;font-size:25px;line-height:1;cursor:pointer}
+.calvon-rep-info-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid #d8b66c;box-shadow:0 0 0 6px #d8b66c18;margin:0 auto 10px;display:block}
+.calvon-rep-info-card h3{margin:5px 0 7px;font-size:19px;color:#f3d995}
+.calvon-rep-info-status{display:inline-block;padding:5px 14px;border-radius:20px;background:#ffffff10;font-size:12px;margin-bottom:17px}
+.calvon-rep-info-status.available{color:#53d69a}.calvon-rep-info-status.busy{color:#f2c05b}.calvon-rep-info-status.unavailable{color:#aaa}
+.calvon-rep-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:right}
+.calvon-rep-info-grid>div{padding:11px 12px;border:1px solid #d2b36b25;border-radius:12px;background:#ffffff06;min-width:0}
+.calvon-rep-info-grid>div.wide{grid-column:1/-1}
+.calvon-rep-info-grid small{display:block;color:#a9a39a;font-size:11px;margin-bottom:5px}
+.calvon-rep-info-grid strong{display:block;color:#f3e7cb;font-size:13px;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 
@@ -3262,46 +3284,22 @@ function renderDeliveryRepCircles(){
  hosts.forEach(host=>host.innerHTML=html);
 }
 async function loadDispatchRepCircles(){
- const host=$('deliveryDispatchRepCircles');
- if(!host||!currentUser)return;
+ const host=$('deliveryDispatchRepCircles');if(!host||!currentUser)return;
  host.innerHTML='<p class="muted">جارٍ تحميل حالات المندوبين...</p>';
  try{
-  const {data:{session}}=await db.auth.getSession();
-  if(!session?.access_token)throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
-  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-accounts',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
-   body:JSON.stringify({action:'list'})
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.error)throw new Error(result.error||'تعذر تحميل قائمة المندوبين.');
-  const rows=result.representatives||[];
-  if(!rows.length){
-   host.innerHTML='<p class="muted">لا يوجد مندوبون مسجلون حتى الآن. أضف أول مندوب ليظهر هنا.</p>';
-   return;
-  }
-  const activeStatuses=['assigned','accepted','picked_up'];
-  const statusInfo={available:{label:'متاح',cls:'available'},busy:{label:'مشغول',cls:'busy'},unavailable:{label:'غير متاح',cls:'unavailable'}};
-  const cards=rows.map(rep=>{
-   const active=rep.is_active!==false;
-   const activeOrders=deliveryOrderRows.filter(order=>order.assigned_rep_user_id===rep.user_id&&activeStatuses.includes(order.status)).length;
-   const info=!active?{label:'الحساب موقوف',cls:'unavailable'}:(statusInfo[rep.availability_status]||statusInfo.unavailable);
-   const initials=(rep.full_name||'م').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('');
-   const selected=window.calvonDispatchRepFilter===rep.user_id;
-   return '<button type="button" class="delivery-rep-circle-item'+(selected?' is-filtered':'')+'" data-dispatch-rep-filter="'+escapeHTML(rep.user_id)+'" aria-pressed="'+selected+'" title="'+escapeHTML((rep.full_name||'مندوب')+' — '+info.label)+'"><span class="delivery-rep-circle '+info.cls+'"><img alt="" src="'+escapeHTML(rep.avatar_url||CALVON_DEFAULT_REP_AVATAR)+'"><i></i></span><strong>'+escapeHTML(rep.full_name||'مندوب')+'</strong><small>'+escapeHTML(rep.branch||'بدون فرع')+'</small><em>'+info.label+'</em><small class="delivery-rep-active-load">'+activeOrders+' طلب نشط</small></button>';
-  }).join('');
-  host.innerHTML='<div class="delivery-rep-circle-tools"><span>اضغط على المندوب لعرض طلباته فقط</span><button type="button" class="secondary" data-dispatch-rep-filter="">عرض الكل</button></div><div class="delivery-rep-circle-grid">'+cards+'</div>';
-  host.onclick=event=>{
-   const button=event.target.closest('[data-dispatch-rep-filter]');
-   if(!button)return;
-   window.calvonDispatchRepFilter=button.dataset.dispatchRepFilter||'';
-   renderBranchDispatchOrders();
-   loadDispatchRepCircles();
-  };
- }catch(e){
-  console.error('CALVON dispatch reps:',e);
-  host.innerHTML='<p class="muted">تعذر تحميل المندوبين: '+escapeHTML(e.message||'تحقق من اتصال الإنترنت وصلاحيات الحساب')+'</p>';
- }
+  const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-accounts',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'list'})});
+  const result=await response.json().catch(()=>({}));if(!response.ok||result.error)throw new Error(result.error||'تعذر تحميل قائمة المندوبين.');
+  const rows=result.representatives||[];if(!rows.length){host.innerHTML='<p class="muted">لا يوجد مندوبون مسجلون حتى الآن. أضف أول مندوب ليظهر هنا.</p>';return;}
+  const activeStatuses=['assigned','accepted','picked_up'],statusInfo={available:{label:'متاح',cls:'available'},busy:{label:'مشغول',cls:'busy'},unavailable:{label:'غير متاح',cls:'unavailable'}};
+  const cards=rows.map(rep=>{const info=rep.is_active===false?{label:'الحساب موقوف',cls:'unavailable'}:(statusInfo[rep.availability_status]||statusInfo.unavailable);return '<button type="button" class="delivery-rep-circle-item" data-rep-profile="'+escapeHTML(rep.user_id)+'" title="عرض بيانات '+escapeHTML(rep.full_name||'المندوب')+'"><span class="delivery-rep-circle '+info.cls+'"><img alt="" src="'+escapeHTML(rep.avatar_url||CALVON_DEFAULT_REP_AVATAR)+'"><i></i></span><strong>'+escapeHTML(rep.full_name||'مندوب')+'</strong></button>';}).join('');
+  host.innerHTML='<div class="delivery-rep-circle-tools"><span>اضغط على صورة المندوب لعرض بياناته</span></div><div class="delivery-rep-circle-grid">'+cards+'</div><div class="calvon-rep-info-modal hidden" id="calvonRepInfoModal" role="dialog" aria-modal="true" aria-label="بيانات المندوب"></div>';
+  const modal=host.querySelector('#calvonRepInfoModal');
+  const openProfile=userId=>{const rep=rows.find(item=>item.user_id===userId);if(!rep)return;const activeOrders=deliveryOrderRows.filter(order=>order.assigned_rep_user_id===rep.user_id&&activeStatuses.includes(order.status)).length;const info=rep.is_active===false?{label:'الحساب موقوف',cls:'unavailable'}:(statusInfo[rep.availability_status]||statusInfo.unavailable);
+   modal.innerHTML='<div class="calvon-rep-info-card"><button type="button" class="calvon-rep-info-close" data-close-rep-info aria-label="إغلاق">×</button><img class="calvon-rep-info-avatar" src="'+escapeHTML(rep.avatar_url||CALVON_DEFAULT_REP_AVATAR)+'" alt=""><h3>'+escapeHTML(rep.full_name||'مندوب')+'</h3><span class="calvon-rep-info-status '+info.cls+'">'+info.label+'</span><div class="calvon-rep-info-grid"><div><small>الفرع</small><strong>'+escapeHTML(rep.branch||'غير محدد')+'</strong></div><div><small>رقم الهاتف</small><strong dir="ltr">'+escapeHTML(rep.phone||'غير مسجل')+'</strong></div><div><small>اسم المستخدم</small><strong>'+escapeHTML(rep.username||'غير مسجل')+'</strong></div><div><small>حالة الحساب</small><strong>'+(rep.is_active!==false?'نشط':'موقوف')+'</strong></div><div class="wide"><small>الطلبات النشطة</small><strong>'+activeOrders+'</strong></div></div></div>';
+   modal.classList.remove('hidden');};
+  host.onclick=event=>{if(event.target.closest('[data-close-rep-info]')||event.target===modal){modal.classList.add('hidden');return;}const button=event.target.closest('[data-rep-profile]');if(button)openProfile(button.dataset.repProfile);};
+ }catch(e){console.error('CALVON dispatch reps:',e);host.innerHTML='<p class="muted">تعذر تحميل المندوبين: '+escapeHTML(e.message||'تحقق من اتصال الإنترنت وصلاحيات الحساب')+'</p>';}
 }
 async function loadDeliveryReps(){
  const host=$('deliveryRepsList');const message=$('deliveryRepsMessage');
