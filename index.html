@@ -4047,11 +4047,17 @@ function renderBranchStaff(){
  }).join('');
 }
 async function deactivateDeliveryRepFromDirectory(userId){
- if(!userId||(!isAdmin&&!isOperationsManager))return;
- const rep=allBranchStaff.find(x=>String(x.user_id)===String(userId));if(!rep||!rep.is_active)return;
- if(!confirm('سيتم إيقاف دخول المندوب '+(rep.full_name||'')+' وإزالته من قائمة المندوبين النشطين. ستظل أوردراته وسجلاته السابقة محفوظة. هل تريد المتابعة؟'))return;
- try{await callDeliveryRepAccounts('deactivate',{user_id:userId});await loadBranchStaff();showMessage('staffLoadMsg','تم إيقاف المندوب مع الاحتفاظ بسجلاته السابقة.');}
- catch(error){showMessage('staffLoadMsg','تعذر إيقاف المندوب: '+error.message,true);}
+ if(!userId||(!isAdmin&&!isOperationsManager&&!isBranchManager))return;
+ const rep=allBranchStaff.find(x=>String(x.user_id)===String(userId));if(!rep)return;
+ if(!confirm('تحذير: سيتم حذف حساب '+(rep.full_name||'المندوب')+' نهائيًا، ولن يتمكن من تسجيل الدخول. ستظل أسماؤه في سجلات الأوردرات وتسليمات النقدية السابقة. لا يمكن التراجع عن الحذف. هل تريد المتابعة؟'))return;
+ try{
+  const result=await callDeliveryRepAccounts('delete',{user_id:userId});
+  if(!result?.success)throw new Error(result?.error||'لم يتم تأكيد الحذف');
+  await loadBranchStaff();
+  if(typeof loadDeliveryReps==='function')await loadDeliveryReps();
+  if(typeof loadDispatchRepCircles==='function')await loadDispatchRepCircles();
+  showMessage('staffLoadMsg','تم حذف حساب المندوب نهائيًا مع الاحتفاظ بالسجلات السابقة.');
+ }catch(error){showMessage('staffLoadMsg','تعذر حذف المندوب: '+error.message,true);}
 }
 // Legacy registration-section handlers removed; no matching UI remains.
 
