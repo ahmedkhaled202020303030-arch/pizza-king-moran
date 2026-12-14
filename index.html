@@ -1684,6 +1684,10 @@ textarea{min-height:88px}
 .delivery-assign-row button{white-space:nowrap}
 @media(max-width:650px){.delivery-assign-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}.delivery-assign-row select{grid-column:1/-1;width:100%;min-width:0}.delivery-assign-row button{width:100%;padding:9px 7px;font-size:11px}}
 </style>
+<style>
+.delivery-dispatch-updated{margin:8px 2px 14px;color:#b8b4aa;font-size:12px;text-align:left;direction:rtl}.delivery-dispatch-updated::before{content:"●";color:#d6ad55;margin-left:7px;font-size:9px}
+@media(max-width:640px){.delivery-dispatch-updated{text-align:right;margin:6px 0 12px}}
+</style>
 </head>
 <body>
 
@@ -1880,7 +1884,7 @@ textarea{min-height:88px}
 </section>
 <section id="deliveryDispatchView" class="panel hidden">
  <div class="report-heading"><div><h2>توزيع الأوردرات</h2><p class="muted">توزيع ذكي حسب الفرع وموقع المندوب وحِمله الحالي، مع إمكانية الإسناد اليدوي.</p></div><div class="delivery-dispatch-toolbar"><button type="button" id="deliveryDispatchAutoAssignBtn" class="delivery-auto-assign-btn">توزيع ذكي للطلبات الجديدة</button><button type="button" id="deliveryDispatchRefresh" class="light">تحديث الطلبات</button></div></div>
- <div id="deliveryDispatchSummary" class="delivery-orders-summary"></div>
+ <div id="deliveryDispatchSummary" class="delivery-orders-summary"></div><p id="deliveryDispatchUpdatedAt" class="delivery-dispatch-updated" aria-live="polite">لم يتم تحديث البيانات بعد</p>
  <div class="delivery-orders-toolbar"><div class="delivery-filter-field"><label for="deliveryDispatchStatus">حالة الطلب</label><select id="deliveryDispatchStatus"><option value="">كل الطلبات النشطة</option><option value="new">جديدة</option><option value="assigned">تم إسنادها</option><option value="accepted">قبلها المندوب</option><option value="picked_up">قيد التوصيل</option></select></div><div class="delivery-filter-field delivery-search-field"><label for="deliveryDispatchSearch">بحث</label><input id="deliveryDispatchSearch" type="search" placeholder="رقم الطلب أو اسم العميل أو الهاتف"></div></div>
  <div id="deliveryDispatchMessage" class="msg hidden" aria-live="polite"></div><div id="deliveryDispatchList" class="delivery-order-grid"><p class="muted">جارٍ تحميل الطلبات...</p></div>
 </section>
@@ -3134,7 +3138,11 @@ async function loadBranchDispatchOrders(){
 function renderBranchDispatchOrders(){
  const status=$('deliveryDispatchStatus').value,term=$('deliveryDispatchSearch').value.trim().toLocaleLowerCase();
  const active=deliveryOrderRows.filter(o=>['new','assigned','accepted','picked_up'].includes(o.status)),count=s=>active.filter(o=>o.status===s).length;
- $('deliveryDispatchSummary').innerHTML='<div class="delivery-summary-card"><small>إجمالي الطلبات النشطة</small><strong>'+active.length+'</strong></div><div class="delivery-summary-card"><small>جديدة بانتظار التوزيع</small><strong>'+count('new')+'</strong></div><div class="delivery-summary-card"><small>تم إسنادها</small><strong>'+count('assigned')+'</strong></div><div class="delivery-summary-card"><small>قيد التنفيذ</small><strong>'+active.filter(o=>['accepted','picked_up'].includes(o.status)).length+'</strong></div>';
+ const minutesSince=value=>{const n=new Date(value||'').getTime();return Number.isFinite(n)?Math.max(0,Math.floor((Date.now()-n)/60000)):0;};
+ const waitingAcceptance=active.filter(o=>o.status==='assigned'&&o.assigned_at&&minutesSince(o.assigned_at)>10);
+ const overdueDelivery=active.filter(o=>o.status==='picked_up'&&o.picked_up_at&&minutesSince(o.picked_up_at)>45);
+ $('deliveryDispatchSummary').innerHTML='<div class="delivery-summary-card"><small>إجمالي الطلبات النشطة</small><strong>'+active.length+'</strong></div><div class="delivery-summary-card"><small>جديدة بانتظار التوزيع</small><strong>'+count('new')+'</strong></div><div class="delivery-summary-card"><small>تم إسنادها</small><strong>'+count('assigned')+'</strong></div><div class="delivery-summary-card"><small>قيد التنفيذ</small><strong>'+active.filter(o=>['accepted','picked_up'].includes(o.status)).length+'</strong></div><div class="delivery-summary-card '+(waitingAcceptance.length?'delivery-overdue-summary':'')+'"><small>تأخر قبول الإسناد +10 دقائق</small><strong>'+waitingAcceptance.length+'</strong></div><div class="delivery-summary-card '+(overdueDelivery.length?'delivery-overdue-summary':'')+'"><small>تجاوز التوصيل +45 دقيقة</small><strong>'+overdueDelivery.length+'</strong></div>';
+ const updated=$('deliveryDispatchUpdatedAt');if(updated)updated.textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const rows=active.filter(o=>(!status||o.status===status)&&(!term||[o.order_no,o.customer_name,o.customer_phone,o.delivery_address,o.items].some(v=>String(v||'').toLocaleLowerCase().includes(term))));
  const lanes=[{key:'new',title:'طلبات جديدة',hint:'بانتظار التوزيع',icon:'✦'},{key:'assigned',title:'تم الإسناد',hint:'بانتظار قبول المندوب',icon:'↗'},{key:'accepted',title:'قبلها المندوب',hint:'جاهزة للاستلام من الفرع',icon:'✓'},{key:'picked_up',title:'قيد التوصيل',hint:'المندوب في الطريق للعميل',icon:'⌖'}].filter(l=>!status||l.key===status);
  $('deliveryDispatchList').innerHTML=rows.length?'<div class="dispatch-kanban">'+lanes.map(l=>{const items=rows.filter(o=>o.status===l.key);return '<section class="dispatch-lane dispatch-lane-'+l.key+'"><header class="dispatch-lane-head"><div><strong>'+l.icon+' '+l.title+'</strong><small>'+l.hint+'</small></div><b>'+items.length+'</b></header><div class="dispatch-lane-cards">'+(items.length?items.map(o=>deliveryOrderCard(o)).join(''):'<div class="dispatch-lane-empty">لا توجد طلبات في هذه المرحلة</div>')+'</div></section>';}).join('')+'</div>':'<div class="delivery-orders-empty"><strong>لا توجد أوردرات مطابقة</strong><span>الأوردرات الجديدة أو الجاري تنفيذها ستظهر هنا.</span></div>';
