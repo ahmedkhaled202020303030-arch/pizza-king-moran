@@ -1812,6 +1812,70 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 @media(max-width:680px){#appPanel .app-nav{width:min(290px,84vw)!important;padding-top:84px!important}}
 @media(prefers-reduced-motion:reduce){#appPanel .app-nav,#appMenuBackdrop{transition:none!important}}
 </style>
+
+<style id="calvon-roboost-workspace-v2">
+/* CALVON Operations — Roboost-inspired command workspace, original black/gold identity */
+#appPanel{position:relative;isolation:isolate}
+#appPanel>.panel:first-child{
+ position:relative;overflow:hidden;min-height:76px;margin:0 0 15px!important;
+ padding:14px 18px!important;border:1px solid rgba(222,184,91,.32)!important;
+ border-radius:14px!important;
+ background:linear-gradient(112deg,rgba(35,34,31,.98),rgba(16,16,17,.98) 68%,rgba(29,25,17,.98))!important;
+ box-shadow:0 9px 26px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)!important
+}
+#appPanel>.panel:first-child:after{content:"";position:absolute;left:-35px;top:-80px;width:190px;height:190px;border-radius:50%;border:1px solid rgba(222,184,91,.09);box-shadow:0 0 0 22px rgba(222,184,91,.018),0 0 0 45px rgba(222,184,91,.012);pointer-events:none}
+#appPanel>.panel:first-child .row{position:relative;z-index:1;gap:12px}
+#appPanel>.panel:first-child strong{display:block;color:#f2d58d!important;font-size:15px;letter-spacing:.1px}
+#appPanel>.panel:first-child #roleText{font-size:11px!important;color:#aaa69d!important}
+#appPanel>.panel:first-child .row>div:last-child{gap:7px;flex-wrap:wrap}
+#appPanel>.panel:first-child .row>div:last-child button{min-height:37px;padding:8px 13px!important;font-size:11px!important;border-radius:8px!important}
+#appPanel .app-nav{gap:12px!important;padding:90px 14px 22px!important;background:linear-gradient(165deg,#202020 0%,#111112 48%,#080808 100%)!important}
+#appPanel .ops-nav-group{display:grid!important;grid-template-columns:1fr;gap:6px!important;padding:0 0 13px!important;margin:0!important;border-bottom:1px solid rgba(222,184,91,.15)!important}
+#appPanel .ops-nav-group-title{padding:0 11px 5px!important;color:#bba16b!important;font-size:10px!important;letter-spacing:.7px!important}
+#appPanel .app-nav button{position:relative;display:flex!important;align-items:center;min-height:43px!important;width:100%!important;padding:9px 12px!important;text-align:right!important;font-size:12px!important;font-weight:650!important;letter-spacing:.05px;border-radius:9px!important}
+#appPanel .app-nav button:before{flex:0 0 23px;width:23px;margin-left:9px!important;color:#d9b96e!important;font-size:16px!important}
+#appPanel .app-nav button.active{font-weight:900!important;box-shadow:inset -3px 0 #fff0b2,0 5px 16px rgba(0,0,0,.24)!important}
+#appPanel>section[id$="View"]{position:relative;min-width:0;margin:0 0 15px!important;padding:clamp(15px,2vw,23px)!important;border:1px solid rgba(215,177,91,.2)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(27,27,28,.98),rgba(13,13,14,.985))!important;box-shadow:0 12px 32px rgba(0,0,0,.24)!important}
+#appPanel>section[id$="View"]>.report-heading{align-items:center;padding-bottom:14px;margin-bottom:15px;border-bottom:1px solid rgba(215,177,91,.14)}
+#appPanel>section[id$="View"]>.report-heading h2{font-size:clamp(18px,2.3vw,22px)!important;letter-spacing:.1px}
+#appPanel>section[id$="View"]>.report-heading p{font-size:11px!important;line-height:1.7;color:#a9a49a!important}
+#appPanel .stats-grid,#appPanel .delivery-orders-summary,#appPanel .delivery-map-stats{gap:10px!important}
+#appPanel .stat-card{position:relative;overflow:hidden;min-height:88px;padding:14px!important;border-radius:12px!important;background:linear-gradient(145deg,#252526,#171718)!important;border:1px solid rgba(215,177,91,.19)!important;box-shadow:0 7px 18px rgba(0,0,0,.2)!important}
+#appPanel .stat-card:after{content:"";position:absolute;left:-18px;bottom:-28px;width:72px;height:72px;border-radius:50%;background:rgba(215,177,91,.045)}
+#appPanel .stat-card p{font-size:10px!important;color:#b7b0a3!important}
+#appPanel .stat-card strong{font-size:clamp(20px,2.5vw,26px)!important;color:#f0d58f!important}
+#appPanel .delivery-order-card,#appPanel .dispatch-lane,#appPanel .delivery-dispatch-lane{border-color:rgba(215,177,91,.2)!important;border-radius:12px!important;background:linear-gradient(150deg,rgba(34,34,35,.98),rgba(19,19,20,.98))!important;box-shadow:0 7px 18px rgba(0,0,0,.2)!important}
+#appPanel .delivery-order-card{padding:14px!important}
+#appPanel .dispatch-lane-head strong,#appPanel .delivery-dispatch-lane-head>div{color:#f0d58f!important}
+#appPanel .delivery-orders-toolbar,#appPanel .delivery-dispatch-toolbar,#appPanel .delivery-map-toolbar{gap:9px!important}
+#appPanel input,#appPanel select,#appPanel textarea{border-radius:9px!important;background:#111112!important;border-color:#484238!important;color:#f2eee5!important}
+#appPanel input:focus,#appPanel select:focus,#appPanel textarea:focus{border-color:#d9b45d!important;box-shadow:0 0 0 3px rgba(217,180,93,.12)!important}
+#appPanel label{font-size:11px!important;color:#d9c99f!important}
+#appPanel button{border-radius:9px}
+#appPanel button.light{background:linear-gradient(145deg,#2b2b2d,#1a1a1c)!important;color:#e8ddc6!important;border-color:rgba(215,177,91,.23)!important}
+#appPanel button.secondary{background:linear-gradient(145deg,#34302a,#1d1b18)!important;color:#e8d7ae!important;border-color:rgba(215,177,91,.22)!important}
+#appPanel .tag,#appPanel .status-pill{border-radius:7px!important;font-size:10px!important}
+#appPanel table{border-color:rgba(215,177,91,.15)!important}
+#appPanel th{color:#efd58e!important;background:#242321!important}
+#appPanel td{color:#e4dfd4!important;border-color:rgba(215,177,91,.12)!important}
+#appPanel .msg{border-radius:9px!important}
+@media(min-width:1100px){
+ #appPanel>section[id$="View"]{padding:22px 24px!important}
+ #appPanel .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #appPanel>.panel:first-child{padding:12px!important;margin-bottom:11px!important}
+ #appPanel>.panel:first-child .row{align-items:flex-start!important}
+ #appPanel>.panel:first-child .row>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #appPanel>.panel:first-child .row>div:last-child button{width:100%;min-width:0;padding:8px 7px!important}
+ #appPanel>section[id$="View"]{padding:13px!important;margin-bottom:11px!important}
+ #appPanel>section[id$="View"]>.report-heading{align-items:flex-start;gap:9px}
+ #appPanel .stat-card{min-height:76px;padding:11px 9px!important}
+ #appPanel .delivery-order-card{padding:11px!important}
+}
+@media(prefers-reduced-motion:reduce){#appPanel *{scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body>
 
