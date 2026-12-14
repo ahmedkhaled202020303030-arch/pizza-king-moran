@@ -3449,7 +3449,18 @@ async function createDeliveryRepAccount(){
   const response=await fetch(SUPABASE_URL+'/functions/v1/delivery-rep-accounts',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'create',full_name,phone,username,branch:selectedBranch,password})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.error)throw new Error(result.error||'تعذر إنشاء الحساب.');
-  $('deliveryRepCreateMessage').textContent='تم إنشاء حساب المندوب بنجاح.';
+  const {data:createdRep,error:createdRepError}=await db.from('delivery_rep_profiles').select('user_id').eq('username',username).maybeSingle();
+  if(createdRepError||!createdRep?.user_id)throw new Error('تم إنشاء حساب التشغيل، لكن تعذر تحديد ملف المندوب لربطه ماليًا.');
+  const businessSync=await fetch('https://mkcxwkpspirazwujlwul.supabase.co/functions/v1/sync-operations-rep-profile',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':'sb_publishable_-W0kJyrPdLMOQW9HCrW1xQ_YKkW1FCY','Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({user_id:createdRep.user_id})
+  });
+  const businessResult=await businessSync.json().catch(()=>({}));
+  if(!businessSync.ok||businessResult.error)throw new Error('تم إنشاء حساب التشغيل، لكن تعذر إنشاء الملف المالي في BUSINESS: '+(businessResult.error||'خطأ غير معروف'));
+  const {error:linkError}=await db.from('delivery_rep_profiles').update({business_rep_id:businessResult.business_rep_id}).eq('user_id',createdRep.user_id);
+  if(linkError)throw new Error('تم إنشاء الملف المالي، لكن تعذر حفظ معرّف الربط: '+linkError.message);
+  $('deliveryRepCreateMessage').textContent='تم إنشاء المندوب في OPERATIONS وفتح ملفه المالي في BUSINESS. اضبط الراتب الأساسي وعمولة الأوردر من BUSINESS.';
   $('newDeliveryRepName').value='';$('newDeliveryRepPhone').value='';$('newDeliveryRepUsername').value='';$('newDeliveryRepPassword').value='';
   await loadDeliveryReps();
   if(!$('staffDirectoryView').classList.contains('hidden'))await loadBranchStaff();
