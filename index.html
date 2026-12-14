@@ -1784,6 +1784,34 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 
 
 </style>
+<style id="calvon-sidebar-glass-fix">
+#appPanel .app-nav{
+ position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;
+ width:min(310px,86vw)!important;height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;padding:88px 16px 24px!important;
+ background:linear-gradient(145deg,rgba(34,34,35,.76),rgba(10,10,11,.70))!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+ border-left:1px solid rgba(224,189,103,.42)!important;
+ box-shadow:-18px 0 48px rgba(0,0,0,.48),inset 1px 0 rgba(255,255,255,.06)!important;
+ z-index:1195!important;overflow-y:auto!important;
+ transform:translateX(110%)!important;visibility:hidden!important;
+ transition:transform .24s ease,visibility .24s ease!important;
+}
+#appPanel .app-nav.open{transform:translateX(0)!important;visibility:visible!important}
+#appPanel .app-nav button,#appPanel .app-nav button.secondary{
+ background:linear-gradient(135deg,rgba(52,52,53,.76),rgba(23,23,24,.72))!important;
+ -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+ border:1px solid rgba(224,189,103,.20)!important;
+}
+#appPanel .app-nav button.active{
+ background:linear-gradient(135deg,#f0d98f,#c69a39 55%,#9b7221)!important;
+ color:#17130a!important;border-color:rgba(255,226,151,.6)!important;
+}
+#appMenuBackdrop{background:rgba(0,0,0,.38)!important;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+@media(max-width:680px){#appPanel .app-nav{width:min(290px,84vw)!important;padding-top:84px!important}}
+@media(prefers-reduced-motion:reduce){#appPanel .app-nav{transition:none!important}}
+</style>
 </head>
 <body>
 
