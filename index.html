@@ -4043,7 +4043,7 @@ function renderBranchStaff(){
    '<div class="muted">الفرع: '+escapeHTML(rep.branch||'—')+'</div><div class="muted">الهاتف: '+escapeHTML(rep.phone||'—')+'</div>'+
    '<div class="muted">اسم المستخدم: '+escapeHTML(rep.username||'—')+'</div></div><div class="staff-delivery-actions">'+
    '<span class="status-pill">'+(active?'حساب نشط':'حساب موقوف')+'</span>'+
-   (active?'<button type="button" class="danger" data-delivery-rep-remove="'+escapeHTML(rep.user_id)+'">إزالة من الدليل</button>':'')+'</div></article>';
+   '<button type="button" class="danger" data-delivery-rep-remove="'+escapeHTML(rep.user_id)+'">حذف نهائي</button>'+'</div></article>';
  }).join('');
 }
 async function deactivateDeliveryRepFromDirectory(userId){
