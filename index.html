@@ -1659,6 +1659,25 @@ textarea{min-height:88px}
 .staff-delivery-actions button{width:auto;min-width:125px;padding:8px 12px;font-size:12px}
 .staff-delivery-card .muted{font-size:12px;margin-top:4px}
 </style>
+
+<style id="calvon-dispatch-kanban-v1">
+#deliveryDispatchList{min-width:0}
+.dispatch-kanban{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:12px;align-items:start;overflow-x:auto;padding:2px 2px 12px}
+.dispatch-lane{min-width:0;border:1px solid rgba(212,175,55,.2);border-radius:14px;background:linear-gradient(180deg,rgba(24,25,27,.94),rgba(10,11,13,.92));padding:10px}
+.dispatch-lane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 3px 11px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+.dispatch-lane-head strong{display:block;color:#f0d58c;font-size:13px}
+.dispatch-lane-head small{display:block;color:#9b9b9b;font-size:10px;margin-top:4px}
+.dispatch-lane-head>b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:9px;background:rgba(212,175,55,.14);color:#f5d77e;font-size:12px}
+.dispatch-lane-cards{display:grid;gap:10px}
+.dispatch-lane-cards .delivery-order-card{margin:0;min-width:0}
+.dispatch-lane-empty{padding:22px 8px;text-align:center;color:#777;font-size:11px;border:1px dashed rgba(255,255,255,.1);border-radius:10px}
+.dispatch-lane-new{border-top:2px solid #d6b45c}
+.dispatch-lane-assigned{border-top:2px solid #a78b50}
+.dispatch-lane-accepted{border-top:2px solid #8b9b83}
+.dispatch-lane-picked_up{border-top:2px solid #c18b4b}
+@media(max-width:1100px){.dispatch-kanban{grid-template-columns:repeat(4,minmax(280px,82vw));}}
+@media(max-width:600px){.dispatch-kanban{grid-template-columns:repeat(4,minmax(86vw,1fr));gap:9px}.dispatch-lane{padding:8px}.dispatch-lane-cards{gap:8px}#deliveryDispatchView .delivery-orders-toolbar{gap:8px}}
+</style>
 </head>
 <body>
 
@@ -3095,7 +3114,8 @@ function renderBranchDispatchOrders(){
  const active=deliveryOrderRows.filter(o=>['new','assigned','accepted','picked_up'].includes(o.status)),count=s=>active.filter(o=>o.status===s).length;
  $('deliveryDispatchSummary').innerHTML='<div class="delivery-summary-card"><small>إجمالي الطلبات النشطة</small><strong>'+active.length+'</strong></div><div class="delivery-summary-card"><small>جديدة بانتظار التوزيع</small><strong>'+count('new')+'</strong></div><div class="delivery-summary-card"><small>تم إسنادها</small><strong>'+count('assigned')+'</strong></div><div class="delivery-summary-card"><small>قيد التنفيذ</small><strong>'+active.filter(o=>['accepted','picked_up'].includes(o.status)).length+'</strong></div>';
  const rows=active.filter(o=>(!status||o.status===status)&&(!term||[o.order_no,o.customer_name,o.customer_phone,o.delivery_address,o.items].some(v=>String(v||'').toLocaleLowerCase().includes(term))));
- $('deliveryDispatchList').innerHTML=rows.length?rows.map(o=>deliveryOrderCard(o)).join(''):'<div class="delivery-orders-empty"><strong>لا توجد أوردرات مطابقة</strong><span>الأوردرات الجديدة أو الجاري تنفيذها ستظهر هنا.</span></div>';
+ const lanes=[{key:'new',title:'طلبات جديدة',hint:'بانتظار التوزيع',icon:'✦'},{key:'assigned',title:'تم الإسناد',hint:'بانتظار قبول المندوب',icon:'↗'},{key:'accepted',title:'قبلها المندوب',hint:'جاهزة للاستلام من الفرع',icon:'✓'},{key:'picked_up',title:'قيد التوصيل',hint:'المندوب في الطريق للعميل',icon:'⌖'}].filter(l=>!status||l.key===status);
+ $('deliveryDispatchList').innerHTML=rows.length?'<div class="dispatch-kanban">'+lanes.map(l=>{const items=rows.filter(o=>o.status===l.key);return '<section class="dispatch-lane dispatch-lane-'+l.key+'"><header class="dispatch-lane-head"><div><strong>'+l.icon+' '+l.title+'</strong><small>'+l.hint+'</small></div><b>'+items.length+'</b></header><div class="dispatch-lane-cards">'+(items.length?items.map(o=>deliveryOrderCard(o)).join(''):'<div class="dispatch-lane-empty">لا توجد طلبات في هذه المرحلة</div>')+'</div></section>';}).join('')+'</div>':'<div class="delivery-orders-empty"><strong>لا توجد أوردرات مطابقة</strong><span>الأوردرات الجديدة أو الجاري تنفيذها ستظهر هنا.</span></div>';
 }
 async function openDeliveryDispatch(){hideOperationsViews();$('deliveryDispatchView').classList.remove('hidden');$('deliveryDispatchNavBtn')?.classList.add('active');await loadBranchDispatchOrders();}
 async function loadDeliveryOrders(silent=false){
