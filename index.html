@@ -1678,6 +1678,12 @@ textarea{min-height:88px}
 @media(max-width:1100px){.dispatch-kanban{grid-template-columns:repeat(4,minmax(280px,82vw));}}
 @media(max-width:600px){.dispatch-kanban{grid-template-columns:repeat(4,minmax(86vw,1fr));gap:9px}.dispatch-lane{padding:8px}.dispatch-lane-cards{gap:8px}#deliveryDispatchView .delivery-orders-toolbar{gap:8px}}
 </style>
+<style id="calvon-rep-workload-v1">
+.delivery-assign-row select{min-width:min(100%,270px);max-width:100%;white-space:normal}
+.delivery-assign-row select option{background:#17181b;color:#f2eadb}
+.delivery-assign-row button{white-space:nowrap}
+@media(max-width:650px){.delivery-assign-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}.delivery-assign-row select{grid-column:1/-1;width:100%;min-width:0}.delivery-assign-row button{width:100%;padding:9px 7px;font-size:11px}}
+</style>
 </head>
 <body>
 
@@ -2953,7 +2959,23 @@ function setAppMenu(open){const nav=$('appMainNav'),toggle=$('appMenuToggle'),ba
 function deliveryStatusLabel(s){return ({new:'جديد - بانتظار التوزيع',assigned:'تم إسناده للمندوب',accepted:'المندوب قبل الطلب',picked_up:'تم استلام الطلب من الفرع',delivered:'تم التسليم',cancelled:'ملغي'})[s]||s;}
 function deliveryPaymentLabel(s){return ({cash:'نقدي',card:'بطاقة / مدفوع',wallet:'محفظة إلكترونية'})[s]||s;}
 function distanceKm(a,b,c,d){const r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-async function loadDeliveryOrderRepChoices(){const {data,error}=await db.from('delivery_rep_profiles').select('user_id,full_name,branch,availability_status,is_active').eq('is_active',true).in('availability_status',['available','busy']);if(error)throw error;const reps=data||[],ids=reps.map(x=>x.user_id);let locs=[];if(ids.length){const q=await db.from('delivery_rep_locations').select('user_id,latitude,longitude,recorded_at').in('user_id',ids);if(q.error)throw q.error;locs=q.data||[];}const map=new Map(locs.map(x=>[x.user_id,x]));deliveryOrderRepChoices=reps.map(x=>({...x,loc:map.get(x.user_id)}));}
+async function loadDeliveryOrderRepChoices(){
+ const {data,error}=await db.from('delivery_rep_profiles').select('user_id,full_name,branch,availability_status,is_active').eq('is_active',true).in('availability_status',['available','busy']);
+ if(error)throw error;
+ const reps=data||[],ids=reps.map(x=>x.user_id);let locs=[],orders=[];
+ if(ids.length){
+  const [locationResult,orderResult]=await Promise.all([
+   db.from('delivery_rep_locations').select('user_id,latitude,longitude,recorded_at').in('user_id',ids),
+   db.from('delivery_orders').select('id,assigned_rep_user_id,status').in('assigned_rep_user_id',ids).in('status',['assigned','accepted','picked_up'])
+  ]);
+  if(locationResult.error)throw locationResult.error;
+  locs=locationResult.data||[];
+  if(!orderResult.error)orders=orderResult.data||[];
+ }
+ const map=new Map(locs.map(x=>[x.user_id,x]));
+ const loads=new Map();orders.forEach(o=>loads.set(o.assigned_rep_user_id,(loads.get(o.assigned_rep_user_id)||0)+1));
+ deliveryOrderRepChoices=reps.map(x=>({...x,loc:map.get(x.user_id),activeOrders:loads.get(x.user_id)||0}));
+}
 function deliveryOrderCard(o,repView=false){
  const rep=deliveryOrderRepChoices.find(x=>x.user_id===o.assigned_rep_user_id),coords=o.latitude!=null&&o.longitude!=null;
  const map=coords?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(o.latitude+','+o.longitude)+'">عرض موقع العميل على الخريطة</a>':'';
@@ -2965,8 +2987,8 @@ function deliveryOrderCard(o,repView=false){
  let actions='';
  if(repView){if(o.status==='assigned')actions='<button data-rep-order-action="accepted" data-order-id="'+o.id+'">قبول الطلب</button>';else if(o.status==='accepted')actions='<button data-rep-order-action="picked_up" data-order-id="'+o.id+'">تأكيد استلام الطلب</button>';else if(o.status==='picked_up')actions='<button data-rep-order-action="delivered" data-order-id="'+o.id+'">تأكيد التسليم والتحصيل</button>';}
  else if((isAdmin||isOperationsManager||isBranchManager)&&['new','assigned'].includes(o.status)){
-  const list=deliveryOrderRepChoices.filter(x=>x.branch===o.branch).map(x=>({...x,km:x.loc&&coords?distanceKm(+o.latitude,+o.longitude,+x.loc.latitude,+x.loc.longitude):null})).sort((a,b)=>a.km==null?(b.km==null?0:1):b.km==null?-1:a.km-b.km);
-  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+((isAdmin||isOperationsManager||isBranchManager)?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع ذكي</button>':'')+((isAdmin||isOperationsManager)?'<button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button>':'')+'</div>';
+  const list=deliveryOrderRepChoices.filter(x=>x.branch===o.branch).map(x=>({...x,km:x.loc&&coords?distanceKm(+o.latitude,+o.longitude,+x.loc.latitude,+x.loc.longitude):null,locFresh:x.loc?.recorded_at&&(Date.now()-new Date(x.loc.recorded_at).getTime()<5*60000)})).sort((a,b)=>a.activeOrders-b.activeOrders||(a.km==null?(b.km==null?0:1):b.km==null?-1:a.km-b.km));
+  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+' · '+x.activeOrders+' طلب نشط'+(x.locFresh?' · موقع حديث':x.loc?' · موقع قديم':' · بدون موقع')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+((isAdmin||isOperationsManager||isBranchManager)?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع ذكي</button>':'')+((isAdmin||isOperationsManager)?'<button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button>':'')+'</div>';
  }
  const amount=Number(o.total_amount||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
  const collection=o.collection_status==='collected'?'تم التحصيل':o.collection_status==='not_applicable'?'مدفوع إلكترونيًا':'بانتظار التحصيل';
