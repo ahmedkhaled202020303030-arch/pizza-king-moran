@@ -3602,7 +3602,7 @@ async function enableDeliveryPushNotifications(){
  if(!btn)return;
  const notify=(text,error=false)=>{if(repMode){message.textContent=text;message.style.color=error?'#ff9b8f':'#9bd9ad';}else showMessage('deliveryOrdersMessage',text,error);};
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){notify('هذا الجهاز أو المتصفح لا يدعم إشعارات التطبيق.',true);return;}
- if(!currentUser||(!repMode&&!isAdmin&&!isBranchManager)){notify('لا توجد صلاحية لتفعيل الإشعارات لهذا الحساب.',true);return;}
+ if(repMode?!currentDeliveryRep:(!currentUser||(!isAdmin&&!isBranchManager))){notify('لا توجد صلاحية لتفعيل الإشعارات لهذا الحساب.',true);return;}
  btn.disabled=true;btn.textContent='جارٍ تفعيل الإشعارات...';
  try{
   const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('لم تسمح بإرسال الإشعارات. فعّلها من إعدادات المتصفح.');
