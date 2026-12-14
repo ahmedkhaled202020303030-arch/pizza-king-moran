@@ -2058,6 +2058,74 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 #deliveryDispatchView .calvon-rep-empty{text-align:center;padding:22px 8px;color:#aaa;font-size:13px}
 @media(max-width:380px){#deliveryDispatchView .calvon-rep-grid-v2{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 6px!important}#deliveryDispatchView .calvon-rep-avatar-wrap-v2{width:54px!important;height:54px!important;flex-basis:54px!important}}
 </style>
+
+<style id="calvon-dispatch-reference-layout-v1">
+/* Dispatch center — compact layout matched to the supplied CALVON reference */
+#deliveryDispatchView{padding:18px!important}
+#deliveryDispatchView>.report-heading{align-items:center;gap:14px;margin-bottom:14px}
+#deliveryDispatchView>.report-heading h2{font-size:20px;letter-spacing:.15px}
+#deliveryDispatchView .delivery-dispatch-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+#deliveryDispatchView .delivery-dispatch-toolbar button{width:auto;min-height:36px;margin:0;padding:8px 13px;font-size:11px}
+#deliveryDispatchView .dispatch-rep-status-panel{padding:13px 15px!important;margin:0 0 12px!important;border-radius:14px!important}
+#deliveryDispatchView .dispatch-rep-status-panel>.report-heading{align-items:center;flex-direction:row!important;justify-content:space-between;gap:10px;margin:0}
+#deliveryDispatchView .dispatch-rep-status-panel h3{font-size:14px!important}
+#deliveryDispatchView .dispatch-rep-status-panel .report-heading p{display:none}
+#deliveryDispatchView .delivery-rep-circle-legend{gap:8px;font-size:9px}
+#deliveryDispatchView #deliveryDispatchRepCircles{min-height:0!important;padding:10px 0 2px!important}
+#deliveryDispatchView .calvon-rep-grid-v2{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px 5px!important;align-items:start!important}
+#deliveryDispatchView .calvon-rep-tile-v2{gap:4px!important;padding:5px 2px!important;border:0!important;border-radius:10px!important;background:transparent!important}
+#deliveryDispatchView .calvon-rep-avatar-wrap-v2{width:58px!important;height:58px!important;flex-basis:58px!important;border-width:2px!important;box-shadow:0 0 0 3px rgba(215,181,103,.08),0 4px 10px #0008!important}
+#deliveryDispatchView .calvon-rep-tile-v2>strong{max-width:100%;font-size:10px!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#deliveryDispatchView .calvon-rep-tile-v2>small{font-size:9px!important;line-height:1.25!important}
+#deliveryDispatchView .delivery-orders-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 12px!important}
+#deliveryDispatchView .delivery-summary-card{min-width:0;padding:10px 11px!important;border-radius:10px!important;gap:3px!important}
+#deliveryDispatchView .delivery-summary-card small{font-size:10px!important;line-height:1.4!important}
+#deliveryDispatchView .delivery-summary-card strong{font-size:21px!important;line-height:1.2!important}
+#deliveryDispatchView .delivery-dispatch-updated{margin:0 0 8px!important;font-size:9px!important}
+#deliveryDispatchView .delivery-orders-toolbar{grid-template-columns:minmax(130px,.65fr) minmax(180px,1fr)!important;gap:8px!important;padding:9px!important;margin:9px 0!important}
+#deliveryDispatchView .delivery-filter-field label{font-size:10px!important;margin:0 0 3px!important}
+#deliveryDispatchView .delivery-filter-field input,#deliveryDispatchView .delivery-filter-field select{min-height:36px!important;padding:7px 9px!important;font-size:11px!important}
+#deliveryDispatchView .dispatch-kanban{display:grid!important;grid-template-columns:repeat(4,minmax(190px,1fr))!important;gap:9px!important;align-items:start!important;overflow-x:auto!important;padding:2px 1px 9px!important}
+#deliveryDispatchView .dispatch-lane{min-width:190px!important;padding:8px!important;border-radius:11px!important}
+#deliveryDispatchView .dispatch-lane-head{gap:6px!important;margin-bottom:7px!important;padding:3px 2px 7px!important}
+#deliveryDispatchView .dispatch-lane-head strong{font-size:11px!important}
+#deliveryDispatchView .dispatch-lane-head small{font-size:9px!important}
+#deliveryDispatchView .dispatch-lane-cards{gap:7px!important}
+#deliveryDispatchView .delivery-order-card{padding:10px!important;border-radius:10px!important}
+#deliveryDispatchView .delivery-card-top{gap:6px!important}
+#deliveryDispatchView .delivery-order-card h3{font-size:13px!important;margin:3px 0 0!important}
+#deliveryDispatchView .delivery-order-number{font-size:9px!important}
+#deliveryDispatchView .delivery-status{padding:4px 7px!important;font-size:9px!important}
+#deliveryDispatchView .delivery-order-total{margin:8px 0!important;padding:7px 9px!important}
+#deliveryDispatchView .delivery-order-total strong{font-size:15px!important}
+#deliveryDispatchView .delivery-card-details{gap:7px 9px!important}
+#deliveryDispatchView .delivery-card-details small{font-size:9px!important}
+#deliveryDispatchView .delivery-card-details strong,#deliveryDispatchView .delivery-card-details a{font-size:10px!important;line-height:1.45!important}
+#deliveryDispatchView .delivery-card-footer{gap:7px!important;margin-top:8px!important;padding-top:8px!important}
+#deliveryDispatchView .delivery-order-actions{gap:5px!important}
+#deliveryDispatchView .delivery-order-actions button{min-height:30px!important;padding:6px 8px!important;font-size:9px!important}
+@media(max-width:760px){
+ #deliveryDispatchView{padding:12px!important}
+ #deliveryDispatchView>.report-heading{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+ #deliveryDispatchView>.report-heading .delivery-dispatch-toolbar{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important}
+ #deliveryDispatchView>.report-heading .delivery-dispatch-toolbar button{width:100%!important;padding:8px 6px!important;font-size:10px!important}
+ #deliveryDispatchView .dispatch-rep-status-panel>.report-heading{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
+ #deliveryDispatchView .calvon-rep-grid-v2{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 4px!important}
+ #deliveryDispatchView .calvon-rep-avatar-wrap-v2{width:48px!important;height:48px!important;flex-basis:48px!important}
+ #deliveryDispatchView .delivery-orders-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #deliveryDispatchView .delivery-summary-card{padding:9px!important}
+ #deliveryDispatchView .delivery-summary-card strong{font-size:19px!important}
+ #deliveryDispatchView .delivery-orders-toolbar{grid-template-columns:1fr!important}
+ #deliveryDispatchView .dispatch-kanban{grid-template-columns:repeat(4,minmax(215px,78vw))!important;gap:8px!important;scroll-snap-type:x proximity}
+ #deliveryDispatchView .dispatch-lane{min-width:0!important;scroll-snap-align:start}
+}
+@media(max-width:380px){
+ #deliveryDispatchView .calvon-rep-grid-v2{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #deliveryDispatchView .calvon-rep-avatar-wrap-v2{width:46px!important;height:46px!important;flex-basis:46px!important}
+ #deliveryDispatchView .dispatch-kanban{grid-template-columns:repeat(4,minmax(230px,84vw))!important}
+}
+</style>
+
 </head>
 <body>
 
