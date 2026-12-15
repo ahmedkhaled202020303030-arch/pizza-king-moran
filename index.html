@@ -2200,61 +2200,102 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 @media(prefers-reduced-motion:reduce){#loginPanel,#loginPanel:after,#loginPanel:before{animation:none!important;transition:none!important}}
 </style>
 <style id="calvon-diagonal-auth-final">
-/* CALVON OPERATIONS — genuine clipped diagonal welcome panel, reverses for every role */
+/* CALVON OPERATIONS — complete premium split-screen identity and role login */
 #loginPanel{
- position:relative!important;isolation:isolate;overflow:hidden!important;
- width:min(1120px,calc(100vw - 36px))!important;max-width:1120px!important;
- min-height:570px;padding:48px 54% 42px 48px!important;margin:clamp(20px,5vh,56px) auto!important;
- border:1px solid #b18a4b!important;border-radius:26px!important;
- background:linear-gradient(145deg,#191a1d,#090a0c 75%)!important;
- box-shadow:0 32px 90px #000d,0 0 44px #d7ad6220,inset 0 1px #ffffff12!important;
- transition:padding .78s cubic-bezier(.65,0,.25,1),box-shadow .4s!important;
+ --auth-gold:#e4bd70;position:relative!important;isolation:isolate;overflow:hidden!important;
+ display:flex;flex-direction:column;justify-content:center;
+ width:min(1160px,calc(100vw - 56px))!important;max-width:1160px!important;
+ min-height:620px;padding:54px 54% 48px 58px!important;margin:clamp(18px,4vh,44px) auto!important;
+ border:1px solid #8d704b!important;border-radius:30px!important;
+ background:linear-gradient(145deg,#17191c 0%,#0a0b0d 72%,#08090a)!important;
+ box-shadow:0 34px 100px #000d,0 0 55px #d7ad6220,inset 0 1px #ffffff12!important;
+ transition:padding .48s cubic-bezier(.22,.75,.25,1),box-shadow .35s!important;
 }
 #loginPanel:after{
- content:"WELCOME TO\A CALVON\A\A منظومة واحدة لإدارة وتشغيل أعمالك";
+ content:"CALVON\A OPERATIONS\A\A إدارة احترافية. تشغيل أسرع.\A كل الفروع تحت السيطرة.";
  white-space:pre-line;position:absolute;z-index:0;inset:0 0 0 48%;
- display:flex;align-items:center;justify-content:center;text-align:center;padding:42px 28px 42px 64px;
- color:#f5e6c6;font-size:clamp(22px,2.5vw,34px);line-height:1.9;font-weight:800;letter-spacing:.8px;
- background:radial-gradient(ellipse at 70% 22%,#f4d18b55,transparent 36%),radial-gradient(ellipse at 35% 78%,#a8a39a30,transparent 45%),linear-gradient(135deg,#51402a,#241f19 48%,#111214);
- clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);
- box-shadow:inset 0 0 70px #e6bd7130;
- transition:inset .78s cubic-bezier(.65,0,.25,1),clip-path .78s cubic-bezier(.65,0,.25,1),background .4s;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ padding:260px 38px 42px;color:#f4e5c6;font-size:clamp(21px,2.2vw,32px);
+ line-height:1.85;font-weight:800;letter-spacing:1.2px;
+ background:
+  url("/icons/calvon-cv-mark.svg") center 19% / 116px auto no-repeat,
+  radial-gradient(ellipse at 70% 22%,#e6bd7140,transparent 38%),
+  radial-gradient(ellipse at 28% 78%,#9da4ae2a,transparent 44%),
+  linear-gradient(145deg,#30291e 0%,#171513 48%,#0b0c0e 100%);
+ clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);
+ box-shadow:inset 0 0 90px #d9b46b18;
+ transition:inset .48s cubic-bezier(.22,.75,.25,1),clip-path .48s cubic-bezier(.22,.75,.25,1);
  pointer-events:none;
 }
 #loginPanel:before{
  content:"";display:block;position:absolute;z-index:2;top:0;bottom:0;left:48%;right:auto;width:2px;height:auto;margin:0;padding:0;
- background:linear-gradient(180deg,transparent,#f5d99a 18%,#b98b42 82%,transparent);
- filter:drop-shadow(0 0 8px #e6bd71);pointer-events:none;
- transition:left .78s cubic-bezier(.65,0,.25,1),top .78s,bottom .78s,width .78s,height .78s;
+ background:linear-gradient(180deg,transparent,#f6dfa9 18%,#b98b42 82%,transparent);
+ box-shadow:0 0 20px #e6bd7180;pointer-events:none;
+ transition:left .48s cubic-bezier(.22,.75,.25,1),top .48s,bottom .48s,width .48s,height .48s;
 }
 #loginPanel>*{position:relative;z-index:1}
-#loginPanel>h2,#loginPanel>.muted{text-align:right!important}
-#loginPanel .login-calvon-logo{display:block;margin:0 auto 12px;max-height:90px;object-fit:contain;filter:drop-shadow(0 8px 18px #d7b77a30)}
-#loginPanel .login-choices{grid-template-columns:1fr!important;margin-top:24px!important}
-#loginPanel .login-choice{min-height:52px!important}
-#loginPanel .login-fields{padding-top:8px}
-#loginPanel .login-fields h3{text-align:right!important}
-#loginPanel .login-fields input,#loginPanel .login-fields select{min-height:48px}
-#loginPanel .login-fields button{margin-top:12px}
-#loginPanel.auth-switching{padding-left:54%!important;padding-right:48px!important}
+#loginPanel .login-calvon-logo{display:none!important}
+#loginPanel>h2{font-size:clamp(25px,2.4vw,34px)!important;line-height:1.4;color:#f7ead1!important;margin:0 0 8px!important}
+#loginPanel>.muted{font-size:13px!important;color:#aaa69d!important;line-height:1.8;margin:0 0 22px!important}
+#loginPanel .login-choices{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;margin:20px 0!important}
+#loginPanel .login-choice{
+ min-height:62px!important;margin:0!important;border-radius:13px!important;
+ border:1px solid #5c4a2e!important;background:linear-gradient(145deg,#24211c,#121315)!important;
+ color:#f2dfbb!important;box-shadow:inset 0 1px #ffffff0b,0 8px 20px #0004!important;
+ transition:transform .16s,border-color .16s,background .16s!important;
+}
+#loginPanel .login-choice:hover{transform:translateY(-2px);border-color:#d2ad68!important;background:linear-gradient(145deg,#352b1c,#171719)!important}
+#loginPanel .login-choice.secondary,#loginPanel .login-choice.light{color:#f2dfbb!important;background:linear-gradient(145deg,#1e2022,#111214)!important}
+#loginPanel .login-fields{padding-top:8px!important}
+#loginPanel .login-fields h3{font-size:20px!important;color:#f2dfbb!important;margin:0 0 18px!important}
+#loginPanel .login-fields label{display:block;color:#d9c59f!important;font-size:12px!important;font-weight:700;margin:14px 0 8px!important}
+#loginPanel .login-fields input,#loginPanel .login-fields select{
+ min-height:54px!important;width:100%;border:1px solid #49443a!important;border-radius:13px!important;
+ background:linear-gradient(110deg,#17191c,#101113)!important;color:#f8f3e9!important;
+ padding:14px 16px!important;box-shadow:inset 0 1px #ffffff08!important;
+ transition:border-color .18s,box-shadow .18s!important;
+}
+#loginPanel .login-fields input:focus,#loginPanel .login-fields select:focus{border-color:#c7a363!important;box-shadow:0 0 0 3px #c7a36320!important;outline:none}
+#loginPanel .login-fields button{
+ min-height:52px!important;margin-top:12px!important;border-radius:13px!important;
+ background:linear-gradient(110deg,#9c7136,#e6c27b 48%,#b58a4b)!important;color:#17120a!important;
+ border:1px solid #f0d69c!important;box-shadow:0 10px 26px #b98b4238,inset 0 1px #fff8!important;
+}
+#loginPanel .login-fields button.login-back{background:transparent!important;color:#d9b66f!important;border:1px solid #80663f!important;box-shadow:none!important}
+#loginPanel.auth-switching{padding-left:54%!important;padding-right:58px!important}
 #loginPanel.auth-switching:after{
- inset:0 52% 0 0;clip-path:polygon(0 0,83% 0,100% 100%,0 100%);
- content:"SECURE ACCESS\A مرحباً بعودتك إلى CALVON\A\A يتم التحقق من بيانات الدخول بأمان";
- padding:42px 64px 42px 28px;
- background:radial-gradient(ellipse at 28% 22%,#f4d18b55,transparent 36%),radial-gradient(ellipse at 72% 78%,#a8a39a30,transparent 45%),linear-gradient(135deg,#51402a,#241f19 48%,#111214);
+ inset:0 52% 0 0;clip-path:polygon(0 0,85% 0,100% 100%,0 100%);
+ content:"CALVON\A OPERATIONS\A\A دخول آمن لكل أدوار المنظومة\A إدارة الفروع والمندوبين بسهولة.";
+ padding:260px 38px 42px;
+ background:
+  url("/icons/calvon-cv-mark.svg") center 19% / 116px auto no-repeat,
+  radial-gradient(ellipse at 28% 22%,#e6bd7140,transparent 38%),
+  radial-gradient(ellipse at 72% 78%,#9da4ae2a,transparent 44%),
+  linear-gradient(145deg,#30291e 0%,#171513 48%,#0b0c0e 100%);
 }
 #loginPanel.auth-switching:before{left:52%}
-@media(max-width:680px){
- #loginPanel{width:calc(100% - 20px)!important;max-width:none!important;min-height:0;padding:178px 18px 26px!important;margin:14px auto!important;border-radius:20px!important}
- #loginPanel:after{inset:0 0 auto 0;height:150px;padding:12px 22px 24px;clip-path:polygon(0 0,100% 0,100% 78%,0 100%);font-size:19px;line-height:1.45}
- #loginPanel:before{left:0;right:0;top:149px;bottom:auto;width:100%;height:2px}
- #loginPanel.auth-switching{padding:26px 18px 178px!important}
- #loginPanel.auth-switching:after{inset:auto 0 0 0;height:150px;padding:24px 22px 12px;clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
- #loginPanel.auth-switching:before{left:0;top:auto;bottom:149px;width:100%;height:2px}
- #loginPanel>h2,#loginPanel>.muted,#loginPanel .login-fields h3{text-align:center!important}
- #loginPanel .login-calvon-logo{max-height:72px}
+@media(max-width:760px){
+ #loginPanel{width:calc(100% - 20px)!important;max-width:520px!important;min-height:0!important;padding:190px 20px 25px!important;margin:14px auto!important;border-radius:22px!important}
+ #loginPanel:after{
+  inset:0 0 auto 0;height:164px;padding:98px 20px 12px;
+  clip-path:polygon(0 0,100% 0,100% 82%,0 100%);font-size:17px;line-height:1.4;
+  background-position:center 13px,center,center,center;background-size:58px auto,auto,auto,auto;
+ }
+ #loginPanel:before{left:0;right:0;top:163px;bottom:auto;width:100%;height:2px}
+ #loginPanel>h2{font-size:23px!important}
+ #loginPanel>.muted{margin-bottom:16px!important}
+ #loginPanel .login-choices{grid-template-columns:1fr 1fr!important;gap:9px!important}
+ #loginPanel .login-choice{min-height:54px!important;font-size:12px!important;padding:10px 8px!important}
+ #loginPanel.auth-switching{padding:24px 20px 190px!important}
+ #loginPanel.auth-switching:after{
+  inset:auto 0 0 0;height:164px;padding:12px 20px 98px;
+  clip-path:polygon(0 18%,100% 0,100% 100%,0 100%);
+  background-position:center calc(100% - 14px),center,center,center;
+ }
+ #loginPanel.auth-switching:before{left:0;top:auto;bottom:163px;width:100%;height:2px}
 }
-@media(prefers-reduced-motion:reduce){#loginPanel,#loginPanel:after,#loginPanel:before{transition:none!important}}
+@media(max-width:380px){#loginPanel .login-choices{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){#loginPanel,#loginPanel:before,#loginPanel:after,#loginPanel .login-choice{transition:none!important}}
 </style>
 </head>
 <body>
