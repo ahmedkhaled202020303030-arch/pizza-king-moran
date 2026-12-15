@@ -2126,7 +2126,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 </style>
 
 <style id="calvon-auth-split-motion">
-/* CALVON OPERATIONS — diagonal split panel reverses only for real registration screens */
+/* CALVON OPERATIONS — the diagonal gold divider reverses for EVERY selected login identity, not registration only. */
 #loginPanel{
  position:relative!important;isolation:isolate;overflow:hidden!important;
  width:min(1000px,calc(100% - 32px))!important;max-width:1000px!important;
@@ -2158,10 +2158,10 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
  transition:left .8s cubic-bezier(.65,0,.25,1);
 }
 /* Login and role selection stay on the left; registration moves to the opposite side */
-#loginPanel:has(#managerRegisterFields:not(.hidden)){
+#loginPanel:has(.login-fields:not(.hidden)){
  padding-left:53%!important;padding-right:42px!important;
 }
-#loginPanel:has(#managerRegisterFields:not(.hidden)):after{
+#loginPanel:has(.login-fields:not(.hidden)):after{
  left:0;right:52%;clip-path:polygon(0 0,76% 0,100% 100%,0 100%);
  content:"CREATE YOUR ACCOUNT\A انضم إلى CALVON\A\A ابدأ إدارة أعمالك بثقة";
  background:
@@ -2169,7 +2169,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
   radial-gradient(ellipse at 70% 78%,#a8a39a26,transparent 42%),
   linear-gradient(135deg,#51402a 0%,#241f19 46%,#111214 100%);
 }
-#loginPanel:has(#managerRegisterFields:not(.hidden)):before{left:48%}
+#loginPanel:has(.login-fields:not(.hidden)):before{left:48%}
 #loginPanel>*{position:relative;z-index:1}
 #loginPanel>h2,#loginPanel>.muted{text-align:right!important}
 #loginPanel .login-calvon-logo{display:block;margin:0 auto 12px;max-height:90px;object-fit:contain;filter:drop-shadow(0 8px 18px #d7b77a30)}
@@ -2190,7 +2190,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
  #loginPanel{width:calc(100% - 20px)!important;min-height:0;padding:174px 18px 26px!important;border-radius:20px!important}
  #loginPanel:after{left:0!important;right:0!important;top:0;bottom:auto;height:145px;padding:14px 18px;clip-path:none!important;font-size:18px;line-height:1.55}
  #loginPanel:before{left:0!important;right:0;top:145px;bottom:auto;width:100%;height:1px}
- #loginPanel:has(#managerRegisterFields:not(.hidden)){padding:174px 18px 26px!important}
+ #loginPanel:has(.login-fields:not(.hidden)){padding:174px 18px 26px!important}
  #loginPanel>h2,#loginPanel>.muted,#loginPanel .login-fields h3{text-align:center!important}
  #loginPanel .login-calvon-logo{max-height:72px}
 }
