@@ -2297,6 +2297,35 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 @media(max-width:380px){#loginPanel .login-choices{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){#loginPanel,#loginPanel:before,#loginPanel:after,#loginPanel .login-choice{transition:none!important}}
 </style>
+<style id="calvon-login-layout-repair">
+
+/* CALVON OPERATIONS login repair: remove overlapping split panels and normalize all roles */
+#loginPanel{position:relative!important;isolation:isolate!important;display:block!important;box-sizing:border-box!important;width:min(480px,calc(100% - 28px))!important;max-width:480px!important;min-width:0!important;min-height:0!important;height:auto!important;margin:clamp(18px,5vh,48px) auto!important;padding:28px 27px 25px!important;overflow:visible!important;border:1px solid #8d704b!important;border-radius:22px!important;background:linear-gradient(150deg,#1c1c1e 0%,#111215 58%,#0c0d0f 100%)!important;box-shadow:0 24px 75px #000c,0 0 38px #c9a87518,inset 0 1px #ffffff12!important;animation:none!important;transition:box-shadow .2s!important}
+#loginPanel:before,#loginPanel:after{display:none!important;content:none!important}
+#loginPanel>*{position:relative!important;z-index:auto!important;box-sizing:border-box!important;max-width:100%!important;min-width:0!important}
+#loginPanel>h2{text-align:center!important;font-size:23px!important;line-height:1.45!important;margin:0 0 5px!important;overflow-wrap:anywhere!important}
+#loginPanel>.muted{text-align:center!important;font-size:12px!important;line-height:1.8!important;margin:0 0 16px!important}
+#loginPanel .login-calvon-logo{display:block!important;width:auto!important;max-width:112px!important;height:auto!important;max-height:82px!important;object-fit:contain!important;margin:0 auto 14px!important}
+#loginPanel .login-calvon-logo.admin-login-logo{max-width:90px!important;max-height:66px!important;margin:0 auto 10px!important}
+#loginPanel .login-choices{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;width:100%!important;margin:16px 0 0!important}
+#loginPanel .login-choice{display:block!important;width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:10px 14px!important;border-radius:12px!important;font-size:13px!important;line-height:1.5!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#loginPanel .login-fields{width:100%!important;min-width:0!important;padding-top:5px!important}
+#loginPanel .login-fields h3{text-align:center!important;font-size:18px!important;line-height:1.5!important;margin:0 0 14px!important;overflow-wrap:anywhere!important}
+#loginPanel .login-fields label{display:block!important;width:100%!important;margin:12px 0 6px!important;font-size:12px!important}
+#loginPanel .login-fields input,#loginPanel .login-fields select{display:block!important;width:100%!important;min-width:0!important;min-height:47px!important;padding:10px 12px!important;font-size:14px!important;box-sizing:border-box!important}
+#loginPanel .login-fields button{display:block!important;width:100%!important;min-height:46px!important;margin:10px 0 0!important;padding:10px 12px!important;white-space:normal!important;line-height:1.5!important}
+#loginPanel .login-fields p{font-size:11px!important;line-height:1.8!important;overflow-wrap:anywhere!important}
+#loginPanel .login-fields .login-back{margin-top:8px!important}
+#loginPanel #loginMsg{width:100%!important;overflow-wrap:anywhere!important}
+@media(max-width:560px){
+ #loginPanel{width:calc(100% - 24px)!important;max-width:440px!important;margin:16px auto!important;padding:22px 18px 20px!important;border-radius:19px!important}
+ #loginPanel>h2{font-size:20px!important}
+ #loginPanel .login-calvon-logo{max-width:94px!important;max-height:68px!important;margin-bottom:11px!important}
+ #loginPanel .login-choice{min-height:46px!important;font-size:12px!important;padding:9px 10px!important}
+ #loginPanel .login-fields h3{font-size:17px!important}
+}
+
+</style>
 </head>
 <body>
 
