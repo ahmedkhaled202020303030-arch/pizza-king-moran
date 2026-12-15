@@ -2471,10 +2471,24 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 <div id="legacyLoginMsg" class="msg hidden"></div>
 
 <div id="loginChoices" class="login-choices">
-  <button type="button" class="login-choice" data-login-choice="adminLoginFields">دخول المدير الرئيسي</button>
-  <button type="button" class="login-choice secondary" data-login-choice="operationsLoginFields">دخول مدير التشغيل</button>
-  <button type="button" class="login-choice light" data-login-choice="managerLoginFields">تسجيل دخول مشرف</button>
-  <button type="button" class="login-choice secondary" data-login-choice="deliveryRepLoginFields">دخول مندوب المطاعم</button>
+  <button type="button" class="login-choice" id="openUnifiedLogin">تسجيل الدخول</button>
+  <button type="button" class="login-choice secondary" id="openAccountTypes">إنشاء حساب</button>
+</div>
+<div id="accountTypeChoices" class="login-fields hidden">
+  <h3>اختر نوع الحساب</h3>
+  <button type="button" class="login-choice" id="chooseSupervisorAccount">مشرف</button>
+  <button type="button" class="login-choice secondary" id="choosePlaceManagerAccount">مدير مكان</button>
+  <button type="button" class="login-choice light" id="chooseDeliveryRepAccount">مندوب توصيل</button>
+  <button type="button" class="light login-back">رجوع</button>
+</div>
+<div id="unifiedLoginFields" class="login-fields hidden">
+  <h3>تسجيل الدخول إلى CALVON</h3>
+  <label for="unifiedIdentifier">اسم المستخدم أو البريد الإلكتروني أو كود الدخول</label>
+  <input id="unifiedIdentifier" type="text" autocomplete="username" placeholder="اكتب بيانات الدخول">
+  <label for="unifiedPassword">كلمة المرور</label>
+  <input id="unifiedPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+  <button id="unifiedLogin" type="button">تسجيل الدخول</button>
+  <button type="button" class="light login-back">رجوع</button>
 </div>
 
 <div id="adminLoginFields" class="login-fields hidden">
@@ -2524,13 +2538,17 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 </div>
 
 <div id="managerRegisterFields" class="login-fields hidden">
-  <h3>طلب إنشاء حساب مدير فرع</h3>
+  <h3 id="managerRegisterTitle">طلب إنشاء حساب</h3>
+  <input id="managerRequestType" type="hidden" value="place_manager">
   <label for="managerRequestName">الاسم بالكامل</label>
   <input id="managerRequestName" type="text" maxlength="100" autocomplete="name" placeholder="اسم مدير الفرع">
   <label for="managerRequestPhone">رقم الهاتف</label>
   <input id="managerRequestPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="رقم الهاتف">
-  <label for="managerRequestBranch">الفرع المطلوب</label>
+  <div id="managerRequestBranchWrap">
+  <label for="managerRequestBranch">المكان / الفرع المسؤول عنه</label>
   <select id="managerRequestBranch"><option value="">اختر الفرع</option></select>
+</div>
+<p id="supervisorRequestNote" class="muted hidden">سيتم تحديد الفروع التابعة لك بواسطة المدير الرئيسي عند مراجعة الطلب.</p>
   <label for="managerRequestUsername">اسم المستخدم</label>
   <input id="managerRequestUsername" type="text" maxlength="40" autocomplete="username" placeholder="3 أحرف على الأقل - إنجليزي وأرقام">
   <label for="managerRequestPassword">كلمة المرور</label>
@@ -3101,27 +3119,37 @@ async function callBranchManagerAccounts(payload, requireAdmin=false){
  return result;
 }
 
+function openAccountRegistration(type){
+ $('managerRequestType').value=type;
+ const supervisor=type==='supervisor';
+ $('managerRegisterTitle').textContent=supervisor?'طلب إنشاء حساب مشرف':'طلب إنشاء حساب مدير مكان';
+ $('managerRequestBranchWrap').classList.toggle('hidden',supervisor);
+ $('supervisorRequestNote').classList.toggle('hidden',!supervisor);
+ $('managerRequestBranch').required=!supervisor;
+ $('managerRequestBranch').value='';
+ showLoginChoice('managerRegisterFields');
+}
+
 async function submitBranchManagerRequest(){
  hideMessage('loginMsg');
  const full_name=$('managerRequestName').value.trim();
  const phone=$('managerRequestPhone').value.trim();
- const branch=$('managerRequestBranch').value;
+ const account_type=$('managerRequestType').value==='supervisor'?'supervisor':'place_manager';
+ const branch=account_type==='place_manager' ? $('managerRequestBranch').value : '';
  const username=$('managerRequestUsername').value.trim().toLowerCase();
  const password=$('managerRequestPassword').value;
- if(full_name.length<3||!phone||!branch||!/^[a-z0-9._-]{3,40}$/.test(username)||password.length!==6 || !/^[0-9]{6}$/.test(password)){
-  showMessage('loginMsg','راجع البيانات: الاسم ورقم الهاتف والفرع مطلوبون، واسم المستخدم 3 أحرف على الأقل، وكلمة المرور 6 أرقام بالضبط.',true);return;
+ if(full_name.length<3||phone.length<5||(account_type==='place_manager'&&!branch)||!/^[a-z0-9._-]{3,40}$/.test(username)||password.length!==6||!/^[0-9]{6}$/.test(password)){
+  showMessage('loginMsg','راجع الاسم ورقم الهاتف واسم المستخدم وكلمة المرور، واختر الفرع لمدير المكان.',true);return;
  }
  const button=$('submitManagerRequest');button.disabled=true;button.textContent='جارٍ إرسال الطلب...';
  try{
-  await callBranchManagerAccounts({action:'register',full_name,phone,branch,username,password});
+  await callBranchManagerAccounts({action:'register',account_type,full_name,phone,branch,username,password});
   $('managerRequestPassword').value='';
-  document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.add('hidden'));
-  $('loginChoices').classList.remove('hidden');
-  showMessage('loginMsg','تم إرسال طلبك بنجاح. انتظر موافقة المدير الرئيسي وتفعيل حسابك.',false);
+  returnToLoginChoices();
+  showMessage('loginMsg','تم إرسال طلبك بنجاح. الحساب لن يتفعّل إلا بعد مراجعة المدير الرئيسي وتحديد الصلاحيات.',false);
  }catch(error){showMessage('loginMsg',error.message||'تعذر إرسال الطلب.',true);}
  finally{button.disabled=false;button.textContent='إرسال طلب التسجيل';}
 }
-
 function renderManagerRequests(items){
  const host=$('managerRequestsList');
  if(!items?.length){host.innerHTML='<p class="muted">لا توجد طلبات معلقة حالياً.</p>';return;}
@@ -4556,6 +4584,15 @@ function returnToLoginChoices() {
 document.querySelectorAll('[data-login-choice]').forEach(button=>button.addEventListener('click',()=>showLoginChoice(button.dataset.loginChoice)));
 document.querySelectorAll('.login-back').forEach(button=>button.addEventListener('click',returnToLoginChoices));
 $('openManagerRegister').addEventListener('click',()=>showLoginChoice('managerRegisterFields'));
+$('openUnifiedLogin').addEventListener('click',()=>showLoginChoice('unifiedLoginFields'));
+$('openAccountTypes').addEventListener('click',()=>showLoginChoice('accountTypeChoices'));
+$('chooseSupervisorAccount').addEventListener('click',()=>openAccountRegistration('supervisor'));
+$('choosePlaceManagerAccount').addEventListener('click',()=>openAccountRegistration('place_manager'));
+$('chooseDeliveryRepAccount').addEventListener('click',()=>{
+  $('deliveryRepRegisterMessage').textContent='';
+  ['deliveryRepRegisterName','deliveryRepRegisterPhone','deliveryRepRegisterNationalId','deliveryRepRegisterUsername','deliveryRepRegisterPassword','deliveryRepRegisterFront','deliveryRepRegisterBack'].forEach(id=>$(id).value='');
+  $('deliveryRepRegisterDialog').showModal();
+});
 document.querySelectorAll('.manager-register-back').forEach(button=>button.addEventListener('click',()=>showLoginChoice('managerLoginFields')));
 
 $('adminLogin').addEventListener('click',loginAdmin);
