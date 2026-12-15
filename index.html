@@ -2456,10 +2456,10 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
    <p class="calvon-auth-subtitle">استخدم حسابك للدخول إلى منظومة CALVON</p>
    <div id="loginMsg" class="msg hidden"></div>
    <label class="calvon-auth-label" for="unifiedIdentifier">البريد الإلكتروني أو اسم المستخدم أو كود الدخول</label>
-   <input id="unifiedIdentifier" type="text" autocomplete="username" placeholder="اكتب البريد أو اسم المستخدم">
+   <input id="entryIdentifier" type="text" autocomplete="username" placeholder="اكتب البريد أو اسم المستخدم">
    <label class="calvon-auth-label" for="unifiedPassword">كلمة المرور</label>
-   <input id="unifiedPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-   <button id="unifiedLogin" type="button">تسجيل الدخول</button>
+   <input id="entryPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+   <button id="entryUnifiedLogin" type="button">تسجيل الدخول</button>
    <p class="calvon-auth-hint">يتم تحديد صلاحياتك تلقائياً حسب الحساب.</p>
   </div>
   <aside class="calvon-auth-welcome"><div class="calvon-welcome-copy"><span>WELCOME BACK</span><h3>مرحباً بعودتك</h3><p>كل عملياتك وإدارتك في مكان واحد. نتمنى لك يوماً ناجحاً.</p></div></aside>
@@ -2484,9 +2484,9 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 <div id="unifiedLoginFields" class="login-fields hidden">
   <h3>تسجيل الدخول إلى CALVON</h3>
   <label for="unifiedIdentifier">اسم المستخدم أو البريد الإلكتروني أو كود الدخول</label>
-  <input id="unifiedIdentifier" type="text" autocomplete="username" placeholder="اكتب بيانات الدخول">
+  <input id="entryIdentifier" type="text" autocomplete="username" placeholder="اكتب بيانات الدخول">
   <label for="unifiedPassword">كلمة المرور</label>
-  <input id="unifiedPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+  <input id="entryPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
   <button id="unifiedLogin" type="button">تسجيل الدخول</button>
   <button type="button" class="light login-back">رجوع</button>
 </div>
@@ -4585,6 +4585,13 @@ document.querySelectorAll('[data-login-choice]').forEach(button=>button.addEvent
 document.querySelectorAll('.login-back').forEach(button=>button.addEventListener('click',returnToLoginChoices));
 $('openManagerRegister').addEventListener('click',()=>showLoginChoice('managerRegisterFields'));
 $('openUnifiedLogin').addEventListener('click',()=>showLoginChoice('unifiedLoginFields'));
+$('entryUnifiedLogin').addEventListener('click',()=>{
+  $('unifiedIdentifier').value=$('entryIdentifier').value;
+  $('unifiedPassword').value=$('entryPassword').value;
+  unifiedLogin();
+});
+$('entryIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')$('entryUnifiedLogin').click();});
+$('entryPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('entryUnifiedLogin').click();});
 $('openAccountTypes').addEventListener('click',()=>showLoginChoice('accountTypeChoices'));
 $('chooseSupervisorAccount').addEventListener('click',()=>openAccountRegistration('supervisor'));
 $('choosePlaceManagerAccount').addEventListener('click',()=>openAccountRegistration('place_manager'));
