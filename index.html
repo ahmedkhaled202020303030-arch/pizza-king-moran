@@ -2984,14 +2984,29 @@ async function loginAdmin() {
   const password = $('password').value;
   if (!email || !password) { showMessage('loginMsg','اكتب البريد الإلكتروني وكلمة المرور.',true); return; }
   const button=$('adminLogin');if(button){button.disabled=true;button.textContent='جارٍ التحقق من الحساب...';}
+  let operationsAuthenticated=false;
   try{
     const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error)throw error;
+    if(!data?.user?.id)throw new Error('تم الاتصال بالخادم لكن لم يتم استلام بيانات الحساب.');
     const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('user_id',data.user.id).maybeSingle();
     if(profileError)throw profileError;
     if(!profile||profile.role!=='admin')throw new Error('الحساب ليس لديه صلاحية المدير الرئيسي في OPERATIONS.');
-    // لا نوقف دخول المدير إلى OPERATIONS بسبب اختلاف/تعطل جلسة BUSINESS.
-    await showApp(data.user,true);
+    operationsAuthenticated=true;
+    currentUser=data.user;isAdmin=true;isOperationsManager=false;isBranchManager=false;currentManagerProfile=null;
+    // افتح التطبيق فور ثبوت صلاحية المدير، ولا تجعل أي تهيئة لاحقة تعيد المستخدم لشاشة الدخول.
+    $('loginPanel').classList.add('hidden');
+    $('loginPanel').classList.remove('auth-switching');
+    $('appPanel').classList.remove('hidden');
+    try{
+      await showApp(data.user,true);
+    }catch(uiError){
+      console.error('CALVON dashboard initialization failed:',uiError);
+      $('loginPanel').classList.add('hidden');
+      $('appPanel').classList.remove('hidden');
+      showMessage('loginMsg','تم التحقق من حساب المدير، لكن تعذر تحميل بعض عناصر لوحة التشغيل. أعد تحميل الصفحة. التفاصيل: '+(uiError?.message||'خطأ واجهة غير معروف'),true);
+    }
+    // تهيئة جلسة BUSINESS مستقلة في الخلفية ولا تؤثر على دخول OPERATIONS.
     void (async()=>{
       const {data:businessData,error:businessError}=await businessAuth.auth.signInWithPassword({email,password});
       if(businessError)throw businessError;
@@ -3000,8 +3015,12 @@ async function loginAdmin() {
       if(businessProfile?.role!=='admin')throw new Error('حساب BUSINESS لا يحمل صلاحية المدير الرئيسي.');
     })().catch(error=>console.warn('تعذر تهيئة جلسة CALVON BUSINESS بشكل مستقل:',error));
   }catch(error){
-    await db.auth.signOut();
-    showMessage('loginMsg','تعذر تسجيل الدخول إلى OPERATIONS: '+(error.message||'خطأ غير معروف'),true);
+    console.error('CALVON admin login failed:',error);
+    if(!operationsAuthenticated)await db.auth.signOut();
+    const message='تعذر تسجيل الدخول إلى OPERATIONS: '+(error?.message||'خطأ غير معروف');
+    showMessage('loginMsg',message,true);
+    const box=$('loginMsg');
+    if(box){box.style.display='block';box.style.visibility='visible';box.textContent=message;}
   }finally{if(button){button.disabled=false;button.textContent='تسجيل الدخول';}}
 }
 
