@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calvon-operations-shell-v9';
+const CACHE_NAME = 'calvon-operations-shell-v10';
 const APP_SHELL = [
   '/',
   '/?app=delivery',
