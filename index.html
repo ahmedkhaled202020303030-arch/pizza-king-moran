@@ -2926,18 +2926,27 @@ let deliveryOrdersRealtimeChannel=null,deliveryOrdersRealtimeTimer=null;
 let deliveryTripsBoardView=false;
 
 function showMessage(id, text, error=false) {
-  const el = $(id);
-  el.textContent = text;
-  el.classList.remove('hidden');
-  el.style.background = error ? '#fde8e8' : '#e7f6ed';
-  el.style.color = error ? '#b42318' : '#176b3a';
-  el.style.borderColor = error ? '#e05252' : '#75c995';
-  el.style.borderWidth = '1px';
-  el.style.borderStyle = 'solid';
+  const targets = [$(id)];
+  // Legacy role-selection login is now visible; mirror auth errors there,
+  // because the unified login panel is intentionally hidden.
+  if(id === 'loginMsg' && $('legacyLoginMsg')) targets.push($('legacyLoginMsg'));
+  targets.filter(Boolean).forEach(el => {
+    el.textContent = text;
+    el.classList.remove('hidden');
+    el.style.background = error ? '#fde8e8' : '#e7f6ed';
+    el.style.color = error ? '#b42318' : '#176b3a';
+    el.style.borderColor = error ? '#e05252' : '#75c995';
+    el.style.borderWidth = '1px';
+    el.style.borderStyle = 'solid';
+    el.style.display = 'block';
+    el.style.visibility = 'visible';
+  });
 }
 
 function hideMessage(id) {
-  $(id).classList.add('hidden');
+  const targets = [$(id)];
+  if(id === 'loginMsg' && $('legacyLoginMsg')) targets.push($('legacyLoginMsg'));
+  targets.filter(Boolean).forEach(el => el.classList.add('hidden'));
 }
 
 function fillBranches() {
