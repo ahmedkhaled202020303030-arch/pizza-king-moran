@@ -2230,6 +2230,12 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
     <p><strong>الفرع:</strong> <span id="deliveryRepBranch">—</span></p>
     <p><strong>حالتك الحالية:</strong> <span id="deliveryRepStatusText">غير متاح</span></p>
     <p id="deliveryRepLocationMessage" class="muted">يبدأ التتبع تلقائياً عند الدخول، ويتوقف عند تسجيل الانصراف.</p>
+    <div class="panel" style="margin-top:12px;border:1px solid rgba(212,175,55,.35)">
+      <h3>بيانات الهوية الشخصية</h3>
+      <p class="muted">ارفع صورة البطاقة الأمامية والخلفية أو حدّثهما لإكمال ملفك لدى الإدارة.</p>
+      <button id="deliveryRepIdentityOpen" type="button" class="light">رفع / تحديث صور البطاقة</button>
+      <p id="deliveryRepIdentityStatus" class="muted" aria-live="polite"></p>
+    </div>
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <button id="deliveryRepAvailable" type="button">متاح</button>
       <button id="deliveryRepBusy" type="button" class="secondary">مشغول</button>
@@ -2257,6 +2263,19 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 <label for="deliveryRepRegisterUsername">اسم المستخدم</label><input id="deliveryRepRegisterUsername" maxlength="40" autocomplete="username" placeholder="إنجليزي وأرقام" style="direction:ltr">
 <label for="deliveryRepRegisterPassword">كلمة المرور</label><input id="deliveryRepRegisterPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل">
 <button id="deliveryRepRegisterSubmit" type="button">إنشاء الحساب وإرسال الطلب</button><button id="deliveryRepRegisterClose" type="button" class="light">إغلاق</button><p id="deliveryRepRegisterMessage" class="muted"></p>
+</div></dialog>
+<dialog id="deliveryRepIdentityDialog" class="report-dialog"><div class="report-dialog-card">
+  <h2>رفع صور البطاقة الشخصية</h2>
+  <p class="muted">البيانات تُرسل بشكل آمن إلى CALVON BUSINESS، ولا تظهر إلا للمسؤولين المخوّلين.</p>
+  <label for="deliveryRepIdentityNationalId">رقم البطاقة الشخصية</label>
+  <input id="deliveryRepIdentityNationalId" inputmode="numeric" maxlength="14" placeholder="14 رقمًا">
+  <label for="deliveryRepIdentityFront">صورة البطاقة - الوجه الأمامي</label>
+  <input id="deliveryRepIdentityFront" type="file" accept="image/jpeg,image/png,image/webp">
+  <label for="deliveryRepIdentityBack">صورة البطاقة - الوجه الخلفي</label>
+  <input id="deliveryRepIdentityBack" type="file" accept="image/jpeg,image/png,image/webp">
+  <button id="deliveryRepIdentitySubmit" type="button">إرسال بيانات البطاقة</button>
+  <button id="deliveryRepIdentityClose" type="button" class="light">إغلاق</button>
+  <p id="deliveryRepIdentityMessage" class="muted" aria-live="polite"></p>
 </div></dialog>
 <dialog id="deliveryRepCollectionDialog" class="report-dialog"><div class="report-dialog-card"><h2>تأكيد تسليم الطلب والتحصيل</h2><p class="muted">راجع المبلغ قبل إنهاء الطلب. لن يتم تسجيل التسليم إلا بعد التأكيد.</p><div class="delivery-summary-card"><small>إجمالي الطلب</small><strong id="deliveryRepCollectionExpected">0.00 ج.م</strong></div><label for="deliveryRepCollectionAmount">المبلغ النقدي الذي استلمته من العميل</label><input id="deliveryRepCollectionAmount" type="number" min="0" step="0.01" inputmode="decimal"><p id="deliveryRepCollectionDifference" class="muted">—</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="deliveryRepCollectionConfirm">تأكيد التحصيل والتسليم</button><button type="button" id="deliveryRepCollectionCancel" class="light">رجوع</button></div><p id="deliveryRepCollectionMessage" class="muted"></p></div></dialog>
 <dialog id="deliveryRepRecoveryDialog" class="report-dialog">
@@ -3238,6 +3257,29 @@ async function fileAsDataUrl(file){
  if(file.size>5*1024*1024)throw new Error('حجم كل صورة يجب ألا يتجاوز 5 ميجابايت.');
  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تعذر قراءة الصورة.'));reader.readAsDataURL(file);});
 }
+async function submitDeliveryRepIdentity(){
+ const national_id=$('deliveryRepIdentityNationalId').value.replace(/\\D/g,'');
+ if(!/^[0-9]{14}$/.test(national_id)){
+  $('deliveryRepIdentityMessage').textContent='رقم البطاقة يجب أن يتكون من 14 رقمًا.';return;
+ }
+ const button=$('deliveryRepIdentitySubmit');button.disabled=true;button.textContent='جارٍ رفع الصور...';
+ try{
+  const frontFile=$('deliveryRepIdentityFront').files[0],backFile=$('deliveryRepIdentityBack').files[0];
+  const [frontData,backData]=await Promise.all([fileAsDataUrl(frontFile),fileAsDataUrl(backFile)]);
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.');
+  const response=await fetch('https://mkcxwkpspirazwujlwul.supabase.co/functions/v1/delivery-rep-registration-codes',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_-W0kJyrPdLMOQW9HCrW1xQ_YKkW1FCY','Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({action:'update-identity-documents',national_id,front_base64:frontData,back_base64:backData,front_mime:frontFile.type,back_mime:backFile.type})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.error)throw new Error(result.error||'تعذر إرسال صور البطاقة.');
+  $('deliveryRepIdentityMessage').textContent=result.message||'تم إرسال بيانات البطاقة بنجاح.';
+  $('deliveryRepIdentityStatus').textContent='تم إرسال صور البطاقة إلى الإدارة.';
+  ['deliveryRepIdentityNationalId','deliveryRepIdentityFront','deliveryRepIdentityBack'].forEach(id=>$(id).value='');
+ }catch(error){$('deliveryRepIdentityMessage').textContent=error.message||'حدث خطأ أثناء رفع الصور.';}
+ finally{button.disabled=false;button.textContent='إرسال بيانات البطاقة';}
+}
 async function submitDeliveryRepRegistration(){
  const full_name=$('deliveryRepRegisterName').value.trim();
  const phone=$('deliveryRepRegisterPhone').value.trim();
@@ -4105,6 +4147,13 @@ $('deliveryRepRegisterBtn').addEventListener('click',()=>{
 });
 $('deliveryRepRegisterClose').addEventListener('click',()=>$('deliveryRepRegisterDialog').close());
 $('deliveryRepRegisterSubmit').addEventListener('click',submitDeliveryRepRegistration);
+$('deliveryRepIdentityOpen')?.addEventListener('click',()=>{
+ $('deliveryRepIdentityMessage').textContent='';
+ ['deliveryRepIdentityNationalId','deliveryRepIdentityFront','deliveryRepIdentityBack'].forEach(id=>$(id).value='');
+ $('deliveryRepIdentityDialog').showModal();
+});
+$('deliveryRepIdentityClose')?.addEventListener('click',()=>$('deliveryRepIdentityDialog').close());
+$('deliveryRepIdentitySubmit')?.addEventListener('click',submitDeliveryRepIdentity);
 $('deliveryRepForgotPassword').addEventListener('click',requestDeliveryRepPasswordReset);
 
 $('deliveryRepUpdatePassword').addEventListener('click',saveDeliveryRepNewPassword);
