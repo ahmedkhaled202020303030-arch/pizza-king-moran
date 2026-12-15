@@ -2471,7 +2471,36 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 }
 @media(max-width:340px){#tripsView #deliveryOrdersList.delivery-order-grid{grid-template-columns:1fr!important}}
 </style>
-</head>
+
+<style id="calvon-order-cards-final-override">
+#appPanel #tripsView #deliveryOrdersList.delivery-order-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-items:start!important}
+#appPanel #tripsView #deliveryOrdersList .delivery-order-card,#appPanel #tripsView .delivery-dispatch-lane-body .delivery-order-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;padding:6px!important;margin:0!important;border-radius:8px!important;gap:3px!important;overflow:hidden!important}
+#appPanel #tripsView .delivery-card-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;margin:0!important}
+#appPanel #tripsView .delivery-order-number{font-size:8px!important;line-height:1.1!important}
+#appPanel #tripsView .delivery-card-top h3{font-size:10px!important;line-height:1.2!important;margin:1px 0!important}
+#appPanel #tripsView .delivery-status{font-size:7px!important;line-height:1.1!important;padding:2px 4px!important}
+#appPanel #tripsView .delivery-order-progress{display:none!important}
+#appPanel #tripsView .delivery-order-total{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:2px 0!important;padding:3px 5px!important;border-radius:5px!important;gap:3px!important}
+#appPanel #tripsView .delivery-order-total>small{font-size:7px!important}
+#appPanel #tripsView .delivery-order-total strong{font-size:11px!important}
+#appPanel #tripsView .delivery-card-quick-meta{font-size:7px!important;line-height:1.1!important;gap:4px!important}
+#appPanel #tripsView .delivery-card-extra{display:none!important;margin:3px 0 0!important}
+#appPanel #tripsView .delivery-card-extra.is-open{display:block!important}
+#appPanel #tripsView .delivery-card-extra .delivery-card-details{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;margin:3px 0!important}
+#appPanel #tripsView .delivery-card-extra .delivery-card-details>div{min-width:0!important;gap:1px!important}
+#appPanel #tripsView .delivery-card-extra .delivery-card-details small{font-size:7px!important}
+#appPanel #tripsView .delivery-card-extra .delivery-card-details strong,#appPanel #tripsView .delivery-card-extra .delivery-card-details a{font-size:8px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+#appPanel #tripsView .delivery-card-footer{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;margin:3px 0 0!important;padding:3px 0 0!important;border-top:1px solid rgba(215,177,91,.12)!important}
+#appPanel #tripsView .delivery-card-footer>small{font-size:6px!important;line-height:1.1!important}
+#appPanel #tripsView .delivery-order-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:3px!important;margin:0!important}
+#appPanel #tripsView .delivery-order-actions button{flex:0 0 auto!important;min-height:21px!important;height:21px!important;padding:2px 5px!important;margin:0!important;border-radius:5px!important;font-size:7px!important;line-height:1!important;white-space:nowrap!important}
+#appPanel #tripsView .delivery-dispatch-lane-body{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;align-items:start!important}
+#appPanel #tripsView .delivery-assign-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;margin-top:5px!important}
+#appPanel #tripsView .delivery-assign-row select{grid-column:1/-1!important;min-width:0!important;font-size:9px!important;padding:5px!important}
+#appPanel #tripsView .delivery-assign-row button{min-height:22px!important;padding:3px 4px!important;font-size:7px!important}
+@media(max-width:900px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}}
+@media(max-width:360px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid,#appPanel #tripsView .delivery-dispatch-lane-body{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}#appPanel #tripsView .delivery-order-card{padding:5px!important}#appPanel #tripsView .delivery-order-actions button{padding:2px 3px!important;font-size:6px!important}}
+</style></head>
 <body>
 
 
@@ -3977,12 +4006,13 @@ function deliveryOrderCard(o,repView=false){
  if(repView){if(o.status==='assigned')actions='<button data-rep-order-action="accepted" data-order-id="'+o.id+'">قبول الطلب</button>';else if(o.status==='accepted')actions='<button data-rep-order-action="picked_up" data-order-id="'+o.id+'">تأكيد استلام الطلب</button>';else if(o.status==='picked_up')actions='<button data-rep-order-action="delivered" data-order-id="'+o.id+'">تأكيد التسليم والتحصيل</button>';}
  else if((isAdmin||isOperationsManager||isBranchManager)&&['new','assigned'].includes(o.status)){
   const list=deliveryOrderRepChoices.filter(x=>x.branch===o.branch).map(x=>({...x,km:x.loc&&coords?distanceKm(+o.latitude,+o.longitude,+x.loc.latitude,+x.loc.longitude):null,locFresh:x.loc?.recorded_at&&(Date.now()-new Date(x.loc.recorded_at).getTime()<5*60000)})).sort((a,b)=>a.activeOrders-b.activeOrders||(a.km==null?(b.km==null?0:1):b.km==null?-1:a.km-b.km));
-  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+' · '+x.activeOrders+' طلب نشط'+(x.locFresh?' · موقع حديث':x.loc?' · موقع قديم':' · بدون موقع')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+((isAdmin||isOperationsManager||isBranchManager)?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع ذكي</button>':'')+((isAdmin||isOperationsManager)?'<button class="danger" data-cancel-order="'+o.id+'">إلغاء الطلب</button>':'')+'</div>';
+  actions='<div class="delivery-assign-row"><select id="assignRep_'+o.id+'"><option value="">اختيار المندوب</option>'+list.map(x=>'<option value="'+x.user_id+'">'+escapeHTML(x.full_name)+' — '+(x.availability_status==='busy'?'مشغول':'متاح')+' · '+x.activeOrders+' طلب نشط'+(x.locFresh?' · موقع حديث':x.loc?' · موقع قديم':' · بدون موقع')+(x.km==null?'':' — '+x.km.toFixed(1)+' كم')+'</option>').join('')+'</select><button data-assign-order="'+o.id+'">إسناد للمندوب</button>'+((isAdmin||isOperationsManager||isBranchManager)?'<button data-auto-assign-order="'+o.id+'" class="delivery-auto-assign-btn">توزيع ذكي</button>':'')+'</div>';
  }
  const amount=Number(o.total_amount||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
  const collection=o.collection_status==='collected'?'تم التحصيل':o.collection_status==='not_applicable'?'مدفوع إلكترونيًا':'بانتظار التحصيل';
  const receiptAction=o.receipt_path?'<button type="button" class="light" data-show-order-receipt="'+escapeHTML(o.id)+'">عرض الريسيت</button>':'<small class="muted">لا توجد ريسيت مرفقة</small>';
  const printReceiptAction='<button type="button" class="light" data-print-order-receipt="'+escapeHTML(o.id)+'">طباعة 58 مم</button>';
+ const cancelAction=(isAdmin||isOperationsManager)&&!['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger" data-cancel-order="'+escapeHTML(o.id)+'">إلغاء</button>':'';
 
  const progressSteps=[{key:'new',label:'جديد'},{key:'assigned',label:'تم الإسناد'},{key:'accepted',label:'قبله المندوب'},{key:'picked_up',label:'استلمه من الفرع'},{key:'delivered',label:'تم التسليم'}];
  const progressIndex=progressSteps.findIndex(step=>step.key===o.status);
@@ -4001,7 +4031,7 @@ function deliveryOrderCard(o,repView=false){
  const timeline=timelinePoints.map((p,index)=>{const exists=p.at&&Number.isFinite(new Date(p.at).getTime()),next=timelinePoints.slice(index+1).find(n=>n.at&&Number.isFinite(new Date(n.at).getTime())),end=next?new Date(next.at).getTime():(o.status!=='delivered'&&o.status!=='cancelled'&&exists?Date.now():null),duration=exists&&end!=null?fmtElapsed(end-new Date(p.at).getTime()):'بانتظار المرحلة التالية';return '<div class="delivery-timeline-step '+(exists?'is-done':'')+'"><span class="delivery-timeline-dot"></span><div><strong>'+p.label+'</strong><small>'+(exists?new Date(p.at).toLocaleString('ar-EG'):'لم تبدأ بعد')+'</small></div><em>'+(exists?duration:'—')+'</em></div>';}).join('');
  const totalElapsed=validTimeline.length?fmtElapsed((new Date(o.delivered_at||((o.status==='cancelled')?o.updated_at:Date.now())).getTime())-new Date(o.created_at).getTime()):'—';
  const timelineBlock='<details class="delivery-order-timeline"><summary><span>السجل الزمني للطلب</span><b>المدة حتى الآن: '+totalElapsed+'</b></summary><div class="delivery-timeline-list">'+timeline+'</div></details>';
- return '<article class="delivery-order-card'+(isOverdue?' delivery-order-overdue':'')+'"><div class="delivery-card-top"><div><span class="delivery-order-number">طلب #'+escapeHTML(o.order_no||String(o.id).slice(0,8))+'</span><h3>'+escapeHTML(o.customer_name)+'</h3>'+(isOverdue?'<small class="delivery-overdue-flag">متأخر '+deliveryMinutes+' دقيقة · تجاوز 45 دقيقة</small>':isWaitingAcceptance?'<small class="delivery-acceptance-flag">لم يقبل المندوب الطلب منذ '+acceptanceMinutes+' دقيقة · يمكن إعادة الإسناد</small>':'')+'</div><span class="delivery-status '+statusClass+'">'+escapeHTML(deliveryStatusLabel(o.status))+'</span></div>'+progressBar+'<div class="delivery-order-total"><small>إجمالي الطلب</small><strong>'+amount+' <small>ج.م</small></strong></div><div class="delivery-card-quick-meta"><span>'+escapeHTML(o.branch)+'</span><span>'+escapeHTML(rep?.full_name||'بدون مندوب')+'</span></div><div class="delivery-card-extra"><div class="delivery-card-details"><div><small>رقم الهاتف</small><a href="tel:'+escapeHTML(o.customer_phone)+'">'+escapeHTML(o.customer_phone)+'</a></div><div><small>الفرع</small><strong>'+escapeHTML(o.branch)+'</strong></div><div class="wide"><small>عنوان التوصيل</small><strong>'+escapeHTML(o.delivery_address)+'</strong>'+(map?'<p>'+map+'</p>':'')+'</div><div class="wide"><small>الأصناف والكميات</small><strong>'+escapeHTML(o.items||'—')+'</strong></div><div><small>طريقة الدفع</small><strong>'+escapeHTML(deliveryPaymentLabel(o.payment_method))+'</strong></div><div><small>المندوب</small><strong>'+escapeHTML(rep?.full_name||'لم يتم التعيين')+'</strong></div><div class="wide"><small>حالة التحصيل</small><strong>'+collection+(o.collected_amount==null?'':' — '+Number(o.collected_amount).toLocaleString('ar-EG')+' ج.م')+'</strong></div>'+(o.notes?'<div class="wide"><small>ملاحظات للمندوب</small><strong>'+escapeHTML(o.notes)+'</strong></div>':'')+'</div>'+operationsEta+timelineBlock+'</div><div class="delivery-card-footer"><small>'+escapeHTML(new Date(o.created_at).toLocaleString('ar-EG'))+'</small><div class="delivery-order-actions"><button type="button" class="light" data-toggle-order-details>عرض تفاصيل الأوردر</button>'+receiptAction+printReceiptAction+'<button type="button" class="light" data-order-history="'+escapeHTML(o.id)+'">سجل الحركة</button>'+actions+'</div></div></article>';
+ return '<article class="delivery-order-card'+(isOverdue?' delivery-order-overdue':'')+'"><div class="delivery-card-top"><div><span class="delivery-order-number">طلب #'+escapeHTML(o.order_no||String(o.id).slice(0,8))+'</span><h3>'+escapeHTML(o.customer_name)+'</h3>'+(isOverdue?'<small class="delivery-overdue-flag">متأخر '+deliveryMinutes+' دقيقة · تجاوز 45 دقيقة</small>':isWaitingAcceptance?'<small class="delivery-acceptance-flag">لم يقبل المندوب الطلب منذ '+acceptanceMinutes+' دقيقة · يمكن إعادة الإسناد</small>':'')+'</div><span class="delivery-status '+statusClass+'">'+escapeHTML(deliveryStatusLabel(o.status))+'</span></div>'+progressBar+'<div class="delivery-order-total"><small>إجمالي الطلب</small><strong>'+amount+' <small>ج.م</small></strong></div><div class="delivery-card-quick-meta"><span>'+escapeHTML(o.branch)+'</span><span>'+escapeHTML(rep?.full_name||'بدون مندوب')+'</span></div><div class="delivery-card-extra"><div class="delivery-card-details"><div><small>رقم الهاتف</small><a href="tel:'+escapeHTML(o.customer_phone)+'">'+escapeHTML(o.customer_phone)+'</a></div><div><small>الفرع</small><strong>'+escapeHTML(o.branch)+'</strong></div><div class="wide"><small>عنوان التوصيل</small><strong>'+escapeHTML(o.delivery_address)+'</strong>'+(map?'<p>'+map+'</p>':'')+'</div><div class="wide"><small>الأصناف والكميات</small><strong>'+escapeHTML(o.items||'—')+'</strong></div><div><small>طريقة الدفع</small><strong>'+escapeHTML(deliveryPaymentLabel(o.payment_method))+'</strong></div><div><small>المندوب</small><strong>'+escapeHTML(rep?.full_name||'لم يتم التعيين')+'</strong></div><div class="wide"><small>حالة التحصيل</small><strong>'+collection+(o.collected_amount==null?'':' — '+Number(o.collected_amount).toLocaleString('ar-EG')+' ج.م')+'</strong></div>'+(o.notes?'<div class="wide"><small>ملاحظات للمندوب</small><strong>'+escapeHTML(o.notes)+'</strong></div>':'')+'</div>'+operationsEta+timelineBlock+receiptAction+printReceiptAction+'<button type="button" class="light" data-order-history="'+escapeHTML(o.id)+'">سجل الحركة</button>'+actions+'</div><div class="delivery-card-footer"><small>'+escapeHTML(new Date(o.created_at).toLocaleString('ar-EG'))+'</small><div class="delivery-order-actions"><button type="button" class="light" data-toggle-order-details>التفاصيل</button>'+cancelAction+'</div></div></article>';
 }
 async function openDeliveryOrderHistory(orderId){
  const order=deliveryOrderRows.find(x=>String(x.id)===String(orderId));
@@ -4364,20 +4394,22 @@ async function autoAssignDeliveryOrder(id){
 async function cancelDeliveryOrder(id){
  if((!isAdmin&&!isOperationsManager)||!confirm('هل تريد إلغاء هذا الطلب؟'))return;
  const button=[...document.querySelectorAll('[data-cancel-order]')].find(x=>String(x.dataset.cancelOrder)===String(id));
- const originalText=button?.textContent||'إلغاء الطلب';
- if(button){button.disabled=true;button.textContent='جارٍ الإلغاء...';}
+ const originalText=button?.textContent||'إلغاء';
+ if(button){button.disabled=true;button.textContent='جارٍ...';}
  try{
-  const q=await db.rpc('update_delivery_order_status',{p_order_id:id,p_status:'cancelled',p_collected_amount:null});
-  if(q.error)throw q.error;
-  const verify=await db.from('delivery_orders').select('id,status,updated_at').eq('id',id).single();
-  if(verify.error)throw verify.error;
-  if(verify.data?.status!=='cancelled')throw new Error('لم يؤكد النظام تغيير حالة الطلب إلى ملغي. حدّث الصفحة وحاول مرة أخرى.');
+  const result=await db.rpc('cancel_delivery_order',{p_order_id:id});
+  if(result.error)throw result.error;
+  const updated=result.data;
+  if(!updated||updated.status!=='cancelled')throw new Error('الخادم لم يؤكد إلغاء الطلب.');
   const local=deliveryOrderRows.find(x=>String(x.id)===String(id));
-  if(local)Object.assign(local,verify.data);
+  if(local)Object.assign(local,updated);
   $('deliveryOrdersStatusFilter').value='cancelled';
   renderDeliveryOrders();
-  showMessage('deliveryOrdersMessage','تم إلغاء الطلب #'+(local?.order_no||String(id).slice(0,8))+' بنجاح.',false);
- }catch(e){showMessage('deliveryOrdersMessage','تعذر إلغاء الطلب: '+(e.message||'خطأ غير معروف'),true);if(button){button.disabled=false;button.textContent=originalText;}}
+  showMessage('deliveryOrdersMessage','تم إلغاء الطلب '+(updated.order_no||'#'+String(id).slice(0,8))+' بنجاح.',false);
+ }catch(e){
+  showMessage('deliveryOrdersMessage','لم يتم إلغاء الطلب: '+(e.message||'تعذر الاتصال بالخادم'),true);
+  if(button){button.disabled=false;button.textContent=originalText;}
+ }
 }
 async function loadMyDeliveryCash(){if(!currentDeliveryRep)return;const summary=$('deliveryRepCashSummary'),history=$('deliveryRepCashHistory'),message=$('deliveryRepCashMessage'),button=$('deliveryRepSubmitCashBtn');try{const q=await db.from('delivery_orders').select('id,collected_amount,collection_status').eq('assigned_rep_user_id',currentDeliveryRep.user_id).eq('status','delivered').eq('payment_method','cash').in('collection_status',['collected','handed_over']);if(q.error)throw q.error;const rows=q.data||[],due=rows.filter(x=>x.collection_status==='collected'),pending=rows.filter(x=>x.collection_status==='handed_over'),dueTotal=due.reduce((n,x)=>n+(Number(x.collected_amount)||0),0),pendingTotal=pending.reduce((n,x)=>n+(Number(x.collected_amount)||0),0);summary.innerHTML='<div class="delivery-summary-card"><small>عهدة جاهزة للتسليم</small><strong>'+money(dueTotal)+'</strong><small>'+due.length+' طلب</small></div><div class="delivery-summary-card"><small>بانتظار اعتماد الإدارة</small><strong>'+money(pendingTotal)+'</strong><small>'+pending.length+' طلب</small></div>';button.disabled=!due.length;button.textContent=due.length?'تسجيل تسليم '+money(dueTotal):'لا توجد عهدة جديدة للتسليم';history.innerHTML=pending.length?'<p class="muted">عهدة بانتظار اعتماد الإدارة: '+money(pendingTotal)+' ج.م</p>':'<p class="muted">لا توجد مبالغ بانتظار اعتماد الإدارة.</p>';message.textContent='';}catch(e){summary.textContent='تعذر تحميل الخزنة: '+e.message;button.disabled=true;}}
 async function submitDeliveryRepCash(){if(!currentDeliveryRep)return;const b=$('deliveryRepSubmitCashBtn');b.disabled=true;b.textContent='جارٍ تسجيل التسليم...';try{const q=await db.rpc('submit_delivery_cash_handover');if(q.error)throw q.error;$('deliveryRepCashMessage').textContent='تم تسجيل العهدة وإرسالها للإدارة للاعتماد.';await loadMyDeliveryCash();}catch(e){$('deliveryRepCashMessage').textContent='تعذر تسجيل التسليم: '+e.message;b.disabled=false;}}
