@@ -4575,16 +4575,26 @@ async function unifiedLogin(){
 function showLoginChoice(panelId) {
   $('loginPanel').classList.remove('auth-switching');
   $('loginPanel').classList.toggle('register-mode',panelId==='managerRegisterFields');
-  document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.toggle('hidden',panel.id!==panelId));
+  // Switch screens, don't append the selected form under the landing buttons.
   $('loginChoices').classList.add('hidden');
+  $('loginChoices').style.setProperty('display','none','important');
+  document.querySelectorAll('.login-fields').forEach(panel=>{
+    const active=panel.id===panelId;
+    panel.classList.toggle('hidden',!active);
+    panel.style.setProperty('display',active?'block':'none','important');
+  });
   hideMessage('loginMsg');
-  const firstInput=document.querySelector('#'+panelId+' input, #'+panelId+' select');
+  const firstInput=document.querySelector('#'+panelId+' input:not([type="hidden"]), #'+panelId+' select');
   if(firstInput)firstInput.focus();
 }
 function returnToLoginChoices() {
   $('loginPanel').classList.remove('auth-switching');
-  document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.add('hidden'));
+  document.querySelectorAll('.login-fields').forEach(panel=>{
+    panel.classList.add('hidden');
+    panel.style.setProperty('display','none','important');
+  });
   $('loginChoices').classList.remove('hidden');
+  $('loginChoices').style.removeProperty('display');
   hideMessage('loginMsg');
 }
 document.querySelectorAll('[data-login-choice]').forEach(button=>button.addEventListener('click',()=>showLoginChoice(button.dataset.loginChoice)));
