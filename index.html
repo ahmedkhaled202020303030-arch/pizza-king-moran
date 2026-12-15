@@ -2125,6 +2125,54 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 }
 </style>
 
+<style id="calvon-auth-split-motion">
+/* CALVON OPERATIONS — animated split authentication; keep all existing role flows */
+#loginPanel{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ width:min(1080px,calc(100% - 32px))!important;max-width:1080px!important;
+ min-height:550px;padding:42px 53% 42px 42px!important;
+ border:1px solid #8c7047!important;border-radius:28px!important;
+ background:linear-gradient(145deg,#191a1d,#0c0d0f 72%)!important;
+ box-shadow:0 34px 100px #000c,0 0 55px #c9a66b12,inset 0 1px #fff1!important;
+ animation:calvonAuthEnter .75s cubic-bezier(.2,.8,.2,1) both;
+ transition:padding .75s cubic-bezier(.2,.8,.2,1),border-color .3s;
+}
+#loginPanel:after{
+ content:"WELCOME TO\A CALVON\A\A منظومة واحدة لإدارة وتشغيل أعمالك";
+ white-space:pre-line;position:absolute;z-index:-1;top:0;right:0;bottom:0;width:48%;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ padding:38px 30px 38px 48px;color:#f4e7cc;font-size:clamp(19px,2.2vw,29px);
+ line-height:1.9;font-weight:800;letter-spacing:.8px;
+ background:radial-gradient(ellipse at 78% 22%,#e8c98c48,transparent 38%),
+ radial-gradient(ellipse at 30% 80%,#77736c24,transparent 42%),
+ linear-gradient(135deg,#29251e 0%,#171719 48%,#0d0e10 100%);
+ clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);
+ box-shadow:inset 0 0 70px #d7b77a12;
+ transition:all .75s cubic-bezier(.2,.8,.2,1);
+}
+#loginPanel:has(.login-fields:not(.hidden)){padding-left:53%!important;padding-right:42px!important}
+#loginPanel:has(.login-fields:not(.hidden)):after{right:auto;left:0;clip-path:polygon(0 0,82% 0,100% 100%,0 100%)}
+#loginPanel>*{position:relative;z-index:1}
+#loginPanel:before{display:none!important}
+#loginPanel>h2,#loginPanel>.muted{text-align:right!important}
+#loginPanel .login-calvon-logo{display:block;margin:0 auto 12px;max-height:90px;object-fit:contain;filter:drop-shadow(0 8px 18px #d7b77a22)}
+#loginPanel .login-choices{grid-template-columns:1fr!important;margin-top:24px!important}
+#loginPanel .login-choice{min-height:52px!important}
+#loginPanel .login-fields{padding-top:8px}
+#loginPanel .login-fields h3{text-align:right!important}
+#loginPanel .login-fields input,#loginPanel .login-fields select{min-height:48px}
+#loginPanel .login-fields button{margin-top:12px}
+@keyframes calvonAuthEnter{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:680px){
+ #loginPanel{width:calc(100% - 20px)!important;min-height:0;padding:174px 18px 25px!important;border-radius:22px!important}
+ #loginPanel:after{left:0;right:0;top:0;bottom:auto;width:100%;height:145px;padding:15px 18px;clip-path:none;font-size:18px;line-height:1.55}
+ #loginPanel:has(.login-fields:not(.hidden)){padding:174px 18px 25px!important}
+ #loginPanel:has(.login-fields:not(.hidden)):after{left:0;right:0;top:0;width:100%;height:145px;clip-path:none}
+ #loginPanel>h2,#loginPanel>.muted,#loginPanel .login-fields h3{text-align:center!important}
+ #loginPanel .login-calvon-logo{max-height:72px}
+}
+@media(prefers-reduced-motion:reduce){#loginPanel,#loginPanel:after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
