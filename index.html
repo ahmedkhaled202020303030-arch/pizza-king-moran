@@ -2500,7 +2500,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 #appPanel #tripsView .delivery-assign-row button{min-height:22px!important;padding:3px 4px!important;font-size:7px!important}
 @media(max-width:900px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}}
 @media(max-width:360px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid,#appPanel #tripsView .delivery-dispatch-lane-body{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}#appPanel #tripsView .delivery-order-card{padding:5px!important}#appPanel #tripsView .delivery-order-actions button{padding:2px 3px!important;font-size:6px!important}}
-</style></head>
+</style><style id="calvon-live-map-style">.delivery-map-live-status{display:inline-flex;padding:5px 10px;border:1px solid rgba(212,175,55,.45);border-radius:20px;color:#e5c66b;font-weight:800;font-size:12px}.delivery-map-marker{width:18px;height:18px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 10px #0008;position:relative}.delivery-map-marker.available{background:#20b978}.delivery-map-marker.busy{background:#e6a52f}.delivery-map-marker.unavailable,.delivery-map-marker.stale{background:#888;opacity:.7}.delivery-map-marker.live:after{content:"";position:absolute;inset:-7px;border:2px solid currentColor;border-radius:50%;animation:calvonLivePulse 1.8s infinite;opacity:.7}.delivery-map-marker.available.live{color:#20b978}.delivery-map-marker.busy.live{color:#e6a52f}@keyframes calvonLivePulse{0%{transform:scale(.65);opacity:.75}100%{transform:scale(1.55);opacity:0}}</style></head>
 <body>
 
 
@@ -2743,7 +2743,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 <section id="deliveryRepsMapView" class="panel hidden">
  <div class="report-heading"><div><h2>خريطة المندوبين</h2><p class="muted">متابعة مواقع المندوبين المتاحين والمشغولين أثناء العمل.</p></div><span id="deliveryMapCount" class="tag">0 مندوب</span></div>
  <div class="delivery-map-toolbar"><div><label for="deliveryMapBranchFilter">تصفية حسب الفرع</label><select id="deliveryMapBranchFilter"><option value="">كل الفروع</option></select></div><button type="button" id="deliveryMapRefreshBtn" class="light">تحديث الخريطة</button></div>
- <div class="delivery-map-legend"><span><i class="delivery-map-dot available"></i>مندوب متاح</span><span><i class="delivery-map-dot busy"></i>مندوب مشغول</span><span><i class="delivery-map-dot order-new"></i>طلب جديد</span><span><i class="delivery-map-dot order-active"></i>طلب جارٍ</span><span><i class="delivery-map-dot overdue"></i>متأخر +45 دقيقة</span><span id="deliveryMapUpdatedAt">لم يتم التحديث بعد</span></div>
+ <div class="delivery-map-legend"><span><i class="delivery-map-dot available"></i>مندوب متاح</span><span><i class="delivery-map-dot busy"></i>مندوب مشغول</span><span><i class="delivery-map-dot order-new"></i>طلب جديد</span><span><i class="delivery-map-dot order-active"></i>طلب جارٍ</span><span><i class="delivery-map-dot overdue"></i>متأخر +45 دقيقة</span><span id="deliveryMapLiveStatus" class="delivery-map-live-status">◌ جارٍ الاتصال</span><span id="deliveryMapUpdatedAt">لم يتم التحديث بعد</span></div>
  <div id="deliveryMapStats" class="delivery-map-stats"></div><div id="deliveryBranchWorkload" class="delivery-branch-workload"></div>
  <div id="deliveryMapMessage" class="msg">الخريطة تعرض مواقع المندوبين والطلبات المسجلة بإحداثيات.</div>
  <div id="deliveryRepsMap" role="application" aria-label="خريطة مواقع المندوبين وطلبات التوصيل"></div>
@@ -3652,10 +3652,10 @@ async function loginGuest() {
 }
 
 
-let deliveryRepsLeafletMap=null,deliveryRepsMapMarkers=[],deliveryRepsMapInterval=null,deliveryRepsMapLoading=false,deliveryMapHasInitialFit=false;
+let deliveryRepsLeafletMap=null,deliveryRepsMapMarkers=new Map(),deliveryRepsMapInterval=null,deliveryRepsMapLoading=false,deliveryMapHasInitialFit=false,deliveryRepsRealtimeChannel=null,deliveryMapRefreshDebounce=null;
 const DELIVERY_LATE_MINUTES=45;
-function stopDeliveryRepsMapRefresh(){if(deliveryRepsMapInterval){clearInterval(deliveryRepsMapInterval);deliveryRepsMapInterval=null;}}
-function clearDeliveryRepsMapMarkers(){deliveryRepsMapMarkers.forEach(marker=>marker.remove());deliveryRepsMapMarkers=[];}
+function stopDeliveryRepsMapRefresh(){if(deliveryRepsMapInterval){clearInterval(deliveryRepsMapInterval);deliveryRepsMapInterval=null;}if(deliveryMapRefreshDebounce){clearTimeout(deliveryMapRefreshDebounce);deliveryMapRefreshDebounce=null;}if(deliveryRepsRealtimeChannel){db.removeChannel(deliveryRepsRealtimeChannel);deliveryRepsRealtimeChannel=null;}}
+function clearDeliveryRepsMapMarkers(){deliveryRepsMapMarkers.forEach(marker=>marker.remove());deliveryRepsMapMarkers.clear();}
 function initDeliveryRepsMap(){
  if(deliveryRepsLeafletMap)return;
  if(!window.L){showMessage('deliveryMapMessage','تعذر تحميل مكتبة الخرائط. تحقق من اتصال الإنترنت ثم أعد المحاولة.',true);return;}
@@ -3676,13 +3676,13 @@ async function loadDeliveryRepsMap(){
   if(ordersQuery.error)throw ordersQuery.error;
   let activeOrders=ordersQuery.data||[];if(branch)activeOrders=activeOrders.filter(x=>x.branch===branch);
   const now=Date.now();
-  const byUser=new Map(locs.map(x=>[x.user_id,x]));clearDeliveryRepsMapMarkers();const bounds=[];let repPins=0;
+  const byUser=new Map(locs.map(x=>[x.user_id,x]));const bounds=[];let repPins=0;const visibleRepIds=new Set();
   reps.forEach(rep=>{const loc=byUser.get(rep.user_id);if(!loc)return;const lat=Number(loc.latitude),lng=Number(loc.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
-   const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';
-   const marker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+'"></div>',iconSize:[30,30],iconAnchor:[15,30]})});
-   marker.bindPopup('<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':status==='available'?'متاح':'غير متاح')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleString('ar-EG'):'غير معروف')).addTo(deliveryRepsLeafletMap);
-   deliveryRepsMapMarkers.push(marker);bounds.push([lat,lng]);repPins++;
+   visibleRepIds.add(rep.user_id);const age=loc.recorded_at?now-new Date(loc.recorded_at).getTime():Infinity;const fresh=Number.isFinite(age)&&age>=-60000&&age<=45000;
+   const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';const icon=L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+(fresh?' live':' stale')+'"></div>',iconSize:[30,30],iconAnchor:[15,30]});
+   const popup='<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':status==='available'?'متاح':'غير متاح')+'<br>GPS: '+(fresh?'مباشر':'بيانات قديمة')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleTimeString('ar-EG'):'غير معروف');let marker=deliveryRepsMapMarkers.get(rep.user_id);if(marker){marker.setLatLng([lat,lng]);marker.setIcon(icon);marker.setPopupContent(popup);}else{marker=L.marker([lat,lng],{icon}).addTo(deliveryRepsLeafletMap);marker.bindPopup(popup);deliveryRepsMapMarkers.set(rep.user_id,marker);}bounds.push([lat,lng]);repPins++;
   });
+  for(const [id,marker] of deliveryRepsMapMarkers){if(!visibleRepIds.has(id)){marker.remove();deliveryRepsMapMarkers.delete(id);}}
   const available=reps.filter(x=>x.availability_status==='available').length,busy=reps.filter(x=>x.availability_status==='busy').length,off=reps.length-available-busy;
   $('deliveryMapCount').textContent=repPins.toLocaleString('ar-EG')+' مندوب على الخريطة';
   const newCount=activeOrders.filter(o=>o.status==='new').length;
@@ -3699,7 +3699,7 @@ async function loadDeliveryRepsMap(){
    const freshNew=branchOrders.filter(o=>o.status==='new').length,working=branchOrders.filter(o=>['assigned','accepted','picked_up'].includes(o.status)).length;
    return '<div class="delivery-branch-card"><strong>'+escapeHTML(name)+'</strong><span>المندوبون: '+branchReps.length+' · متاح '+free+' · مشغول '+busyCount+'</span><span>طلبات جديدة: '+freshNew+' · نشطة: '+working+'</span><span class="'+(freshAssigned+overdue?'delivery-branch-alert':'')+'">متأخر قبول: '+freshAssigned+' · متأخر توصيل: '+overdue+'</span></div>';
   }).join('')||'<div class="delivery-branch-card"><strong>لا توجد بيانات تشغيل للفروع</strong></div>';
-  $('deliveryMapUpdatedAt').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
+  $('deliveryMapUpdatedAt').textContent='آخر مزامنة: '+new Date().toLocaleTimeString('ar-EG');
   if(!repPins)showMessage('deliveryMapMessage','لا توجد مواقع حديثة مسجلة للمندوبين حاليًا.');else hideMessage('deliveryMapMessage');
   if(bounds.length&&!deliveryMapHasInitialFit){if(bounds.length===1)deliveryRepsLeafletMap.setView(bounds[0],15);else deliveryRepsLeafletMap.fitBounds(bounds,{padding:[35,35],maxZoom:15});deliveryMapHasInitialFit=true;}
   if(!bounds.length&&!deliveryMapHasInitialFit)deliveryRepsLeafletMap.setView([30.0444,31.2357],10);
@@ -3707,7 +3707,7 @@ async function loadDeliveryRepsMap(){
  }catch(error){showMessage('deliveryMapMessage','تعذر تحميل مواقع المندوبين: '+(error.message||'خطأ غير معروف'),true);}
  finally{deliveryRepsMapLoading=false;}
 }
-function openDeliveryRepsMap(){hideOperationsViews();$('deliveryRepsMapView').classList.remove('hidden');$('deliveryRepsMapNavBtn').classList.add('active');loadDeliveryRepsMap();deliveryRepsMapInterval=setInterval(loadDeliveryRepsMap,12000);}
+function openDeliveryRepsMap(){hideOperationsViews();$('deliveryRepsMapView').classList.remove('hidden');$('deliveryRepsMapNavBtn').classList.add('active');loadDeliveryRepsMap();if(!deliveryRepsRealtimeChannel&&currentUser){deliveryRepsRealtimeChannel=db.channel('calvon-live-rep-locations-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'delivery_rep_locations'},()=>{if(deliveryMapRefreshDebounce)clearTimeout(deliveryMapRefreshDebounce);deliveryMapRefreshDebounce=setTimeout(()=>{deliveryMapRefreshDebounce=null;loadDeliveryRepsMap();},500);}).subscribe(status=>{const el=$('deliveryMapLiveStatus');if(el)el.textContent=status==='SUBSCRIBED'?'● مباشر':'◌ جارٍ الاتصال';});}deliveryRepsMapInterval=setInterval(loadDeliveryRepsMap,15000);}
 
 
 async function fileAsDataUrl(file){
