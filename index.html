@@ -2983,20 +2983,25 @@ async function loginAdmin() {
   const email = $('email').value.trim();
   const password = $('password').value;
   if (!email || !password) { showMessage('loginMsg','اكتب البريد الإلكتروني وكلمة المرور.',true); return; }
-  const button=$('adminLogin');if(button){button.disabled=true;button.textContent='جارٍ التحقق من التطبيقين...';}
+  const button=$('adminLogin');if(button){button.disabled=true;button.textContent='جارٍ التحقق من الحساب...';}
   try{
     const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error)throw error;
     const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('user_id',data.user.id).maybeSingle();
-    if(profileError||!profile||profile.role!=='admin')throw new Error('الحساب ليس لديه صلاحية مدير في OPERATIONS.');
-    const {data:businessData,error:businessError}=await businessAuth.auth.signInWithPassword({email,password});
-    if(businessError)throw new Error('تم التحقق من OPERATIONS لكن تعذر التحقق من BUSINESS: '+businessError.message);
-    const {data:businessProfile,error:businessProfileError}=await businessAuth.from('profiles').select('role').eq('user_id',businessData.user.id).maybeSingle();
-    if(businessProfileError||businessProfile?.role!=='admin')throw new Error('الحساب ليس لديه صلاحية المدير الرئيسي في BUSINESS.');
+    if(profileError)throw profileError;
+    if(!profile||profile.role!=='admin')throw new Error('الحساب ليس لديه صلاحية المدير الرئيسي في OPERATIONS.');
+    // لا نوقف دخول المدير إلى OPERATIONS بسبب اختلاف/تعطل جلسة BUSINESS.
     await showApp(data.user,true);
+    void (async()=>{
+      const {data:businessData,error:businessError}=await businessAuth.auth.signInWithPassword({email,password});
+      if(businessError)throw businessError;
+      const {data:businessProfile,error:businessProfileError}=await businessAuth.from('profiles').select('role').eq('user_id',businessData.user.id).maybeSingle();
+      if(businessProfileError)throw businessProfileError;
+      if(businessProfile?.role!=='admin')throw new Error('حساب BUSINESS لا يحمل صلاحية المدير الرئيسي.');
+    })().catch(error=>console.warn('تعذر تهيئة جلسة CALVON BUSINESS بشكل مستقل:',error));
   }catch(error){
-    await Promise.allSettled([db.auth.signOut(),businessAuth.auth.signOut()]);
-    showMessage('loginMsg','تعذر تسجيل الدخول الموحد: '+(error.message||'خطأ غير معروف'),true);
+    await db.auth.signOut();
+    showMessage('loginMsg','تعذر تسجيل الدخول إلى OPERATIONS: '+(error.message||'خطأ غير معروف'),true);
   }finally{if(button){button.disabled=false;button.textContent='تسجيل الدخول';}}
 }
 
@@ -4361,9 +4366,17 @@ async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   $('deliveryRepsView').classList.add('hidden'); $('deliveryRepsMapView').classList.add('hidden'); $('deliveryDispatchView').classList.add('hidden'); $('deliveryOrdersView').classList.add('hidden'); $('tripsView').classList.add('hidden'); $('managerAttendanceControls').classList.toggle('hidden',!isBranchManager);
   $('adminAttendanceControls').classList.toggle('hidden',!admin&&!operationsManager);
   $('attendanceBranchLabel').textContent=managerProfile?'الفرع: '+managerProfile.branch:'متابعة سجلات حضور وانصراف جميع الفروع';
-  if(isBranchManager){await loadBiometricStatus();}
-  if(admin||operationsManager){await loadActiveBranchManagerTimers();if(branchManagersTimerInterval)clearInterval(branchManagersTimerInterval);if(branchManagersRefreshInterval)clearInterval(branchManagersRefreshInterval);branchManagersTimerInterval=setInterval(tickBranchManagersTimers,1000);branchManagersRefreshInterval=setInterval(loadActiveBranchManagerTimers,60000);}
-  if(admin||isBranchManager){await openDeliveryDispatch();}else if(operationsManager){openTrips();}else{hideOperationsViews();$('deliveryRepsView').classList.remove('hidden');$('deliveryRepsNavBtn').classList.add('active');await loadDeliveryReps();await loadDeliveryRepRequests();}
+  if(isBranchManager){void loadBiometricStatus().catch(error=>console.warn('تعذر تحميل إعدادات البصمة:',error));}
+  if(admin||operationsManager){
+    if(branchManagersTimerInterval)clearInterval(branchManagersTimerInterval);
+    if(branchManagersRefreshInterval)clearInterval(branchManagersRefreshInterval);
+    branchManagersTimerInterval=setInterval(tickBranchManagersTimers,1000);
+    branchManagersRefreshInterval=setInterval(()=>{void loadActiveBranchManagerTimers().catch(error=>console.warn('تعذر تحديث مؤقتات المديرين:',error));},60000);
+    void loadActiveBranchManagerTimers().catch(error=>console.warn('تعذر تحميل مؤقتات المديرين:',error));
+  }
+  if(admin||isBranchManager){void openDeliveryDispatch().catch(error=>console.error('تعذر تحميل لوحة توزيع الطلبات:',error));}
+  else if(operationsManager){openTrips();}
+  else{hideOperationsViews();$('deliveryRepsView').classList.remove('hidden');$('deliveryRepsNavBtn').classList.add('active');void loadDeliveryReps().catch(error=>console.warn(error));void loadDeliveryRepRequests().catch(error=>console.warn(error));}
 }
 
 async function logout() {
