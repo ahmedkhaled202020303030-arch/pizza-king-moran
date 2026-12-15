@@ -2459,7 +2459,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
    <input id="legacyEntryIdentifier" type="text" autocomplete="username" placeholder="اكتب البريد أو اسم المستخدم">
    <label class="calvon-auth-label" for="unifiedPassword">كلمة المرور</label>
    <input id="legacyEntryPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-   <button id="entryUnifiedLogin" type="button">تسجيل الدخول</button>
+   <button id="legacyEntryUnifiedLogin" type="button">تسجيل الدخول</button>
    <p class="calvon-auth-hint">يتم تحديد صلاحياتك تلقائياً حسب الحساب.</p>
   </div>
   <aside class="calvon-auth-welcome"><div class="calvon-welcome-copy"><span>WELCOME BACK</span><h3>مرحباً بعودتك</h3><p>كل عملياتك وإدارتك في مكان واحد. نتمنى لك يوماً ناجحاً.</p></div></aside>
@@ -4605,9 +4605,9 @@ $('chooseDeliveryRepAccount').addEventListener('click',()=>{
 document.querySelectorAll('.manager-register-back').forEach(button=>button.addEventListener('click',()=>showLoginChoice('managerLoginFields')));
 
 $('adminLogin').addEventListener('click',loginAdmin);
-$('unifiedLogin').addEventListener('click',unifiedLogin);
-$('unifiedIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')unifiedLogin();});
-$('unifiedPassword').addEventListener('keydown',e=>{if(e.key==='Enter')unifiedLogin();});
+$('entryUnifiedLogin').addEventListener('click',unifiedLogin);
+$('authEntryIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')unifiedLogin();});
+$('authEntryPassword').addEventListener('keydown',e=>{if(e.key==='Enter')unifiedLogin();});
 $('deliveryRepLogin').addEventListener('click',loginDeliveryRep);
 $('installDeliveryAppBtn').addEventListener('click',()=>{
  if(window.DELIVERY_APP_MODE){
