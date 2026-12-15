@@ -4373,7 +4373,7 @@ async function unifiedLogin(){
  hideMessage('loginMsg');
  if(!identifier){showMessage('loginMsg','اكتب البريد الإلكتروني أو اسم المستخدم أو كود الدخول.',true);return;}
  const button=$('unifiedLogin');button.disabled=true;button.textContent='جارٍ التحقق من الحساب...';
- const isSixDigitCode=/^\\d{6}$/.test(identifier);
+ const isSixDigitCode=/^\d{6}$/.test(identifier);
  try{
   if(isSixDigitCode){
    $('operationsCode').value=identifier;
