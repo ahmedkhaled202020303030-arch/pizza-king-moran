@@ -2429,6 +2429,10 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
  #loginPanel.calvon-reference-auth-panel>.calvon-auth-card{animation:calvonAuthReveal .75s ease both}
  @keyframes calvonAuthReveal{from{opacity:0;transform:translateY(15px) scale(.985);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
 }
+
+/* Keep the new login overlay from overriding the hidden state after authentication. */
+#loginPanel.calvon-reference-auth-panel.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#loginPanel.calvon-reference-auth-panel:not(.hidden){display:grid!important;visibility:visible!important;pointer-events:auto!important}
 </style>
 </head>
 <body>
