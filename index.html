@@ -3258,7 +3258,7 @@ async function fileAsDataUrl(file){
  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تعذر قراءة الصورة.'));reader.readAsDataURL(file);});
 }
 async function submitDeliveryRepIdentity(){
- const national_id=$('deliveryRepIdentityNationalId').value.replace(/\\D/g,'');
+ const national_id=$('deliveryRepIdentityNationalId').value.split('').filter(ch=>ch>='0'&&ch<='9').join('');
  if(!/^[0-9]{14}$/.test(national_id)){
   $('deliveryRepIdentityMessage').textContent='رقم البطاقة يجب أن يتكون من 14 رقمًا.';return;
  }
