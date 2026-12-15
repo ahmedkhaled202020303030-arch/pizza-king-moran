@@ -2643,7 +2643,7 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 <p id="roleText" class="muted"></p>
 </div>
 <div>
-<button id="managerRequestsOpen" class="light hidden" type="button">طلبات مديري الفروع</button>
+<button id="managerRequestsOpen" class="light hidden" type="button">طلبات الحسابات الجديدة</button>
 <button id="refreshBtn" class="light">تحديث البيانات</button>
 <button id="logoutBtn" class="secondary">خروج</button>
 </div>
@@ -3153,9 +3153,15 @@ async function submitBranchManagerRequest(){
 function renderManagerRequests(items){
  const host=$('managerRequestsList');
  if(!items?.length){host.innerHTML='<p class="muted">لا توجد طلبات معلقة حالياً.</p>';return;}
- host.innerHTML=items.map(item=>'<div class="complaint-card" data-request-id="'+escapeHTML(item.id)+'"><h3>'+escapeHTML(item.full_name)+'</h3><p>اسم المستخدم: <b>'+escapeHTML(item.username)+'</b></p><p>الهاتف: '+escapeHTML(item.phone)+'</p><p>الفرع المطلوب: '+escapeHTML(item.requested_branch)+'</p><p class="muted">تاريخ الطلب: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p><label>الفرع بعد الاعتماد</label><select class="manager-approval-branch"><option value="">اختر الفرع النهائي</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'"'+(branch===item.requested_branch?' selected':'')+'>'+escapeHTML(branch)+'</option>').join('')+'</select><div class="complaint-actions"><button type="button" class="approve-manager-request">اعتماد وتفعيل</button><button type="button" class="danger reject-manager-request">رفض الطلب</button></div></div>').join('');
+ host.innerHTML=items.map(item=>{
+  const supervisor=item.account_type==='supervisor';
+  const typeLabel=supervisor?'مشرف متعدد الفروع':'مدير مكان';
+  const branchLine=supervisor
+   ?'<p>نطاق العمل: <b>يحدده المدير الرئيسي عند الاعتماد</b></p><p class="msg">طلب المشرف محفوظ، لكن تفعيل الصلاحيات متعددة الفروع متوقف لحين استكمال عزل البيانات لكل فرع.</p>'
+   :'<p>الفرع المطلوب: '+escapeHTML(item.requested_branch||'—')+'</p><label>الفرع بعد الاعتماد</label><select class="manager-approval-branch"><option value="">اختر الفرع النهائي</option>'+branches.map(branch=>'<option value="'+escapeHTML(branch)+'"'+(branch===item.requested_branch?' selected':'')+'>'+escapeHTML(branch)+'</option>').join('')+'</select>';
+  return '<div class="complaint-card" data-request-id="'+escapeHTML(item.id)+'"><h3>'+escapeHTML(item.full_name)+'</h3><p><b>نوع الحساب:</b> '+typeLabel+'</p><p>اسم المستخدم: <b>'+escapeHTML(item.username)+'</b></p><p>الهاتف: '+escapeHTML(item.phone)+'</p>'+branchLine+'<p class="muted">تاريخ الطلب: '+new Date(item.created_at).toLocaleString('ar-EG')+'</p><div class="complaint-actions"><button type="button" class="approve-manager-request" '+(supervisor?'disabled title="يتطلب استكمال صلاحيات المشرف متعددة الفروع"':'')+'>اعتماد وتفعيل</button><button type="button" class="danger reject-manager-request">رفض الطلب</button></div></div>';
+ }).join('');
 }
-
 async function loadManagerRequests(){
  $('managerRequestsList').innerHTML='<p class="muted">جاري تحميل الطلبات...</p>';
  try{
