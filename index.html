@@ -2157,19 +2157,19 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
  box-shadow:0 0 18px #e6bd71aa;pointer-events:none;
  transition:left .8s cubic-bezier(.65,0,.25,1);
 }
-/* Login and role selection stay on the left; registration moves to the opposite side */
-#loginPanel:has(.login-fields:not(.hidden)){
+/* Reverse the diagonal welcome panel when any login button is pressed. */
+#loginPanel.auth-switching{
  padding-left:53%!important;padding-right:42px!important;
 }
-#loginPanel:has(.login-fields:not(.hidden)):after{
+#loginPanel.auth-switching:after{
  left:0;right:52%;clip-path:polygon(0 0,76% 0,100% 100%,0 100%);
- content:"CREATE YOUR ACCOUNT\A انضم إلى CALVON\A\A ابدأ إدارة أعمالك بثقة";
+ content:"SECURE ACCESS\\A مرحباً بعودتك إلى CALVON\\A\\A يتم التحقق من بيانات الدخول بأمان";
  background:
   radial-gradient(ellipse at 25% 24%,#f4d18b55,transparent 34%),
   radial-gradient(ellipse at 70% 78%,#a8a39a26,transparent 42%),
   linear-gradient(135deg,#51402a 0%,#241f19 46%,#111214 100%);
 }
-#loginPanel:has(.login-fields:not(.hidden)):before{left:48%}
+#loginPanel.auth-switching:before{left:48%}
 #loginPanel>*{position:relative;z-index:1}
 #loginPanel>h2,#loginPanel>.muted{text-align:right!important}
 #loginPanel .login-calvon-logo{display:block;margin:0 auto 12px;max-height:90px;object-fit:contain;filter:drop-shadow(0 8px 18px #d7b77a30)}
@@ -2573,6 +2573,7 @@ window.addEventListener('error', function(event) {
 document.addEventListener('click', function(event) {
   const loginButton = event.target.closest('#adminLogin, #operationsLogin, #managerLogin, #deliveryRepLogin');
   if (loginButton) {
+    document.getElementById('loginPanel')?.classList.add('auth-switching');
     event.preventDefault();
     event.stopImmediatePropagation();
     const actions = {
@@ -4185,6 +4186,7 @@ async function deactivateDeliveryRepFromDirectory(userId){
 // Legacy registration-section handlers removed; no matching UI remains.
 
 function showLoginChoice(panelId) {
+  $('loginPanel').classList.remove('auth-switching');
   document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.toggle('hidden',panel.id!==panelId));
   $('loginChoices').classList.add('hidden');
   hideMessage('loginMsg');
@@ -4192,6 +4194,7 @@ function showLoginChoice(panelId) {
   if(firstInput)firstInput.focus();
 }
 function returnToLoginChoices() {
+  $('loginPanel').classList.remove('auth-switching');
   document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.add('hidden'));
   $('loginChoices').classList.remove('hidden');
   hideMessage('loginMsg');
