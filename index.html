@@ -3961,7 +3961,41 @@ function printDeliveryOrderReceipt(orderId){
  const esc=v=>escapeHTML(v==null?'—':String(v));
  const date=o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'—';
  const amount=Number(o.total_amount||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة طلب '+esc(o.order_no||String(o.id).slice(0,8))+'</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{width:54mm;margin:0 auto;color:#000;background:#fff;font-family:Arial,Tahoma,sans-serif;font-size:10px;line-height:1.45}h2{text-align:center;font-size:16px;margin:2px 0}p{margin:3px 0;overflow-wrap:anywhere}.center{text-align:center}.line{border-top:1px dashed #000;margin:6px 0}.total{font-size:14px;font-weight:bold}.label{font-weight:bold}\n\n</style></head><body><h2>CALVON OPERATIONS</h2><p class="center">فاتورة توصيل</p><div class="line"></div><p>رقم الطلب: '+esc(o.order_no||String(o.id).slice(0,8))+'</p><p>التاريخ: '+esc(date)+'</p><p>الفرع: '+esc(o.branch)+'</p><div class="line"></div><p>العميل: '+esc(o.customer_name)+'</p><p>الهاتف: '+esc(o.customer_phone)+'</p><p>العنوان: '+esc(o.delivery_address)+'</p><div class="line"></div><p class="label">الأصناف:</p><p>'+esc(o.items)+'</p><div class="line"></div><p>طريقة الدفع: '+esc(deliveryPaymentLabel(o.payment_method))+'</p><p class="total">الإجمالي: '+amount+' ج.م</p><div class="line"></div><p>ملاحظات: '+esc(o.notes)+'</p><p class="center">شكراً لطلبكم</p><script>window.onload=()=>{window.print();};<\/script>\n</body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة طلب '+esc(o.order_no||String(o.id).slice(0,8))+'</title><style>@page{size:58mm auto;margin:2mm}*{box-sizing:border-box}body{width:54mm;margin:0 auto;color:#000;background:#fff;font-family:Arial,Tahoma,sans-serif;font-size:10px;line-height:1.45}h2{text-align:center;font-size:16px;margin:2px 0}p{margin:3px 0;overflow-wrap:anywhere}.center{text-align:center}.line{border-top:1px dashed #000;margin:6px 0}.total{font-size:14px;font-weight:bold}.label{font-weight:bold}\n\n</style></head><body><h2>CALVON OPERATIONS</h2><p class="center">فاتورة توصيل</p><div class="line"></div><p>رقم الطلب: '+esc(o.order_no||String(o.id).slice(0,8))+'</p><p>التاريخ: '+esc(date)+'</p><p>الفرع: '+esc(o.branch)+'</p><div class="line"></div><p>العميل: '+esc(o.customer_name)+'</p><p>الهاتف: '+esc(o.customer_phone)+'</p><p>العنوان: '+esc(o.delivery_address)+'</p><div class="line"></div><p class="label">الأصناف:</p><p>'+esc(o.items)+'</p><div class="line"></div><p>طريقة الدفع: '+esc(deliveryPaymentLabel(o.payment_method))+'</p><p class="total">الإجمالي: '+amount+' ج.م</p><div class="line"></div><p>ملاحظات: '+esc(o.notes)+'</p><p class="center">شكراً لطلبكم</p><script>window.onload=()=>{window.print();};<\/script>\n<style id="calvon-reference-split-login">
+/* CALVON OPERATIONS — split-screen login / role selection */
+body:has(#loginPanel:not(.hidden)) header{display:none!important}
+#loginPanel{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;display:block!important;width:min(1080px,calc(100% - 40px))!important;max-width:1080px!important;min-height:570px!important;height:min(680px,calc(100dvh - 56px))!important;margin:28px auto!important;padding:50px 5.5% 38px!important;overflow:hidden!important;border:1px solid #b28b4f!important;border-radius:4px!important;background:linear-gradient(132deg,#111216 0%,#17181c 49.7%,#c5a16b 50%,#211c15 100%)!important;box-shadow:0 22px 80px #000c,0 0 30px #c9a87525,inset 0 1px #ffffff12!important;transition:all .7s ease!important}
+#loginPanel:before{content:"";position:absolute!important;z-index:0!important;inset:0!important;pointer-events:none!important;background:linear-gradient(132deg,transparent 49.75%,#e5c58c 49.9%,#e5c58c 50.08%,transparent 50.22%),radial-gradient(ellipse at 82% 18%,#ffffff22,transparent 45%),linear-gradient(145deg,#b58a52,#5e4528 76%,#171513)!important;clip-path:polygon(50.2% 0,100% 0,100% 100%,0 100%)!important}
+#loginPanel:after{content:"WELCOME BACK!\A\A We are happy to have you with us again.\A If you need anything, we are here to help.";white-space:pre-line;position:absolute!important;z-index:1!important;right:5.5%!important;top:50%!important;transform:translateY(-50%)!important;width:34%!important;max-width:350px!important;text-align:right!important;color:#fff7e9!important;font-size:clamp(17px,2.2vw,27px)!important;font-weight:800!important;line-height:1.65!important;text-shadow:0 2px 18px #0008!important;pointer-events:none!important}
+#loginPanel>*{position:relative!important;z-index:2!important;box-sizing:border-box!important;width:43%!important;max-width:470px!important;min-width:0!important}
+#loginPanel>.login-calvon-logo{display:none!important}
+#loginPanel>h2{font-size:clamp(22px,2.3vw,30px)!important;text-align:right!important;color:#f2dfbd!important;margin:0 0 7px!important}
+#loginPanel>.muted{text-align:right!important;color:#bcb8b0!important;margin:0 0 22px!important}
+#loginPanel .login-choices{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;width:100%!important;margin:18px 0 0!important}
+#loginPanel .login-choice,#loginPanel .login-fields button{width:100%!important;min-height:48px!important;border-radius:10px!important}
+#loginPanel .login-fields{width:100%!important;padding-top:8px!important}
+#loginPanel .login-fields h3{text-align:right!important;color:#f2dfbd!important;font-size:21px!important;margin:0 0 18px!important}
+#loginPanel .login-fields label{display:block!important;margin:12px 0 6px!important;color:#d7c9b1!important}
+#loginPanel .login-fields input,#loginPanel .login-fields select{width:100%!important;min-height:48px!important;background:#090a0d!important;border:1px solid #5b554a!important;color:#fff!important}
+#loginPanel .login-fields button{margin:10px 0 0!important}
+#loginPanel .login-fields button:not(.light){background:linear-gradient(135deg,#f0d9a7,#b78b4c 65%,#8b6538)!important;color:#17130d!important;border:1px solid #f5dfb2!important}
+#loginPanel .login-back,#loginPanel .login-fields .light{background:transparent!important;border:1px solid #766344!important;color:#e8d7b7!important}
+#loginPanel #loginMsg{width:43%!important}
+#loginPanel.register-mode:before{clip-path:polygon(0 0,49.8% 0,100% 100%,0 100%)!important}
+#loginPanel.register-mode:after{left:5.5%!important;right:auto!important;text-align:left!important;content:"WELCOME!\A\A Create your account and join CALVON."; }
+#loginPanel.register-mode>*{margin-left:51%!important}
+@media(max-width:760px){
+ body:has(#loginPanel:not(.hidden)) main{padding:0!important}
+ #loginPanel{width:calc(100% - 24px)!important;height:auto!important;min-height:0!important;margin:12px auto!important;padding:184px 20px 24px!important;border-radius:17px!important;background:#111216!important}
+ #loginPanel:before{clip-path:polygon(0 0,100% 0,100% 72%,0 100%)!important;background:linear-gradient(135deg,#d7b77f,#795832 75%,#292118)!important;inset:0 0 auto!important;height:160px!important}
+ #loginPanel:after{top:19px!important;left:auto!important;right:18px!important;transform:none!important;width:calc(100% - 36px)!important;max-width:none!important;text-align:right!important;font-size:19px!important;line-height:1.35!important}
+ #loginPanel>*{width:100%!important;max-width:none!important;margin-left:0!important}
+ #loginPanel #loginMsg{width:100%!important}
+ #loginPanel.register-mode:after{left:18px!important;right:auto!important;text-align:left!important}
+}
+@media(prefers-reduced-motion:reduce){#loginPanel,#loginPanel:before,#loginPanel:after{transition:none!important}}
+</style>
+</body></html>');
  w.document.close();
 }
 async function showDeliveryOrderReceipt(orderId){
@@ -4317,6 +4351,7 @@ async function deactivateDeliveryRepFromDirectory(userId){
 
 function showLoginChoice(panelId) {
   $('loginPanel').classList.remove('auth-switching');
+  $('loginPanel').classList.toggle('register-mode',panelId==='managerRegisterFields');
   document.querySelectorAll('.login-fields').forEach(panel=>panel.classList.toggle('hidden',panel.id!==panelId));
   $('loginChoices').classList.add('hidden');
   hideMessage('loginMsg');
