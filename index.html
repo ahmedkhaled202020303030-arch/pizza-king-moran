@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#081220">
+<meta name="theme-color" content="#090e15">
 <meta name="description" content="منصة CALVON OPERATIONS لإدارة التوصيل والتشغيل والفروع">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4538,6 +4538,27 @@ html:not(.light-theme) .tag,html:not(.light-theme) .badge{
  background:rgba(88,119,149,.15)!important;color:#b8c7d6!important;
  border-color:rgba(145,168,191,.28)!important;
 }
+
+/* High-specificity overrides neutralize earlier legacy !important rules. */
+html:not(.light-theme) #appPanel button:not(.danger):not(.success):not(.btn-danger):not(.btn-success):not(.status-pill):not(.delivery-status):not(.tag):not(.badge),
+html:not(.light-theme) #appPanel .btn:not(.danger):not(.success):not(.btn-danger):not(.btn-success),
+html:not(.light-theme) #loginPanel button:not(.danger):not(.success),
+html:not(.light-theme) #loginView button:not(.danger):not(.success),
+html:not(.light-theme) .login-card button:not(.danger):not(.success),
+html:not(.light-theme) #appMainNav button:not(.danger):not(.success),
+html:not(.light-theme) #sideNav button[data-page]:not(.danger):not(.success){
+ background:linear-gradient(145deg,#172434,#24374b)!important;
+ color:#e7edf4!important;border:1px solid rgba(145,168,191,.28)!important;
+ box-shadow:0 5px 15px rgba(0,0,0,.25)!important;
+}
+html:not(.light-theme) #appMainNav button.active,
+html:not(.light-theme) #sideNav button[data-page].active,
+html:not(.light-theme) #appPanel .app-nav button.active{
+ background:linear-gradient(100deg,rgba(88,119,149,.24),rgba(88,119,149,.08))!important;
+ color:#c2d0dd!important;border-color:rgba(145,168,191,.38)!important;
+ box-shadow:inset -3px 0 #587795!important;
+}
+
 </style>
 </body></html>`);
  w.document.close();
