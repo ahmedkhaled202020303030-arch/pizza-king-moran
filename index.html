@@ -5210,6 +5210,127 @@ setTheme(theme);btn.addEventListener('click',()=>setTheme(root.classList.contain
 </script>
 <script src="/receipt-scanner.js" defer></script>
 
+
+<style id="calvon-operations-unified-final-v3">
+/* One final source of truth: loaded after every legacy Operations stylesheet. */
+:root{
+ --cv-canvas:#081220!important;--cv-surface:#142238!important;--cv-raised:#1b3049!important;
+ --cv-blue:#4d9dff!important;--cv-ice:#a8d8ff!important;--cv-muted:#9aabc0!important;
+ --cv-line:rgba(168,216,255,.16)!important;
+}
+html:not(.light-theme),html:not(.light-theme) body{
+ background:#081220!important;color:#e5f2ff!important;color-scheme:dark!important;
+}
+html:not(.light-theme) body{
+ background:radial-gradient(ellipse at 12% 0%,rgba(77,157,255,.075),transparent 34%),linear-gradient(145deg,#081220 0%,#0c192a 58%,#101f33 100%)!important;
+}
+/* Sidebar: a single continuous surface, no competing group/card fills. */
+#appView>aside,#sideNav,aside#sideNav,.layout>aside,#appMainNav,#appPanel .app-nav,
+#appPanel aside,.app-nav{
+ background:linear-gradient(180deg,#14263d 0%,#0b1727 100%)!important;
+ color:#e5f2ff!important;border-color:rgba(168,216,255,.17)!important;
+ box-shadow:inset 1px 0 rgba(168,216,255,.06),8px 0 30px rgba(0,0,0,.18)!important;
+}
+#appMainNav:before,#appPanel .app-nav:before{background:transparent!important;opacity:.0!important}
+#appMainNav .ops-nav-group,.app-nav .ops-nav-group,
+#appMainNav .nav-group,.app-nav .nav-group{
+ background:transparent!important;border-color:rgba(168,216,255,.12)!important;
+ box-shadow:none!important;
+}
+#appMainNav .ops-nav-group-title,.app-nav .ops-nav-group-title,
+#appMainNav .nav-caption,.app-nav .nav-caption{
+ color:#8fc5ff!important;background:transparent!important;
+}
+#appMainNav button,#appPanel .app-nav button,#sideNav button[data-page],#sideNav .nav button,
+#appPanel .app-nav button.secondary,#appMainNav button.secondary{
+ background:linear-gradient(145deg,#080d14,#1a2635)!important;
+ color:#dcecff!important;border:1px solid rgba(143,197,255,.18)!important;
+ border-radius:10px!important;box-shadow:0 4px 12px rgba(0,0,0,.22)!important;
+}
+#appMainNav button:hover,#appPanel .app-nav button:hover,#sideNav button[data-page]:hover,#sideNav .nav button:hover{
+ background:linear-gradient(145deg,#172536,#263b52)!important;
+ color:#fff!important;border-color:rgba(143,197,255,.5)!important;
+}
+#appMainNav button.active,#appPanel .app-nav button.active,#sideNav button[data-page].active,#sideNav .nav button.active{
+ background:linear-gradient(145deg,#24384e,#17283b)!important;
+ color:#c8e5ff!important;border:1px solid rgba(143,197,255,.58)!important;
+ box-shadow:inset -3px 0 #8fc5ff,0 5px 14px rgba(0,0,0,.25)!important;
+}
+#appMainNav button:before,#appPanel .app-nav button:before,#sideNav button:before{color:#8fc5ff!important}
+/* Main action buttons: graphite in both themes, never pale blue. */
+#appPanel button:not(.danger):not(.success):not(.btn-danger):not(.btn-success):not(.status-pill):not(.delivery-status):not(.tag):not(.badge):not([role="switch"]),
+#appPanel .btn:not(.danger):not(.success):not(.btn-danger):not(.btn-success),
+#loginPanel button:not(.danger):not(.success),#loginView button:not(.danger):not(.success),
+.login-card button:not(.danger):not(.success),#pwaInstallBtn,
+#appMenuToggle,#themeToggle,#calvonThemeToggle{
+ background:linear-gradient(145deg,#070b11 0%,#111b28 55%,#1b2939 100%)!important;
+ color:#edf6ff!important;border:1px solid rgba(143,197,255,.3)!important;
+ box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.045)!important;
+}
+#appPanel button:not(.danger):not(.success):not(.btn-danger):not(.btn-success):not(.status-pill):not(.delivery-status):hover,
+#appPanel .btn:not(.danger):not(.success):hover,
+#loginPanel button:not(.danger):not(.success):hover,#loginView button:not(.danger):not(.success):hover,
+.login-card button:not(.danger):not(.success):hover,#pwaInstallBtn:hover,
+#appMenuToggle:hover,#themeToggle:hover,#calvonThemeToggle:hover{
+ background:linear-gradient(145deg,#172333,#26394e)!important;
+ border-color:rgba(168,216,255,.58)!important;color:#fff!important;
+}
+#appPanel button.danger,#appPanel .btn.danger,#appPanel .btn-danger,
+#appPanel button[class*="danger"],#appPanel button.cancel-btn{
+ background:linear-gradient(145deg,#8e293b,#b94455)!important;color:#fff!important;border-color:#d66b78!important;
+}
+#appPanel button.success,#appPanel .btn.success,#appPanel .btn-success,
+#appPanel button[class*="success"]{
+ background:linear-gradient(145deg,#12664f,#218b69)!important;color:#fff!important;border-color:#36ad86!important;
+}
+/* Consistent dark surfaces and inputs. */
+#appPanel .panel,#appPanel .card,#appPanel .stat-card,#appPanel .staff-card,
+#appPanel .delivery-order-card,#appPanel .dispatch-lane,#appPanel .modal-card,
+#appPanel .form-card,#appPanel .summary-card,#appPanel .table-wrap{
+ background:linear-gradient(145deg,#172b43,#102036)!important;
+ color:#e5f2ff!important;border-color:rgba(168,216,255,.16)!important;
+}
+#appPanel input,#appPanel select,#appPanel textarea{
+ background:#0c1b2e!important;color:#e5f2ff!important;border-color:#36516e!important;
+}
+/* Light theme stays clean, but action buttons remain graphite. */
+html.light-theme,html.light-theme body{background:#eaf1f8!important;color:#17283d!important;color-scheme:light!important}
+html.light-theme #appView>aside,html.light-theme #sideNav,html.light-theme aside#sideNav,
+html.light-theme .layout>aside,html.light-theme #appMainNav,html.light-theme #appPanel .app-nav,
+html.light-theme #appPanel aside,.light-theme .app-nav{
+ background:linear-gradient(180deg,#f7fbff 0%,#e7f0f9 100%)!important;
+ color:#243d58!important;border-color:#c9dced!important;box-shadow:8px 0 24px rgba(34,69,105,.07)!important;
+}
+html.light-theme #appMainNav .ops-nav-group,html.light-theme .app-nav .ops-nav-group,
+html.light-theme #appMainNav .nav-group,html.light-theme .app-nav .nav-group{
+ background:transparent!important;border-color:#d5e4f1!important;box-shadow:none!important;
+}
+html.light-theme #appMainNav .ops-nav-group-title,html.light-theme .app-nav .ops-nav-group-title,
+html.light-theme #appMainNav .nav-caption,html.light-theme .app-nav .nav-caption{color:#3977ae!important}
+html.light-theme #appMainNav button,html.light-theme #appPanel .app-nav button,
+html.light-theme #sideNav button[data-page],html.light-theme #sideNav .nav button{
+ background:linear-gradient(145deg,#101820,#263648)!important;color:#edf6ff!important;
+ border:1px solid rgba(77,157,255,.24)!important;box-shadow:0 4px 12px rgba(34,69,105,.12)!important;
+}
+html.light-theme #appMainNav button.active,html.light-theme #appPanel .app-nav button.active,
+html.light-theme #sideNav button[data-page].active,html.light-theme #sideNav .nav button.active{
+ background:linear-gradient(145deg,#263b52,#142235)!important;color:#d9edff!important;
+ border-color:#6eaee7!important;box-shadow:inset -3px 0 #a8d8ff,0 4px 12px rgba(34,69,105,.14)!important;
+}
+html.light-theme #appPanel button:not(.danger):not(.success):not(.btn-danger):not(.btn-success):not(.status-pill):not(.delivery-status):not(.tag):not(.badge):not([role="switch"]),
+html.light-theme #appPanel .btn:not(.danger):not(.success):not(.btn-danger):not(.btn-success),
+html.light-theme #loginPanel button:not(.danger):not(.success),html.light-theme #loginView button:not(.danger):not(.success),
+html.light-theme .login-card button:not(.danger):not(.success),html.light-theme #pwaInstallBtn,
+html.light-theme #appMenuToggle,html.light-theme #themeToggle,html.light-theme #calvonThemeToggle{
+ background:linear-gradient(145deg,#101820 0%,#263648 100%)!important;color:#f2f7ff!important;
+ border:1px solid rgba(77,157,255,.34)!important;box-shadow:0 6px 16px rgba(15,30,48,.22)!important;
+}
+html.light-theme #appPanel button.danger,html.light-theme #appPanel .btn-danger,
+html.light-theme #appPanel button[class*="danger"]{background:linear-gradient(145deg,#8e293b,#b94455)!important;color:#fff!important}
+html.light-theme #appPanel button.success,html.light-theme #appPanel .btn-success,
+html.light-theme #appPanel button[class*="success"]{background:linear-gradient(145deg,#12664f,#218b69)!important;color:#fff!important}
+</style>
+
 </body>
   </html>
   
