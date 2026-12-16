@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#081220",
-  "theme_color": "#081220",
+  "background_color": "#090e15",
+  "theme_color": "#090e15",
   "icons": [
     {
       "src": "/icons/calvon-app-icon.svg",
