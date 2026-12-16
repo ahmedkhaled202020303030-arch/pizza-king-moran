@@ -4278,7 +4278,37 @@ function printDeliveryOrderReceipt(orderId){
  <p class="label">الأصناف:</p><p>${esc(o.items)}</p><div class="line"></div>
  <p>طريقة الدفع: ${esc(deliveryPaymentLabel(o.payment_method))}</p><p class="total">الإجمالي: ${amount} ج.م</p>
  <div class="line"></div><p>ملاحظات: ${esc(o.notes)}</p><p class="center">شكراً لطلبكم</p>
- <script>window.onload=()=>{window.print();};<\\/script></body></html>`);
+ <script>window.onload=()=>{window.print();};<\\/script><style id="calvon-arctic-final-override">
+:root{--gold:#4d9dff!important;--gold2:#a8d8ff!important;--orange:#4d9dff!important;--orange-dark:#287bd7!important;--calvon-gold:#4d9dff!important;--calvon-gold-bright:#a8d8ff!important;--line:rgba(168,216,255,.2)!important}
+html,body{--gold:#4d9dff!important;--gold2:#a8d8ff!important;--orange:#4d9dff!important;--orange-dark:#287bd7!important}
+header .brand-mark,.brand-logo{background:linear-gradient(145deg,#a8d8ff,#287bd7)!important;color:#081220!important;box-shadow:0 6px 20px rgba(77,157,255,.25)!important}
+.nav button.active,.app-nav button.active{background:linear-gradient(100deg,rgba(77,157,255,.18),rgba(77,157,255,.05))!important;border-color:rgba(77,157,255,.5)!important;color:#b8ddff!important;box-shadow:inset -3px 0 #4d9dff!important}
+.nav .nav-icon,.eyebrow,.section-title h2,.delivery-branch-performance-title,.delivery-chart-heading h3,.delivery-order-number,.delivery-menu-total{color:#8fc5ff!important}
+.panel,.stat,.stat-card,.delivery-orders-summary .delivery-summary-card,.delivery-order-card,.delivery-performance,.delivery-weekday-card,.delivery-dispatch-lane,.dispatch-lane{border-color:rgba(168,216,255,.2)!important}
+.stat strong,.stat-card strong,.delivery-summary-card strong,.delivery-order-total strong,.delivery-chart-label b,.delivery-average-order-value{color:#b8ddff!important}
+.bar-fill,.delivery-daily-bar-fill,.delivery-weekday-fill,.delivery-average-order-fill{background:linear-gradient(90deg,#287bd7,#4d9dff,#a8d8ff)!important}
+.bar-track,.delivery-daily-bar-track,.delivery-weekday-track,.delivery-average-order-track{background:#203b5b!important}
+.tag,.delivery-top-tag,.delivery-daily-trend-summary>span{background:rgba(77,157,255,.13)!important;border-color:rgba(77,157,255,.3)!important;color:#b8ddff!important}
+.delivery-order-total{background:rgba(77,157,255,.09)!important;border-color:rgba(77,157,255,.22)!important}
+.delivery-order-card{background:linear-gradient(145deg,#1e3046,#122032)!important}
+.delivery-order-number,.delivery-card-details a{color:#8fc5ff!important}
+.delivery-status.new,.delivery-status.picked{background:#263b55!important;color:#b8ddff!important;border-color:#477db3!important}
+.delivery-status.assigned,.delivery-status.accepted{background:#172f49!important;color:#a8d8ff!important;border-color:#315f8b!important}
+.delivery-status.done{background:#183b35!important;color:#a8e8ce!important;border-color:#347e69!important}
+#themeToggle,#calvonThemeToggle{background:rgba(77,157,255,.13)!important;color:#b8ddff!important;border:1px solid rgba(168,216,255,.35)!important;box-shadow:none!important}
+button:not(.secondary):not(.light):not(.danger):not(.ghost):not(#themeToggle):not(#calvonThemeToggle):not(.delivery-status){background:linear-gradient(120deg,#287bd7,#4d9dff)!important;color:#fff!important;border:1px solid rgba(168,216,255,.35)!important;box-shadow:0 5px 16px rgba(31,115,208,.2)!important}
+input:focus,select:focus,textarea:focus{border-color:#4d9dff!important;box-shadow:0 0 0 3px rgba(77,157,255,.16)!important}
+html.light-theme{--gold:#287bd7!important;--gold2:#236fbd!important;--orange:#287bd7!important;--orange-dark:#236fbd!important;--calvon-gold:#287bd7!important;--calvon-gold-bright:#236fbd!important;--line:rgba(35,89,143,.14)!important}
+html.light-theme .nav button.active,html.light-theme .app-nav button.active{background:#e8f3ff!important;border-color:#b9d9f6!important;color:#236fbd!important}
+html.light-theme .delivery-order-card{background:#fff!important;color:#17283d!important;border-color:#d5e2ef!important}
+html.light-theme .delivery-order-card h3,html.light-theme .delivery-order-total strong,html.light-theme .delivery-summary-card strong,html.light-theme .delivery-chart-label b{color:#236fbd!important}
+html.light-theme .delivery-order-total{background:#e8f3ff!important;border-color:#c8e1fa!important}
+html.light-theme .delivery-status.new,html.light-theme .delivery-status.picked,html.light-theme .delivery-status.assigned,html.light-theme .delivery-status.accepted{background:#e8f3ff!important;color:#236fbd!important;border-color:#c8e1fa!important}
+html.light-theme .delivery-performance,html.light-theme .delivery-weekday-card,html.light-theme .delivery-orders-summary .delivery-summary-card{background:#fff!important;border-color:#d5e2ef!important}
+html.light-theme .bar-track,html.light-theme .delivery-daily-bar-track,html.light-theme .delivery-weekday-track,html.light-theme .delivery-average-order-track{background:#dce9f6!important}
+html.light-theme .tag,html.light-theme .delivery-top-tag,html.light-theme .delivery-daily-trend-summary>span{background:#e8f3ff!important;color:#236fbd!important;border-color:#c8e1fa!important}
+</style>
+</body></html>`);
  w.document.close();
 }
 async function showDeliveryOrderReceipt(orderId){
