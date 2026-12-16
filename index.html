@@ -3010,27 +3010,7 @@ const BUSINESS_SUPABASE_URL='https://mkcxwkpspirazwujlwul.supabase.co';
 const BUSINESS_SUPABASE_ANON_KEY='sb_publishable_-W0kJyrPdLMOQW9HCrW1xQ_YKkW1FCY';
 const businessAuth=window.supabase.createClient(BUSINESS_SUPABASE_URL,BUSINESS_SUPABASE_ANON_KEY,{auth:{storageKey:'calvon-business-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 
-async function purgeLegacyCustomerAudio(){
-  try{
-    const paths=[];
-    async function collect(folder=''){
-      const listed=await db.storage.from('customer-audio').list(folder,{limit:100});
-      if(listed.error)throw listed.error;
-      for(const item of listed.data||[]){
-        const path=folder?folder+'/'+item.name:item.name;
-        if(item.id)paths.push(path);
-        else await collect(path);
-      }
-    }
-    await collect('');
-    for(let i=0;i<paths.length;i+=100){
-      const removed=await db.storage.from('customer-audio').remove(paths.slice(i,i+100));
-      if(removed.error)throw removed.error;
-    }
-    const bucket=await db.storage.deleteBucket('customer-audio');
-    if(bucket.error && !/not found|does not exist/i.test(bucket.error.message||''))throw bucket.error;
-  }catch(error){console.warn('Legacy customer storage cleanup:',error);}
-}
+// Legacy customer-audio cleanup intentionally disabled: preserve existing customer files.
 
 
 
@@ -4490,6 +4470,75 @@ html.light-theme #loginView button,html.light-theme #loginPanel button,html.ligh
  border:1px solid rgba(77,157,255,.42)!important;
 }
 </style>
+
+<style id="calvon-midnight-steel-theme">
+:root{
+ --bg:#090e15!important;--panel:#111a25!important;--panel2:#172333!important;
+ --line:#2a3a4d!important;--gold:#587795!important;--gold2:#91a8bf!important;
+ --orange:#587795!important;--orange-dark:#3d5873!important;
+ --navy:#0a111a!important;--navy-2:#111d2b!important;
+ --text:#e7edf4!important;--muted:#9aa9b8!important;
+ --cv-canvas:#090e15!important;--cv-surface:#111a25!important;--cv-raised:#172333!important;
+ --cv-blue:#587795!important;--cv-ice:#91a8bf!important;--cv-muted:#9aa9b8!important;
+ --cv-line:rgba(145,168,191,.17)!important;
+}
+html:not(.light-theme),html:not(.light-theme) body{
+ background:#090e15!important;color:#e7edf4!important;color-scheme:dark!important;
+}
+html:not(.light-theme) body{
+ background:radial-gradient(ellipse at 12% 0%,rgba(88,119,149,.12),transparent 36%),
+ linear-gradient(145deg,#090e15 0%,#0d1722 58%,#111d2a 100%)!important;
+}
+html:not(.light-theme) header,.layout>aside,#appMainNav,#sideNav,.app-nav,
+#appPanel aside,#appView>aside{
+ background:linear-gradient(180deg,#121d29,#0c141e)!important;
+ border-color:rgba(145,168,191,.16)!important;color:#e7edf4!important;
+}
+html:not(.light-theme) .brand-mark,.brand-logo,.calvon-mark{
+ background:linear-gradient(145deg,#6f8ba7,#344d68)!important;
+ color:#f4f7fa!important;border-color:#7891aa!important;
+ box-shadow:0 7px 20px rgba(52,77,104,.24)!important;
+}
+html:not(.light-theme) .brand small,.nav-caption,.ops-nav-group-title,.eyebrow{color:#91a8bf!important}
+html:not(.light-theme) .nav button.active,.app-nav button.active,#appMainNav button.active,
+#sideNav button[data-page].active{
+ background:linear-gradient(100deg,rgba(88,119,149,.24),rgba(88,119,149,.08))!important;
+ color:#c2d0dd!important;border-color:rgba(145,168,191,.38)!important;
+ box-shadow:inset -3px 0 #587795!important;
+}
+html:not(.light-theme) .panel,html:not(.light-theme) .card,html:not(.light-theme) .stat,
+html:not(.light-theme) .stat-card,html:not(.light-theme) .staff-card,
+html:not(.light-theme) .delivery-order-card,html:not(.light-theme) .dispatch-lane,
+html:not(.light-theme) .modal-card,html:not(.light-theme) .form-card,
+html:not(.light-theme) .summary-card,html:not(.light-theme) .table-wrap{
+ background:linear-gradient(145deg,#172333,#101923)!important;
+ color:#e7edf4!important;border-color:rgba(145,168,191,.16)!important;
+}
+html:not(.light-theme) button:not(.danger):not(.success):not(.btn-danger):not(.btn-success):not(.status-pill):not(.delivery-status),
+html:not(.light-theme) .btn:not(.danger):not(.success):not(.btn-danger):not(.btn-success),
+html:not(.light-theme) #pwaInstallBtn{
+ background:linear-gradient(145deg,#172434,#24374b)!important;
+ color:#e7edf4!important;border:1px solid rgba(145,168,191,.28)!important;
+ box-shadow:0 5px 15px rgba(0,0,0,.25)!important;
+}
+html:not(.light-theme) button:hover:not(.danger):not(.success),
+html:not(.light-theme) .btn:hover:not(.danger):not(.success){
+ background:linear-gradient(145deg,#203249,#30465e)!important;border-color:#587795!important;
+}
+html:not(.light-theme) input,html:not(.light-theme) select,html:not(.light-theme) textarea{
+ background:#0c151f!important;color:#e7edf4!important;border-color:#35485d!important;
+}
+html:not(.light-theme) input:focus,html:not(.light-theme) select:focus,html:not(.light-theme) textarea:focus{
+ border-color:#587795!important;box-shadow:0 0 0 3px rgba(88,119,149,.17)!important;
+}
+html:not(.light-theme) th{background:#1b2a3a!important;color:#b8c7d6!important}
+html:not(.light-theme) .stat strong,html:not(.light-theme) .metric-value,
+html:not(.light-theme) .kpi-value{color:#a8bbcd!important}
+html:not(.light-theme) .tag,html:not(.light-theme) .badge{
+ background:rgba(88,119,149,.15)!important;color:#b8c7d6!important;
+ border-color:rgba(145,168,191,.28)!important;
+}
+</style>
 </body></html>`);
  w.document.close();
 }
@@ -4738,7 +4787,7 @@ function openTrips(){hideOperationsViews();$('tripsView').classList.remove('hidd
 
 async function showApp(user,admin,managerProfile=null,operationsManager=false) {
   currentUser=user; isAdmin=admin; isOperationsManager=operationsManager; isBranchManager=!!managerProfile; currentManagerProfile=managerProfile;
-   if(admin) void purgeLegacyCustomerAudio();
+   // Never purge customer-audio files during administrator sign-in.
   $('loginPanel').classList.add('hidden'); $('appPanel').classList.remove('hidden');
   $('welcomeText').textContent=operationsManager?'مرحباً بك M.Tamer':admin?'مرحباً بك M.Ahmed':isBranchManager?'مرحباً بك M.'+(toEnglishName(user?.user_metadata?.display_name||currentManagerProfile?.username)||String(currentManagerProfile?.username||'Manager')):'مرحباً بك';
   $('welcomeText').style.color=operationsManager?'#4d9dff':'';
