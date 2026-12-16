@@ -2501,84 +2501,45 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 @media(max-width:900px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}}
 @media(max-width:360px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid,#appPanel #tripsView .delivery-dispatch-lane-body{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}#appPanel #tripsView .delivery-order-card{padding:5px!important}#appPanel #tripsView .delivery-order-actions button{padding:2px 3px!important;font-size:6px!important}}
 </style><style id="calvon-live-map-style">.delivery-map-live-status{display:inline-flex;padding:5px 10px;border:1px solid rgba(212,175,55,.45);border-radius:20px;color:#e5c66b;font-weight:800;font-size:12px}.delivery-map-marker{width:18px;height:18px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 10px #0008;position:relative}.delivery-map-marker.available{background:#20b978}.delivery-map-marker.busy{background:#e6a52f}.delivery-map-marker.unavailable,.delivery-map-marker.stale{background:#888;opacity:.7}.delivery-map-marker.live:after{content:"";position:absolute;inset:-7px;border:2px solid currentColor;border-radius:50%;animation:calvonLivePulse 1.8s infinite;opacity:.7}.delivery-map-marker.available.live{color:#20b978}.delivery-map-marker.busy.live{color:#e6a52f}@keyframes calvonLivePulse{0%{transform:scale(.65);opacity:.75}100%{transform:scale(1.55);opacity:0}}</style>
-<style id="calvon-design-system-v1">
-:root{
- --calvon-canvas:#08090b;--calvon-canvas-raised:#101215;--calvon-surface:#17191d;
- --calvon-surface-raised:#1d2025;--calvon-surface-inset:#0d0f12;
- --calvon-gold:#d6b15b;--calvon-gold-bright:#f2d58d;--calvon-gold-deep:#8c6a2e;
- --calvon-text:#f5f2ea;--calvon-text-secondary:#c0bdb5;--calvon-muted:#898b90;
- --calvon-line:rgba(214,177,91,.18);--calvon-line-strong:rgba(214,177,91,.38);
- --calvon-success:#27b879;--calvon-warning:#e6a52f;--calvon-danger:#d85a5a;
- color-scheme:dark;
-}
-html,body{background-color:var(--calvon-canvas)!important;color:var(--calvon-text)!important}
-body{
- font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif!important;
- background:
-  radial-gradient(ellipse at 14% 8%,rgba(124,128,136,.13),transparent 31%),
-  radial-gradient(ellipse at 88% 34%,rgba(94,98,106,.10),transparent 29%),
-  linear-gradient(145deg,#08090b 0%,#0d0f12 54%,#08090b 100%)!important;
-}
-header{
- background:
-  radial-gradient(ellipse at 50% 0%,rgba(214,177,91,.12),transparent 54%),
-  linear-gradient(145deg,#0b0c0e,#121417 62%,#090a0c)!important;
- color:var(--calvon-text)!important;border-bottom:1px solid var(--calvon-line-strong)!important;
-}
-header p{color:var(--calvon-text-secondary)!important}
-main{color:var(--calvon-text)!important}
-.panel,.record,.stat-card,.delivery-order-card,.delivery-rep-card,.delivery-dispatch-lane,
-.dialog-card,.modal-card{
- background:linear-gradient(145deg,rgba(29,32,37,.97),rgba(18,20,23,.98))!important;
- color:var(--calvon-text)!important;border:1px solid var(--calvon-line)!important;
- box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.025)!important;
-}
-h1,h2,h3,h4,.stat-card strong,.record strong,.delivery-order-card strong{
- color:var(--calvon-text)!important;
-}
-h2,h3{font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif!important}
-p,label,.muted,.stat-card p,.record p{color:var(--calvon-text-secondary)!important}
-small,.caption,.delivery-card-quick-meta{color:var(--calvon-muted)!important}
-input,select,textarea{
- background:var(--calvon-surface-inset)!important;color:var(--calvon-text)!important;
- border:1px solid rgba(190,193,199,.18)!important;border-radius:9px!important;
-}
-input::placeholder,textarea::placeholder{color:#777b82!important}
-input:focus,select:focus,textarea:focus{
- border-color:var(--calvon-gold)!important;
- box-shadow:0 0 0 3px rgba(214,177,91,.13)!important;
-}
-button{
- border-radius:10px!important;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif!important;
-}
-button:not(.secondary):not(.light):not(.danger):not(.delivery-order-action):not(.icon-button){
- background:linear-gradient(110deg,#e4c477,#bd9148)!important;color:#17130b!important;
- border:1px solid rgba(242,213,141,.65)!important;
- box-shadow:0 5px 15px rgba(177,132,54,.15)!important;
-}
-button.secondary,.secondary,.light{
- background:linear-gradient(145deg,#292c31,#1b1e22)!important;color:var(--calvon-text)!important;
- border:1px solid rgba(214,177,91,.2)!important;box-shadow:none!important;
-}
-button.danger,.danger{background:#7e3034!important;color:#fff!important;border:1px solid rgba(216,90,90,.38)!important}
-button:focus-visible{outline:2px solid var(--calvon-gold-bright)!important;outline-offset:2px!important}
-.tag,.rating-chip{background:rgba(214,177,91,.12)!important;color:var(--calvon-gold-bright)!important;border:1px solid var(--calvon-line)!important}
-.stat-icon{background:rgba(214,177,91,.12)!important;color:var(--calvon-gold-bright)!important}
-#loginPanel{color:var(--calvon-text)!important}
-dialog,.report-dialog-card{
- background:#141619!important;color:var(--calvon-text)!important;border:1px solid var(--calvon-line-strong)!important;
-}
-dialog::backdrop{background:rgba(0,0,0,.72)!important;backdrop-filter:blur(5px)}
-#appPanel .panel{background:linear-gradient(145deg,#191b1f,#121417)!important}
-@media(max-width:680px){
- .panel{padding:14px!important}
- .stat-card{background:linear-gradient(145deg,#1d2025,#141619)!important}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-</style>
 
+
+<style id="calvon-arctic-design-system">
+:root{--cv-canvas:#081220;--cv-surface:#152032;--cv-raised:#1e3a57;--cv-blue:#4d9dff;--cv-ice:#a8d8ff;--cv-snow:#f2f7ff;--cv-muted:#9aabc0;--cv-line:rgba(168,216,255,.16);--cv-success:#28a879;--cv-warning:#e5a33b;--cv-danger:#d65b66;color-scheme:dark}
+html,body{background:var(--cv-canvas)!important;color:var(--cv-snow)!important;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif!important}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(77,157,255,.12),transparent 34%),radial-gradient(ellipse at 88% 78%,rgba(168,216,255,.07),transparent 32%),linear-gradient(145deg,#081220,#0d1929 58%,#081220)!important}
+header{background:linear-gradient(110deg,#0b1727,#152a42 58%,#0b1727)!important;color:var(--cv-snow)!important;border-bottom:1px solid rgba(77,157,255,.3)!important}
+header p,header small{color:#b6cce3!important}
+.panel,.stat-card,.record,.upload-card,.complaint-card,.staff-card,.staff-form,.attendance-card,.delivery-order-card,.delivery-rep-card,.delivery-dispatch-lane,.card,.modal-card,.dialog-card{background:linear-gradient(145deg,rgba(30,48,70,.97),rgba(18,32,50,.98))!important;color:var(--cv-snow)!important;border:1px solid var(--cv-line)!important;box-shadow:0 12px 30px rgba(0,0,0,.2)!important}
+h1,h2,h3,h4,strong,.stat-card strong,.record strong{color:var(--cv-snow)!important}
+p,label,.muted,.stat-card p,.record p{color:#c0d0e2!important}
+small,.caption{color:var(--cv-muted)!important}
+input,select,textarea{background:#0d1a2a!important;color:var(--cv-snow)!important;border:1px solid rgba(168,216,255,.2)!important;border-radius:9px!important;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#8498b1!important}
+input:focus,select:focus,textarea:focus{border-color:var(--cv-blue)!important;box-shadow:0 0 0 3px rgba(77,157,255,.16)!important}
+button:not(.secondary):not(.light):not(.danger):not(.ghost):not(#themeToggle):not(#calvonThemeToggle){background:linear-gradient(120deg,#287bd7,#4d9dff)!important;color:#fff!important;border:1px solid rgba(168,216,255,.35)!important;box-shadow:0 5px 16px rgba(31,115,208,.2)!important}
+button.secondary,.secondary,button.ghost,.ghost{background:#1b3049!important;color:#e5f2ff!important;border:1px solid rgba(168,216,255,.18)!important;box-shadow:none!important}
+button.danger,.danger{background:#873c4b!important;color:#fff!important;border:1px solid rgba(214,91,102,.4)!important}
+.tag,.rating-chip,.report-total{background:rgba(77,157,255,.14)!important;color:#b8ddff!important;border:1px solid rgba(77,157,255,.25)!important}
+#loginView,#loginPanel{color:var(--cv-snow)!important}
+#calvonThemeToggle,#themeToggle{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(77,157,255,.13)!important;color:#b8ddff!important;border:1px solid rgba(168,216,255,.28)!important;cursor:pointer}
+#calvonThemeToggle svg,#themeToggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.light-theme{color-scheme:light;--cv-canvas:#eaf1f8;--cv-surface:#fff;--cv-raised:#e4eef8;--cv-snow:#17283d;--cv-muted:#64788f;--cv-line:rgba(35,89,143,.14)}
+html.light-theme,html.light-theme body{background:#eaf1f8!important;color:#17283d!important}
+html.light-theme body{background:radial-gradient(ellipse at 12% 8%,rgba(77,157,255,.13),transparent 34%),linear-gradient(145deg,#eef4fa,#e6eef7)!important}
+html.light-theme header{background:linear-gradient(110deg,#fff,#e8f2fc)!important;color:#17283d!important;border-bottom:1px solid #c9dced!important}
+html.light-theme header p,html.light-theme header small{color:#526b85!important}
+html.light-theme .panel,html.light-theme .stat-card,html.light-theme .record,html.light-theme .upload-card,html.light-theme .complaint-card,html.light-theme .staff-card,html.light-theme .staff-form,html.light-theme .attendance-card,html.light-theme .delivery-order-card,html.light-theme .delivery-rep-card,html.light-theme .delivery-dispatch-lane,html.light-theme .card,html.light-theme .modal-card,html.light-theme .dialog-card{background:#fff!important;color:#17283d!important;border-color:#d5e2ef!important;box-shadow:0 8px 24px rgba(34,69,105,.08)!important}
+html.light-theme h1,html.light-theme h2,html.light-theme h3,html.light-theme h4,html.light-theme strong,html.light-theme .stat-card strong,html.light-theme .record strong{color:#17283d!important}
+html.light-theme p,html.light-theme label,html.light-theme .muted,html.light-theme .stat-card p,html.light-theme .record p{color:#52677f!important}
+html.light-theme small,html.light-theme .caption{color:#71869d!important}
+html.light-theme input,html.light-theme select,html.light-theme textarea{background:#f8fbff!important;color:#17283d!important;border-color:#cddceb!important;color-scheme:light}
+html.light-theme input::placeholder,html.light-theme textarea::placeholder{color:#8395a8!important}
+html.light-theme button.secondary,html.light-theme .secondary,html.light-theme button.ghost,html.light-theme .ghost{background:#edf4fb!important;color:#244361!important;border-color:#d3e1ef!important}
+html.light-theme .tag,html.light-theme .rating-chip,html.light-theme .report-total{background:#e8f3ff!important;color:#2469ad!important;border-color:#c8e1fa!important}
+html.light-theme #calvonThemeToggle,html.light-theme #themeToggle{background:#e3f1ff!important;color:#236fbd!important;border-color:#c2dcf4!important}
+@media(max-width:680px){.panel{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 
@@ -5031,8 +4992,8 @@ if (window.DELIVERY_APP_MODE) {
 </script>
 
 <script>
-(()=>{const root=document.documentElement,btn=document.getElementById('themeToggle');if(!btn)return;let theme='dark';try{theme=localStorage.getItem('pkm-theme')||'dark'}catch(e){}
-function setTheme(t){const light=t==='light';root.classList.toggle('light-theme',light);btn.innerHTML=light?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';btn.title=light?'التحويل إلى الوضع الداكن':'التحويل إلى الوضع الفاتح';btn.setAttribute('aria-label',btn.title);try{localStorage.setItem('pkm-theme',t)}catch(e){}}
+(()=>{const root=document.documentElement,btn=document.getElementById('themeToggle');if(!btn)return;let theme='dark';try{theme=localStorage.getItem('calvon-operations-theme')||'dark'}catch(e){}
+function setTheme(t){const light=t==='light';root.classList.toggle('light-theme',light);btn.innerHTML=light?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';btn.title=light?'التحويل إلى الوضع الداكن':'التحويل إلى الوضع الفاتح';btn.setAttribute('aria-label',btn.title);try{localStorage.setItem('calvon-operations-theme',t)}catch(e){}}
 setTheme(theme);btn.addEventListener('click',()=>setTheme(root.classList.contains('light-theme')?'dark':'light'));})();
 </script>
 <script src="/receipt-scanner.js" defer></script>
