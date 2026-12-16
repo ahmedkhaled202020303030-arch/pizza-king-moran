@@ -5329,6 +5329,22 @@ html.light-theme #appPanel button.danger,html.light-theme #appPanel .btn-danger,
 html.light-theme #appPanel button[class*="danger"]{background:linear-gradient(145deg,#8e293b,#b94455)!important;color:#fff!important}
 html.light-theme #appPanel button.success,html.light-theme #appPanel .btn-success,
 html.light-theme #appPanel button[class*="success"]{background:linear-gradient(145deg,#12664f,#218b69)!important;color:#fff!important}
+
+/* Navigation state wins over generic button rules, including selected items. */
+#appPanel .app-nav button.active:not(.danger):not(.success):not(.status-pill):not(.delivery-status),
+#appMainNav button.active:not(.danger):not(.success):not(.status-pill):not(.delivery-status),
+#sideNav button[data-page].active:not(.danger):not(.success){
+ background:linear-gradient(145deg,#263b52,#142235)!important;
+ color:#d9edff!important;border:1px solid rgba(143,197,255,.62)!important;
+ box-shadow:inset -3px 0 #a8d8ff,0 5px 14px rgba(0,0,0,.25)!important;
+}
+html.light-theme #appPanel .app-nav button.active:not(.danger):not(.success):not(.status-pill):not(.delivery-status),
+html.light-theme #appMainNav button.active:not(.danger):not(.success):not(.status-pill):not(.delivery-status),
+html.light-theme #sideNav button[data-page].active:not(.danger):not(.success){
+ background:linear-gradient(145deg,#263b52,#142235)!important;
+ color:#d9edff!important;border:1px solid #6eaee7!important;
+ box-shadow:inset -3px 0 #a8d8ff,0 5px 14px rgba(15,30,48,.2)!important;
+}
 </style>
 
 </body>
