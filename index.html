@@ -3288,6 +3288,9 @@ async function processManagerRequest(requestId,action,branch=''){
 
 let currentDeliveryRep = null;
 let deliveryRepWatchId = null;
+let deliveryRepLocationWriteBusy = false;
+let deliveryRepLastLocationWriteAt = 0;
+let deliveryRepLastCoordinates = null;
 
 function stopDeliveryRepTracking(){
  if(deliveryRepWatchId!==null&&navigator.geolocation){
@@ -3304,19 +3307,31 @@ function startDeliveryRepTracking(){
   return;
  }
  $('deliveryRepLocationMessage').textContent='جارٍ طلب إذن الموقع وتحديث موقعك أثناء العمل...';
- deliveryRepWatchId=navigator.geolocation.watchPosition(async position=>{
-  if(!currentDeliveryRep)return;
+ const publishPosition=async position=>{
+  if(!currentDeliveryRep||deliveryRepLocationWriteBusy)return;
   const {latitude,longitude,accuracy}=position.coords;
-  const {error}=await db.rpc('update_delivery_rep_location',{
-   p_latitude:latitude,p_longitude:longitude,p_accuracy_m:accuracy
-  });
-  $('deliveryRepLocationMessage').textContent=error
-   ?'تعذر تحديث الموقع: '+error.message
-   :'موقعك يتحدث الآن أثناء حالة العمل.';
- },error=>{
+  const now=Date.now(),previous=deliveryRepLastCoordinates;
+  const moved=!previous||Math.abs(latitude-previous.latitude)+Math.abs(longitude-previous.longitude)>0.000025;
+  if(!moved&&now-deliveryRepLastLocationWriteAt<12000)return;
+  deliveryRepLocationWriteBusy=true;
+  try{
+   const {error}=await db.rpc('update_delivery_rep_location',{p_latitude:latitude,p_longitude:longitude,p_accuracy_m:accuracy});
+   if(error)throw error;
+   deliveryRepLastCoordinates={latitude,longitude};deliveryRepLastLocationWriteAt=Date.now();
+   $('deliveryRepLocationMessage').textContent='● موقعك مباشر — آخر تحديث '+new Date().toLocaleTimeString('ar-EG');
+  }catch(error){$('deliveryRepLocationMessage').textContent='تعذر تحديث الموقع: '+(error.message||'تحقق من الاتصال');}
+  finally{deliveryRepLocationWriteBusy=false;}
+ };
+ deliveryRepWatchId=navigator.geolocation.watchPosition(publishPosition,error=>{
   const messages={1:'اسمح للموقع بالوصول إلى موقعك من إعدادات الهاتف.',2:'تعذر تحديد موقعك حالياً.',3:'انتهت مهلة تحديد الموقع، حاول مرة أخرى.'};
   $('deliveryRepLocationMessage').textContent=messages[error.code]||'تعذر تحديد الموقع.';
- },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+ if(!window.__calvonRepLocationResume){
+  window.__calvonRepLocationResume=true;
+  document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState==='visible'&&currentDeliveryRep&&currentDeliveryRep.availability_status!=='unavailable')navigator.geolocation?.getCurrentPosition(publishPosition,()=>{}, {enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  });
+ }
 }
 
 function renderDeliveryRepStatus(status){
@@ -3692,10 +3707,11 @@ async function loginGuest() {
 }
 
 
-let deliveryRepsLeafletMap=null,deliveryRepsMapMarkers=new Map(),deliveryRepsMapInterval=null,deliveryRepsMapLoading=false,deliveryMapHasInitialFit=false,deliveryRepsRealtimeChannel=null,deliveryMapRefreshDebounce=null;
+let deliveryRepsLeafletMap=null,deliveryRepsMapMarkers=new Map(),deliveryRepsMapInterval=null,deliveryRepsMapLoading=false,deliveryMapRefreshPending=false,deliveryMapHasInitialFit=false,deliveryRepsRealtimeChannel=null,deliveryMapRefreshDebounce=null;
 const DELIVERY_LATE_MINUTES=45;
 function stopDeliveryRepsMapRefresh(){if(deliveryRepsMapInterval){clearInterval(deliveryRepsMapInterval);deliveryRepsMapInterval=null;}if(deliveryMapRefreshDebounce){clearTimeout(deliveryMapRefreshDebounce);deliveryMapRefreshDebounce=null;}if(deliveryRepsRealtimeChannel){db.removeChannel(deliveryRepsRealtimeChannel);deliveryRepsRealtimeChannel=null;}}
-function clearDeliveryRepsMapMarkers(){deliveryRepsMapMarkers.forEach(marker=>marker.remove());deliveryRepsMapMarkers.clear();}
+function clearDeliveryRepsMapMarkers(){deliveryRepsMapMarkers.forEach(marker=>{if(marker._calvonMoveFrame)cancelAnimationFrame(marker._calvonMoveFrame);marker.remove();});deliveryRepsMapMarkers.clear();}
+function moveDeliveryMapMarker(marker,target,duration=650){const start=marker.getLatLng(),started=performance.now();if(marker._calvonMoveFrame)cancelAnimationFrame(marker._calvonMoveFrame);const step=now=>{const t=Math.min(1,(now-started)/duration),ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;marker.setLatLng([start.lat+(target[0]-start.lat)*ease,start.lng+(target[1]-start.lng)*ease]);if(t<1)marker._calvonMoveFrame=requestAnimationFrame(step);else marker._calvonMoveFrame=null;};marker._calvonMoveFrame=requestAnimationFrame(step);}
 function initDeliveryRepsMap(){
  if(deliveryRepsLeafletMap)return;
  if(!window.L){showMessage('deliveryMapMessage','تعذر تحميل مكتبة الخرائط. تحقق من اتصال الإنترنت ثم أعد المحاولة.',true);return;}
@@ -3703,7 +3719,7 @@ function initDeliveryRepsMap(){
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(deliveryRepsLeafletMap);
 }
 async function loadDeliveryRepsMap(){
- if(deliveryRepsMapLoading||!currentUser)return;deliveryRepsMapLoading=true;
+ if(!currentUser)return;if(deliveryRepsMapLoading){deliveryMapRefreshPending=true;return;}deliveryRepsMapLoading=true;
  try{
   initDeliveryRepsMap();if(!deliveryRepsLeafletMap)return;
   const branch=$('deliveryMapBranchFilter').value;
@@ -3711,7 +3727,7 @@ async function loadDeliveryRepsMap(){
   if(rq.error)throw rq.error;
   let reps=rq.data||[];if(branch)reps=reps.filter(x=>x.branch===branch);
   const ids=reps.map(x=>x.user_id);let locs=[];
-  if(ids.length){const q=await db.from('delivery_rep_locations').select('user_id,latitude,longitude,recorded_at').in('user_id',ids);if(q.error)throw q.error;locs=q.data||[];}
+  if(ids.length){const q=await db.from('delivery_rep_locations').select('user_id,latitude,longitude,accuracy_m,recorded_at').in('user_id',ids);if(q.error)throw q.error;locs=q.data||[];}
   const ordersQuery=await db.from('delivery_orders').select('branch,status,assigned_at,picked_up_at').in('status',['new','assigned','accepted','picked_up']);
   if(ordersQuery.error)throw ordersQuery.error;
   let activeOrders=ordersQuery.data||[];if(branch)activeOrders=activeOrders.filter(x=>x.branch===branch);
@@ -3720,7 +3736,7 @@ async function loadDeliveryRepsMap(){
   reps.forEach(rep=>{const loc=byUser.get(rep.user_id);if(!loc)return;const lat=Number(loc.latitude),lng=Number(loc.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
    visibleRepIds.add(rep.user_id);const age=loc.recorded_at?now-new Date(loc.recorded_at).getTime():Infinity;const fresh=Number.isFinite(age)&&age>=-60000&&age<=45000;
    const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';const icon=L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+(fresh?' live':' stale')+'"></div>',iconSize:[30,30],iconAnchor:[15,30]});
-   const popup='<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':status==='available'?'متاح':'غير متاح')+'<br>GPS: '+(fresh?'مباشر':'بيانات قديمة')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleTimeString('ar-EG'):'غير معروف');let marker=deliveryRepsMapMarkers.get(rep.user_id);if(marker){marker.setLatLng([lat,lng]);marker.setIcon(icon);marker.setPopupContent(popup);}else{marker=L.marker([lat,lng],{icon}).addTo(deliveryRepsLeafletMap);marker.bindPopup(popup);deliveryRepsMapMarkers.set(rep.user_id,marker);}bounds.push([lat,lng]);repPins++;
+   const popup='<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':status==='available'?'متاح':'غير متاح')+'<br>GPS: '+(fresh?'مباشر':'بيانات قديمة')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleTimeString('ar-EG'):'غير معروف');let marker=deliveryRepsMapMarkers.get(rep.user_id);if(marker){moveDeliveryMapMarker(marker,[lat,lng]);marker.setIcon(icon);marker.setPopupContent(popup);}else{marker=L.marker([lat,lng],{icon}).addTo(deliveryRepsLeafletMap);marker.bindPopup(popup);deliveryRepsMapMarkers.set(rep.user_id,marker);}bounds.push([lat,lng]);repPins++;
   });
   for(const [id,marker] of deliveryRepsMapMarkers){if(!visibleRepIds.has(id)){marker.remove();deliveryRepsMapMarkers.delete(id);}}
   const available=reps.filter(x=>x.availability_status==='available').length,busy=reps.filter(x=>x.availability_status==='busy').length,off=reps.length-available-busy;
@@ -3745,9 +3761,10 @@ async function loadDeliveryRepsMap(){
   if(!bounds.length&&!deliveryMapHasInitialFit)deliveryRepsLeafletMap.setView([30.0444,31.2357],10);
   setTimeout(()=>deliveryRepsLeafletMap&&deliveryRepsLeafletMap.invalidateSize(),120);
  }catch(error){showMessage('deliveryMapMessage','تعذر تحميل مواقع المندوبين: '+(error.message||'خطأ غير معروف'),true);}
- finally{deliveryRepsMapLoading=false;}
+ finally{deliveryRepsMapLoading=false;if(deliveryMapRefreshPending){deliveryMapRefreshPending=false;setTimeout(loadDeliveryRepsMap,150);}}
 }
-function openDeliveryRepsMap(){hideOperationsViews();$('deliveryRepsMapView').classList.remove('hidden');$('deliveryRepsMapNavBtn').classList.add('active');loadDeliveryRepsMap();if(!deliveryRepsRealtimeChannel&&currentUser){deliveryRepsRealtimeChannel=db.channel('calvon-live-rep-locations-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'delivery_rep_locations'},()=>{if(deliveryMapRefreshDebounce)clearTimeout(deliveryMapRefreshDebounce);deliveryMapRefreshDebounce=setTimeout(()=>{deliveryMapRefreshDebounce=null;loadDeliveryRepsMap();},500);}).subscribe(status=>{const el=$('deliveryMapLiveStatus');if(el)el.textContent=status==='SUBSCRIBED'?'● مباشر':'◌ جارٍ الاتصال';});}deliveryRepsMapInterval=setInterval(loadDeliveryRepsMap,15000);}
+function scheduleDeliveryMapRefresh(){if(deliveryMapRefreshDebounce)clearTimeout(deliveryMapRefreshDebounce);deliveryMapRefreshDebounce=setTimeout(()=>{deliveryMapRefreshDebounce=null;loadDeliveryRepsMap();},250);}
+function openDeliveryRepsMap(){hideOperationsViews();$('deliveryRepsMapView').classList.remove('hidden');$('deliveryRepsMapNavBtn').classList.add('active');loadDeliveryRepsMap();if(!deliveryRepsRealtimeChannel&&currentUser){deliveryRepsRealtimeChannel=db.channel('calvon-live-rep-locations-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'delivery_rep_locations'},scheduleDeliveryMapRefresh).subscribe(status=>{const el=$('deliveryMapLiveStatus');if(el)el.textContent=status==='SUBSCRIBED'?'● مباشر':'◌ جارٍ الاتصال';});}if(deliveryRepsMapInterval)clearInterval(deliveryRepsMapInterval);deliveryRepsMapInterval=setInterval(loadDeliveryRepsMap,10000);}
 
 
 async function fileAsDataUrl(file){
