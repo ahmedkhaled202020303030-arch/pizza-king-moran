@@ -2500,7 +2500,18 @@ button.danger{background:linear-gradient(135deg,#a93d37,#762723);color:#fff;bord
 #appPanel #tripsView .delivery-assign-row button{min-height:22px!important;padding:3px 4px!important;font-size:7px!important}
 @media(max-width:900px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}}
 @media(max-width:360px){#appPanel #tripsView #deliveryOrdersList.delivery-order-grid,#appPanel #tripsView .delivery-dispatch-lane-body{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}#appPanel #tripsView .delivery-order-card{padding:5px!important}#appPanel #tripsView .delivery-order-actions button{padding:2px 3px!important;font-size:6px!important}}
-</style><style id="calvon-live-map-style">.delivery-map-live-status{display:inline-flex;padding:5px 10px;border:1px solid rgba(24,52,81,.45);border-radius:20px;color:#183451;font-weight:800;font-size:12px}.delivery-map-marker{width:18px;height:18px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 10px #0008;position:relative}.delivery-map-marker.available{background:#20b978}.delivery-map-marker.busy{background:#183451}.delivery-map-marker.unavailable,.delivery-map-marker.stale{background:#888;opacity:.7}.delivery-map-marker.live:after{content:"";position:absolute;inset:-7px;border:2px solid currentColor;border-radius:50%;animation:calvonLivePulse 1.8s infinite;opacity:.7}.delivery-map-marker.available.live{color:#20b978}.delivery-map-marker.busy.live{color:#183451}@keyframes calvonLivePulse{0%{transform:scale(.65);opacity:.75}100%{transform:scale(1.55);opacity:0}}</style>
+</style><style id="calvon-live-map-style">
+.delivery-map-live-status{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(24,52,81,.22);border-radius:999px;color:#183451;background:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.delivery-map-marker{width:44px;height:44px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#24364b,#101923);border:3px solid #fff;box-shadow:0 4px 14px rgba(8,15,25,.38),0 0 0 2px var(--rep-status);color:#fff;font-size:15px;font-weight:900;letter-spacing:.2px;box-sizing:border-box;transition:box-shadow .2s ease}
+.delivery-map-marker:before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.22);border-radius:50%;pointer-events:none}
+.delivery-map-marker.available{--rep-status:#20b978}.delivery-map-marker.busy{--rep-status:#e5a83b}.delivery-map-marker.unavailable{--rep-status:#8b929b}.delivery-map-marker.stale{--rep-status:#9aa0a8;opacity:.78}
+.delivery-map-marker .rep-initial{display:block;line-height:1;text-shadow:0 1px 3px #0008}
+.delivery-map-marker .rep-state-dot{position:absolute;width:11px;height:11px;right:-1px;bottom:0;border:2px solid #fff;border-radius:50%;background:var(--rep-status);box-shadow:0 1px 4px #0005}
+.delivery-map-marker.live:after{content:"";position:absolute;inset:-7px;border:2px solid var(--rep-status);border-radius:50%;animation:calvonLivePulse 1.8s ease-out infinite;pointer-events:none}
+.delivery-map-marker.stale:after{display:none}
+.leaflet-marker-icon:has(.delivery-map-marker){background:transparent!important;border:0!important}
+@keyframes calvonLivePulse{0%{transform:scale(.78);opacity:.72}100%{transform:scale(1.5);opacity:0}}
+</style>
 
 
 <style id="calvon-arctic-design-system">
@@ -3735,7 +3746,7 @@ async function loadDeliveryRepsMap(){
   const byUser=new Map(locs.map(x=>[x.user_id,x]));const bounds=[];let repPins=0;const visibleRepIds=new Set();
   reps.forEach(rep=>{const loc=byUser.get(rep.user_id);if(!loc)return;const lat=Number(loc.latitude),lng=Number(loc.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
    visibleRepIds.add(rep.user_id);const age=loc.recorded_at?now-new Date(loc.recorded_at).getTime():Infinity;const fresh=Number.isFinite(age)&&age>=-60000&&age<=45000;
-   const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';const icon=L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+(fresh?' live':' stale')+'"></div>',iconSize:[30,30],iconAnchor:[15,30]});
+   const status=rep.availability_status==='busy'?'busy':rep.availability_status==='available'?'available':'unavailable';const repName=String(rep.full_name||'مندوب').trim();const initials=escapeHTML((repName.split(/\\s+/).filter(Boolean).slice(0,2).map(part=>Array.from(part)[0]).join('')||'م'));const icon=L.divIcon({className:'',html:'<div class="delivery-map-marker '+status+(fresh?' live':' stale')+'"><span class="rep-initial">'+initials+'</span><span class="rep-state-dot"></span></div>',iconSize:[50,50],iconAnchor:[25,25],popupAnchor:[0,-24]});
    const popup='<b>'+escapeHTML(rep.full_name||'مندوب')+'</b><br>الفرع: '+escapeHTML(rep.branch||'—')+'<br>الحالة: '+(status==='busy'?'مشغول':status==='available'?'متاح':'غير متاح')+'<br>GPS: '+(fresh?'مباشر':'بيانات قديمة')+'<br>آخر تحديث: '+escapeHTML(loc.recorded_at?new Date(loc.recorded_at).toLocaleTimeString('ar-EG'):'غير معروف');let marker=deliveryRepsMapMarkers.get(rep.user_id);if(marker){moveDeliveryMapMarker(marker,[lat,lng]);marker.setIcon(icon);marker.setPopupContent(popup);}else{marker=L.marker([lat,lng],{icon}).addTo(deliveryRepsLeafletMap);marker.bindPopup(popup);deliveryRepsMapMarkers.set(rep.user_id,marker);}bounds.push([lat,lng]);repPins++;
   });
   for(const [id,marker] of deliveryRepsMapMarkers){if(!visibleRepIds.has(id)){marker.remove();deliveryRepsMapMarkers.delete(id);}}
