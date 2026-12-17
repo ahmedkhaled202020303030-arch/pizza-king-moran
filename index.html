@@ -2551,6 +2551,152 @@ html.light-theme #calvonThemeToggle,html.light-theme #themeToggle{background:#f0
 @media(max-width:680px){.panel{padding:14px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="calvon-delivery-rep-register-refresh">
+/* CALVON OPERATIONS — refined delivery representative registration */
+#deliveryRepRegisterDialog{
+  width:min(560px,calc(100vw - 24px))!important;
+  max-width:560px!important;
+  max-height:calc(100dvh - 28px)!important;
+  margin:auto!important;
+  padding:0!important;
+  border:1px solid rgba(143,164,185,.28)!important;
+  border-radius:24px!important;
+  background:#0b1017!important;
+  color:#edf2f7!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.025)!important;
+  overflow:hidden!important;
+}
+#deliveryRepRegisterDialog::backdrop{
+  background:rgba(2,6,12,.78)!important;
+  backdrop-filter:blur(9px)!important;
+}
+#deliveryRepRegisterDialog .report-dialog-card{
+  max-height:calc(100dvh - 28px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:clamp(20px,4vw,30px)!important;
+  border:0!important;
+  border-radius:24px!important;
+  background:radial-gradient(ellipse at 50% -18%,rgba(91,119,148,.24),transparent 48%),linear-gradient(155deg,#171e27 0%,#0d131b 58%,#090e14 100%)!important;
+  color:#edf2f7!important;
+  scrollbar-width:thin;
+  scrollbar-color:#536579 #111923;
+}
+#deliveryRepRegisterDialog .report-dialog-card h2{
+  margin:0 0 8px!important;
+  color:#e8edf3!important;
+  text-align:center!important;
+  font-size:clamp(21px,4vw,26px)!important;
+  font-weight:900!important;
+  letter-spacing:-.35px;
+}
+#deliveryRepRegisterDialog .report-dialog-card h2:before{
+  content:"CV";
+  display:grid;
+  place-items:center;
+  width:58px;height:58px;
+  margin:0 auto 14px;
+  border:1px solid rgba(178,194,211,.42);
+  border-radius:19px;
+  background:linear-gradient(145deg,#283747,#111923);
+  color:#d5dee8;
+  font:900 19px/1 Tahoma,Arial,sans-serif;
+  letter-spacing:1px;
+  box-shadow:0 9px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12);
+}
+#deliveryRepRegisterDialog .report-dialog-card>p.muted{
+  margin:0 auto 22px!important;
+  max-width:420px;
+  color:#aeb9c6!important;
+  text-align:center;
+  font-size:12px!important;
+  line-height:1.8;
+}
+#deliveryRepRegisterDialog label{
+  display:block!important;
+  margin:14px 0 7px!important;
+  color:#d9e2ec!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+#deliveryRepRegisterDialog input{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:12px 14px!important;
+  border:1px solid #344354!important;
+  border-radius:13px!important;
+  outline:none!important;
+  background:rgba(5,10,16,.78)!important;
+  color:#f4f7fa!important;
+  font:500 14px Tahoma,Arial,sans-serif!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.22);
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+#deliveryRepRegisterDialog input::placeholder{color:#788797!important}
+#deliveryRepRegisterDialog input:focus{
+  border-color:#91a9c2!important;
+  background:#0b131d!important;
+  box-shadow:0 0 0 3px rgba(145,169,194,.13)!important;
+}
+#deliveryRepRegisterDialog input[type="file"]{
+  min-height:58px!important;
+  padding:8px!important;
+  color:#aeb9c6!important;
+  font-size:11px!important;
+  border-style:dashed!important;
+  background:rgba(16,25,36,.88)!important;
+}
+#deliveryRepRegisterDialog input[type="file"]::file-selector-button{
+  min-height:38px;
+  margin-inline-end:10px;
+  padding:0 13px;
+  border:1px solid #52677d;
+  border-radius:10px;
+  background:linear-gradient(145deg,#34485d,#1b2938);
+  color:#edf3f8;
+  font:800 11px Tahoma,Arial,sans-serif;
+  cursor:pointer;
+}
+#deliveryRepRegisterDialog #deliveryRepRegisterSubmit,
+#deliveryRepRegisterDialog #deliveryRepRegisterClose{
+  display:block!important;
+  width:100%!important;
+  min-height:49px!important;
+  margin:18px 0 0!important;
+  border-radius:14px!important;
+  font-weight:900!important;
+}
+#deliveryRepRegisterDialog #deliveryRepRegisterSubmit{
+  border:1px solid #aebdcd!important;
+  background:linear-gradient(135deg,#d8e0e8,#91a5ba)!important;
+  color:#111a24!important;
+  box-shadow:0 9px 22px rgba(0,0,0,.24)!important;
+}
+#deliveryRepRegisterDialog #deliveryRepRegisterClose{
+  margin-top:9px!important;
+  border:1px solid #39495a!important;
+  background:#151e28!important;
+  color:#d1dbe5!important;
+}
+#deliveryRepRegisterDialog #deliveryRepRegisterMessage{
+  margin:12px 0 0!important;
+  color:#bdc9d5!important;
+  text-align:center;
+  font-size:12px!important;
+  line-height:1.7;
+}
+@media(max-width:480px){
+  #deliveryRepRegisterDialog{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;border-radius:19px!important}
+  #deliveryRepRegisterDialog .report-dialog-card{max-height:calc(100dvh - 16px)!important;padding:19px 16px!important;border-radius:19px!important}
+  #deliveryRepRegisterDialog .report-dialog-card h2:before{width:50px;height:50px;border-radius:16px}
+  #deliveryRepRegisterDialog label{margin-top:12px!important}
+  #deliveryRepRegisterDialog input{min-height:46px!important}
+}
+</style>
 </head>
 <body>
 
