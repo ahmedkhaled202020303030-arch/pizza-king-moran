@@ -2697,6 +2697,122 @@ html.light-theme #calvonThemeToggle,html.light-theme #themeToggle{background:#f0
   #deliveryRepRegisterDialog input{min-height:46px!important}
 }
 </style>
+
+<style id="calvon-operations-responsive-unification">
+/* CALVON OPERATIONS — unified desktop, laptop and tablet layout */
+:root{
+  --cv-layout-gap:18px;
+  --cv-content-width:1480px;
+  --cv-card-radius:16px;
+}
+html{scroll-padding-top:104px}
+body{overflow-x:hidden!important}
+main{
+  width:min(var(--cv-content-width),calc(100% - 56px))!important;
+  max-width:var(--cv-content-width)!important;
+  margin:24px auto 44px!important;
+  padding:0!important;
+}
+#appPanel{width:100%;min-width:0}
+#appPanel>.panel:first-child{
+  position:relative;
+  z-index:2;
+  margin:0 0 18px!important;
+  padding:16px 20px!important;
+  border-radius:var(--cv-card-radius)!important;
+}
+#appPanel>.panel:first-child .row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:18px!important;
+}
+#appPanel>.panel:first-child .row>div{min-width:0}
+#appPanel>.panel:first-child .row>div:last-child{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex-wrap:wrap!important;
+  gap:9px!important;
+}
+#appPanel>.panel:first-child .row>div:last-child button{
+  width:auto!important;
+  min-width:112px;
+  margin:0!important;
+}
+#appPanel>section[id$="View"]{
+  width:100%;
+  min-width:0;
+  margin:0 0 18px!important;
+  padding:22px!important;
+  border-radius:var(--cv-card-radius)!important;
+  scroll-margin-top:108px;
+}
+#appPanel>section[id$="View"]>.panel,
+#appPanel>section[id$="View"] .panel{
+  min-width:0;
+}
+.panel,.stat-card,.record,.complaint-card,.upload-card,.staff-card,.delivery-order-card{
+  min-width:0;
+  border-radius:var(--cv-card-radius)!important;
+}
+.stats-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:14px!important;
+}
+.stat-card{min-height:104px;padding:17px!important}
+.stat-card strong{overflow-wrap:anywhere;font-size:clamp(20px,1.65vw,27px)!important}
+.row{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px}
+.row>*{flex:1 1 220px;min-width:0}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,textarea{max-width:100%;min-width:0}
+button,.btn{max-width:100%;white-space:normal;line-height:1.45}
+.table-wrap,.table-responsive,.overflow-x-auto{max-width:100%;overflow-x:auto!important;overscroll-behavior-inline:contain}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{vertical-align:middle;line-height:1.55}
+#records{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#records .record{height:100%}
+#appMainNav{
+  width:min(360px,88vw)!important;
+  padding:92px 18px 28px!important;
+  border-left:1px solid rgba(199,203,209,.18)!important;
+  box-shadow:-22px 0 60px rgba(0,0,0,.34)!important;
+}
+#appMainNav .ops-nav-group{gap:8px;padding-bottom:14px}
+#appMainNav button{min-height:46px!important;border-radius:11px!important}
+header{min-height:88px!important}
+@media(min-width:1200px){
+  main{width:min(var(--cv-content-width),calc(100% - 80px))!important}
+  #appPanel>section[id$="View"]{padding:26px 28px!important}
+  .stats-grid{gap:16px!important}
+  #records{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:681px) and (max-width:1050px){
+  main{width:calc(100% - 36px)!important;margin-top:18px!important}
+  #appPanel>section[id$="View"]{padding:17px!important}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #records{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #appPanel>.panel:first-child .row{align-items:flex-start!important}
+}
+@media(max-width:680px){
+  main{width:100%!important;margin:14px auto 30px!important;padding:0 12px!important}
+  #appPanel>.panel:first-child{padding:13px!important;margin-bottom:12px!important}
+  #appPanel>.panel:first-child .row{align-items:flex-start!important;gap:10px!important}
+  #appPanel>.panel:first-child .row>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #appPanel>.panel:first-child .row>div:last-child button{width:100%!important;min-width:0!important}
+  #appPanel>section[id$="View"]{padding:14px!important;margin-bottom:12px!important}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #records{grid-template-columns:1fr!important}
+  .row{gap:9px!important}
+  .row>*{flex:1 1 100%;min-width:0!important}
+  #appMainNav{width:min(340px,88vw)!important}
+  table{min-width:640px}
+}
+@media(prefers-reduced-motion:reduce){
+  #appMainNav,*{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+</style>
+
 </head>
 <body>
 
