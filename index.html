@@ -4780,6 +4780,94 @@ html.light-theme #loginView button,html.light-theme #loginPanel button,html.ligh
  border:1px solid rgba(24,52,81,.42)!important;
 }
 </style>
+
+<style id="calvon-rep-registration-visibility-fix">
+/* Registration dialog: make every field and its label unmistakably readable. */
+#deliveryRepRegisterDialog[open]{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:min(620px,calc(100vw - 28px))!important;
+  max-width:620px!important;
+  max-height:calc(100dvh - 24px)!important;
+  margin:auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  color:#f1f5f9!important;
+  color-scheme:dark!important;
+}
+#deliveryRepRegisterDialog .report-dialog-card{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-height:calc(100dvh - 26px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:26px clamp(20px,4vw,34px)!important;
+  background:linear-gradient(160deg,#1b2735 0%,#111b27 52%,#0b121b 100%)!important;
+  color:#f1f5f9!important;
+  text-align:right!important;
+}
+#deliveryRepRegisterDialog .report-dialog-card h2{
+  display:block!important;color:#f5f7fa!important;
+  font-size:clamp(22px,3vw,27px)!important;line-height:1.5!important;
+  text-align:center!important;margin:0 0 10px!important;
+}
+#deliveryRepRegisterDialog .report-dialog-card p,
+#deliveryRepRegisterDialog .report-dialog-card p.muted{
+  display:block!important;color:#bdc9d6!important;
+  font-size:13px!important;line-height:1.9!important;
+}
+#deliveryRepRegisterDialog label{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;margin:16px 0 7px!important;
+  color:#e4ebf3!important;font-size:14px!important;
+  font-weight:800!important;line-height:1.6!important;
+}
+#deliveryRepRegisterDialog input:not([type="checkbox"]):not([type="radio"]){
+  display:block!important;visibility:visible!important;opacity:1!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;min-height:52px!important;margin:0!important;
+  padding:13px 15px!important;border:1px solid #52677d!important;
+  border-radius:12px!important;background:#080f18!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  font:600 15px/1.5 Tahoma,Arial,sans-serif!important;
+  text-align:right!important;
+}
+#deliveryRepRegisterDialog input::placeholder{
+  color:#a5b2c0!important;opacity:1!important;-webkit-text-fill-color:#a5b2c0!important;
+}
+#deliveryRepRegisterDialog input:focus{
+  border-color:#b8c9da!important;outline:none!important;
+  box-shadow:0 0 0 3px rgba(184,201,218,.18)!important;
+}
+#deliveryRepRegisterDialog input[type="file"]{
+  min-height:62px!important;padding:9px!important;
+  color:#e0e8f0!important;-webkit-text-fill-color:#e0e8f0!important;
+  text-align:right!important;background:#111d2a!important;
+}
+#deliveryRepRegisterDialog input[type="file"]::file-selector-button{
+  min-height:40px!important;margin-inline-end:10px!important;
+  padding:0 14px!important;border:1px solid #71869b!important;
+  border-radius:9px!important;background:#2a3d51!important;
+  color:#fff!important;font-weight:800!important;
+}
+#deliveryRepRegisterDialog #deliveryRepRegisterSubmit,
+#deliveryRepRegisterDialog #deliveryRepRegisterClose{
+  display:block!important;width:100%!important;min-height:52px!important;
+  margin:18px 0 0!important;font-size:15px!important;
+}
+#deliveryRepRegisterDialog #deliveryRepRegisterMessage{
+  display:block!important;min-height:20px!important;margin:12px 0 0!important;
+  color:#d4e0ec!important;text-align:center!important;
+}
+@media(max-width:600px){
+  #deliveryRepRegisterDialog[open]{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}
+  #deliveryRepRegisterDialog .report-dialog-card{max-height:calc(100dvh - 18px)!important;padding:20px 16px!important}
+  #deliveryRepRegisterDialog label{margin-top:13px!important;font-size:13px!important}
+  #deliveryRepRegisterDialog input:not([type="checkbox"]):not([type="radio"]){min-height:49px!important;font-size:14px!important}
+}
+</style>
+
 </body></html>`);
  w.document.close();
 }
