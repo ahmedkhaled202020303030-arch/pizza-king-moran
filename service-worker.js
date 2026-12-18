@@ -42,6 +42,7 @@ self.addEventListener('push', event => {
     body: payload.body || 'لديك تحديث جديد في طلبات الدليفري.',
     icon: '/icons/calvon-app-icon.svg', badge: '/icons/calvon-app-icon.svg',
     tag: payload.tag || 'calvon-delivery-update', renotify: true,
+    requireInteraction: true, vibrate: [350, 140, 350, 140, 550],
     data: { url: payload.url || '/?view=delivery-orders' }, dir: 'rtl', lang: 'ar'
   }));
 });
